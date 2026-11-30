@@ -33,7 +33,7 @@ const sidebars = {
 
   // Curated by hand; the navbar "Tutorials" item links to this sidebar
   // (see the docSidebar item in docusaurus.config.ts).
-  tutorialsSidebar: ['tutorials/index', 'tutorials/components'],
+  tutorialsSidebar: ['tutorials/index', 'tutorials/evidence', 'tutorials/components'],
 };
 
 module.exports = sidebars;
