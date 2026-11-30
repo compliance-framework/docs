@@ -3,9 +3,11 @@ sidebar_label: Components
 description: Every code block and MDX component a tutorial page can use, rendering live, each with the snippet that produced it.
 ---
 
+import StartDemoEnvironment from './_start-demo-environment.mdx';
+
 # Tutorial components
 
-This page is for docs authors. Every block a tutorial can use is here, rendering live so you can click through it, each with the snippet that produced it. Copy a snippet into your page and change the words. Nothing needs an import: `src/theme/MDXComponents/index.tsx` registers all of them on the MDX scope of every page.
+This page is for docs authors. Every block a tutorial can use is here, rendering live so you can click through it, each with the snippet that produced it. Copy a snippet into your page and change the words. None of them needs an import: `src/theme/MDXComponents/index.tsx` registers all of them on the MDX scope of every page. The one import a tutorial makes is the shared first step, below.
 
 Start a new tutorial from the [Tutorials overview](./index.md) and follow the **Tutorials page** skeleton in `STYLE.md`. The component sources are in `src/components/tutorials/`; each file's header comment says what the component is for, and the plain helpers next to them have `yarn test` cases.
 
@@ -223,6 +225,33 @@ With `srcDark`, the reader's theme picks the image: the same expected state, cap
 
     </Checkpoint>
 
+  </Step>
+</Steps>
+```
+
+## Shared first step
+
+Every tutorial starts the same way: from a new demo environment on a clean slate. That step is written once, in `docs/tutorials/_start-demo-environment.mdx`, and every tutorial imports it as the content of its first `<Step>` (the leading `_` keeps Docusaurus from building the partial as a page). Keep it to its sentence and the link: no walkthrough of the demo portal and no screenshots of it.
+
+<Steps>
+  <Step title="Create a demo environment">
+
+    <StartDemoEnvironment />
+
+  </Step>
+</Steps>
+
+```mdx title="Usage"
+import StartDemoEnvironment from './_start-demo-environment.mdx';
+
+// ...
+
+<Steps>
+  <Step title="Create a demo environment">
+    <StartDemoEnvironment />
+  </Step>
+  <Step title="...">
+    ...
   </Step>
 </Steps>
 ```
