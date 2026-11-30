@@ -44,7 +44,7 @@ Evidence usually arrives from a CCF Agent: a CCF Plugin collects the data from t
   </Step>
   <Step title="Name the subject">
 
-    Under **Subject**, start typing in the **Search components, parties, users…** box and pick what this evidence is about: a component, a party or a user. Evidence you submit by hand does not need a subject, so leave it empty when nothing in the list fits. The screenshot below shows the demo user picked.
+    Under **Subject**, start typing in the **Search components, parties, users…** box and pick what this evidence is about: a component, a party or a user. Evidence you submit by hand does not need a subject, so leave it empty when nothing in the list fits. The screenshot below shows a user picked from the list.
 
   </Step>
   <Step title="Add the labels">
@@ -100,7 +100,7 @@ Six tabs sit under the header:
 - **Overview**: the description, **View Tasks**, and the **Current State** card with the **Status Reason**, the counts of **Labels**, **Tasks**, **Metadata Links** and **Back Matter Resources**, and the **Expiration**. A **Subjects** card shows what the evidence is about.
 - **Metadata**: the **Labels**, **Props** and **Links** of the record, including the attachment link the form added for you.
 - **Risks**: the **Associated Risks** for this evidence stream. Hand-made evidence starts with none; **Create Risk** raises one from here, which the Risk tutorials cover.
-- **Media**: each attachment, opened in place. Your log file shows its contents.
+- **Media**: each attachment. Select the **+** beside a text file to read it in place, or the download icon to keep a copy.
 - **Signature**: **Verification** for a fresh check of the stored payload, and **Signature Details** with the **Envelope**, the **Signer** and the **Claims**. Evidence the API stores is signed as it arrives, which is why the badge already reads **Signed**.
 - **History**: the record's revisions, one row each with a **View** button. Only one exists so far.
 
@@ -126,7 +126,7 @@ The **Evidence** page finds records by their labels. Its search box takes `label
   </Step>
   <Step title="Read the result">
 
-    Your record is the only one listed. Each row shows the status, the **Evidence Name**, the subjects, when it was **Last Seen At** and its labels, which is where you can read `team=widget-team` and `environment=demo`. Sort a column by selecting its heading, and page through with **Previous** and **Next**.
+    Your record is the only one listed. Each row shows the status, the **Evidence Name**, the **Subjects**, when it was **Last Seen At** and its labels, which is where you can read `team=widget-team` and `environment=demo`. Sort a column by selecting its heading, and page through with **Previous** and **Next**.
 
   </Step>
 </Steps>
@@ -174,7 +174,7 @@ Evidence is a statement about a window that has closed, so you do not edit it: y
 
 ## Check your work
 
-Select the three-dot menu again, **Evidence** > **Create New** is where you came from; your record is on the **Evidence** page under **Global**. Check three things:
+Go to the **Evidence** page under **Global** and check three things:
 
 - Searching `team=widget-team` again lists your record once, not twice. Re-submitting added a revision to the same evidence stream instead of a second record.
 - The latest revision reads `not-satisfied` and is collected on the later of your two **End Date** values. Open the older revision from **History** and its **Latest Evidence** link takes you back to it.
