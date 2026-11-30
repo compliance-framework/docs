@@ -32,9 +32,10 @@ const strokeWidth = 2;
 export function Checkpoint({title = 'Checkpoint', src, alt, srcDark, children, className}: CheckpointProps): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   const baseUrl = siteConfig.baseUrl;
-  const lightSrc = resolveCheckpointSrc(src, baseUrl) ?? src;
-  // Without a dark version the light image serves both themes, as ThemedImage itself expects.
-  const darkSrc = resolveCheckpointSrc(srcDark, baseUrl) ?? lightSrc;
+  const lightSrc = resolveCheckpointSrc(src, baseUrl) || src;
+  // Without a dark version (absent or left empty) the light image serves both themes, as
+  // ThemedImage itself expects.
+  const darkSrc = resolveCheckpointSrc(srcDark, baseUrl) || lightSrc;
   return (
     <div
       className={clsx(
