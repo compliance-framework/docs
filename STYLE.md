@@ -82,17 +82,28 @@ Mark a setting added in this line with *(new in 0.21)* in its Purpose cell, and 
 
 ### Tutorials page
 
-One hands-on walk through a task, in `docs/tutorials/` (the **Tutorials** tab). It starts from a clean state and ends with a result the reader can inspect in the UI. Use the tutorial components (showcased in `docs/tutorials/components.mdx`) instead of raw HTML: `Steps` for the stages, `CopyBlock` for commands and files, `CodeGroup` when a step has more than one file, `Tabs` for variants of one step, the callouts for caveats, `Accordion` for details only some readers need and `Checkpoint` to close each step with what the reader should now see.
+One hands-on walk through a topic, in `docs/tutorials/` (the **Tutorials** tab). It starts from a clean state and ends with a result the reader can inspect in the UI. Use the tutorial components (showcased in `docs/tutorials/components.mdx`) instead of raw HTML: `Steps` for the stages, `CopyBlock` for commands and files, `CodeGroup` when a step has more than one file, `Tabs` for variants of one step, the callouts for caveats, `Accordion` for details only some readers need and `Checkpoint` to close each step with what the reader should now see.
 
-```md
+- **One tutorial per topic, covering everything in it.** Not a single action ("create evidence"), but everything a reader does with that topic in the UI: for evidence, creating it, re-submitting it, its expiry, finding it again, and so on.
+- **10–15 minutes to complete.** Each tutorial says at the top, under its title, how long it takes. Only if a topic takes longer is it split into more tutorials for the same area.
+- **The first step is always the shared partial** `docs/tutorials/_start-demo-environment.mdx`: "Create a new demo environment on a clean slate at https://demo.continuouscompliance.io." Import it and render it as the content of your first step. Keep it to that sentence and the link: no walkthrough of the demo portal and no screenshots of it.
+- **Each step after the first ends with a checkpoint:** a `<Checkpoint>` with what the reader should now see, and a screenshot of it taken from the real UI.
+- **Tutorial images go in `static/img/tutorials/<tutorial>/`:** one directory per tutorial, following the Media rules below.
+
+```mdx
+import StartDemoEnvironment from './_start-demo-environment.mdx';
+
 # <Tutorial title: what the reader can do at the end>
 
-<What the tutorial ends with, in one or two sentences, and who it's for.>
+*Takes 10–15 minutes.* <What the tutorial ends with, in one or two sentences, and who it's for.>
 
 ## Before you start
 <!-- The CCF version, the access the reader needs (roles, or a running system), and any earlier tutorial to do first. -->
+## <First step title>
+<!-- Always the shared first step: import the partial above and render it as the content of the first <Step>. -->
+<StartDemoEnvironment />
 ## <Step titles, in order>
-<!-- One `##` per stage: what the reader does, then a <Checkpoint> closing the stage with what they should now see: a sentence and a screenshot of the expected state. Name UI labels in bold. Give each command its own CopyBlock. -->
+<!-- One `##` per stage: what the reader does, then a <Checkpoint> closing the stage with what they should now see: a sentence and a screenshot of the expected state, taken from the real UI and kept in `static/img/tutorials/<tutorial>/`. Name UI labels in bold. Give each command its own CopyBlock. -->
 ## Check your work
 <!-- How the reader sees the result in the UI, and what it means. -->
 ## Next steps
