@@ -1,0 +1,78 @@
+{
+  "catalog": {
+    "uuid": "4f6b2c81-9d3e-4a7b-8f1c-2e5d9a7c3b60",
+    "metadata": {
+      "title": "Example Access Catalog (fictional)",
+      "published": "2026-01-05T09:00:00.000000+00:00",
+      "last-modified": "2026-01-05T09:00:00.000000+00:00",
+      "version": "1.0",
+      "oscal-version": "1.1.2",
+      "remarks": "A tiny fictional catalog for the Catalogs and profiles tutorial. The controls and their text are invented for the tutorial: they do not come from any real standard."
+    },
+    "groups": [
+      {
+        "id": "example-access",
+        "title": "Example Access",
+        "props": [
+          {
+            "name": "label",
+            "value": "EA"
+          }
+        ],
+        "controls": [
+          {
+            "id": "example-access-1",
+            "title": "Least privilege for shared accounts",
+            "props": [
+              {
+                "name": "label",
+                "value": "EA-1"
+              }
+            ],
+            "parts": [
+              {
+                "id": "example-access-1_smt",
+                "name": "statement",
+                "prose": "Shared accounts are limited to the permissions their role needs."
+              }
+            ]
+          },
+          {
+            "id": "example-access-2",
+            "title": "Quarterly access review",
+            "props": [
+              {
+                "name": "label",
+                "value": "EA-2"
+              }
+            ],
+            "parts": [
+              {
+                "id": "example-access-2_smt",
+                "name": "statement",
+                "prose": "Access to the example system is reviewed every quarter."
+              }
+            ]
+          },
+          {
+            "id": "example-access-3",
+            "title": "Prompt removal of access",
+            "props": [
+              {
+                "name": "label",
+                "value": "EA-3"
+              }
+            ],
+            "parts": [
+              {
+                "id": "example-access-3_smt",
+                "name": "statement",
+                "prose": "Access is removed within one working day of a person leaving the example team."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
