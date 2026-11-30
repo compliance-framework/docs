@@ -82,7 +82,7 @@ Mark a setting added in this line with *(new in 0.21)* in its Purpose cell, and 
 
 ### Tutorials page
 
-One hands-on walk through a task, in `docs/tutorials/` (the **Tutorials** tab). It starts from a clean state and ends with a result the reader can inspect in the UI. Use the tutorial components (showcased in `docs/tutorials/components.mdx`) instead of raw HTML: `Steps` for the stages, `CopyBlock` for commands and files, `CodeGroup` when a step has more than one file, `Tabs` for variants of one step, the callouts for caveats and `Accordion` for details only some readers need.
+One hands-on walk through a task, in `docs/tutorials/` (the **Tutorials** tab). It starts from a clean state and ends with a result the reader can inspect in the UI. Use the tutorial components (showcased in `docs/tutorials/components.mdx`) instead of raw HTML: `Steps` for the stages, `CopyBlock` for commands and files, `CodeGroup` when a step has more than one file, `Tabs` for variants of one step, the callouts for caveats, `Accordion` for details only some readers need and `Checkpoint` to close each step with what the reader should now see.
 
 ```md
 # <Tutorial title: what the reader can do at the end>
@@ -92,7 +92,7 @@ One hands-on walk through a task, in `docs/tutorials/` (the **Tutorials** tab). 
 ## Before you start
 <!-- The CCF version, the access the reader needs (roles, or a running system), and any earlier tutorial to do first. -->
 ## <Step titles, in order>
-<!-- One `##` per stage: what the reader does, then what they should see. Name UI labels in bold. Give each command its own CopyBlock. -->
+<!-- One `##` per stage: what the reader does, then a <Checkpoint> closing the stage with what they should now see: a sentence and a screenshot of the expected state. Name UI labels in bold. Give each command its own CopyBlock. -->
 ## Check your work
 <!-- How the reader sees the result in the UI, and what it means. -->
 ## Next steps
