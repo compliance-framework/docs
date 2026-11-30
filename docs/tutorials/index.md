@@ -16,7 +16,7 @@ Tutorials are grouped by the area of CCF they cover:
 - **Evidence and Catalog:** collect your first evidence and build the catalogs, profiles and filters that turn evidence into compliance answers. See [Concepts](../concepts.md#catalog) for how these pieces fit together.
 - **System:** register a system, select the profiles it attests to, record its control implementation and link evidence to it.
 - **Risk:** create risks, plan and track mitigations, manage the risk lifecycle and read the risk dashboard.
-- **Workflows:** create and share workflow definitions, execute instances and drive them to a done or failed state.
+- **[Workflows](./workflows.mdx):** create and share workflow definitions, execute instances and drive them to a done or failed state.
 - **Plugins:** install CCF locally, add a plugin to your CCF Agent and see the evidence it captures.
 
 If you are new to CCF, start with the [Introduction](../introduction/index.md) and the [glossary](../glossary.md), which define the terms these tutorials use.
