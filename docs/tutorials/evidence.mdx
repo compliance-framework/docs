@@ -104,7 +104,7 @@ Six tabs sit under the header:
 - **Signature**: **Verification** for a fresh check of the stored payload, and **Signature Details** with the **Envelope**, the **Signer** and the **Claims**. Evidence the API stores is signed as it arrives, which is why the badge already reads **Signed**.
 - **History**: the record's revisions, one row each with a **View** button. Only one exists so far.
 
-The **Expiration Date** tells you how current the record is: an expiry within a week of passing is shown in amber, and one that has passed is shown in red with **(expired)** beside it. A record with no expiry at all reads **No expiration date**.
+The **Expiration Date** tells you how current the record is: a future expiry a week or less away is shown in amber, one that has passed is shown in red with **(expired)** beside it, and one further out is green. A record with no expiry at all reads **No expiration date**.
 
 ![The evidence page of a backup restore drill whose expiry has passed, showing the Expiration Date 9/10/2026 with (expired) beside it in red](/img/tutorials/evidence/evidence-page-expired.png)
 
@@ -146,7 +146,7 @@ Evidence is a statement about a window that has closed, so you do not edit it: y
 <Steps>
   <Step title="Open the re-submission form">
 
-    Select your record's name, then select **Re-submit** at the top right of its page. The page opens as **Re-submit Evidence**, with the record's details already filled in.
+    Select your record's name, then select **Re-submit** at the top right of its page. The page opens as **Re-submit Evidence**, with the record's details already filled in. The form does not carry the attachment over: the **Links** card keeps the attachment's link row, but the new revision gets the file itself only if you attach it again under **Attachments**.
 
   </Step>
   <Step title="Change what changed">
@@ -178,7 +178,7 @@ Go to the **Evidence** page under **Global** and check three things:
 
 - Searching `team=widget-team` again lists your record once, not twice. Re-submitting added a revision to the same evidence stream instead of a second record.
 - The latest revision reads `not-satisfied` and is collected on the later of your two **End Date** values. Open the older revision from **History** and its **Latest Evidence** link takes you back to it.
-- The **Summary** line still counts 2 labels, 1 links and 1 media items, and the **Signature** tab still reads **Signed** with the new revision's content hash.
+- The **Summary** line counts 2 labels, 1 links and 0 media items: the re-submission form does not carry the attachment over, so the new revision holds its link row but not the file. The **Signature** tab still reads **Signed** with the new revision's content hash.
 
 What it means: the record you re-submitted is the answer a control gets today, the older one stays as the history of what was true before, and the labels are what tie the two to the controls and searches that look for them.
 
