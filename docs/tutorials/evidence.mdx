@@ -7,7 +7,7 @@ import StartDemoEnvironment from './_start-demo-environment.mdx';
 
 # Work with evidence in the UI
 
-*Takes 10–15 minutes.* You create one piece of evidence by hand, read every part of its page, find it again with a label search and re-submit it so it has a history you can open. This tutorial is for compliance and GRC users who record evidence in the CCF UI.
+*Takes 10–15 minutes.* You create one piece of evidence by hand, read every part of its page, find it again with a label search and re-submit it so it has a history you can open. This tutorial is for compliance and GRC users who record evidence in the Continuous Compliance Framework (CCF) UI.
 
 Evidence is a result about one subject, with labels that say where it comes from. [Concepts](../concepts.md#evidence) explains the terms this tutorial uses.
 
@@ -29,7 +29,7 @@ Evidence is a result about one subject, with labels that say where it comes from
 
 ## Create evidence by hand
 
-Evidence usually arrives from a CCF Agent: a plugin collects the data and a policy evaluates it. You can also record it yourself, which is what you do here. Evidence a plugin collects works the same way once it is in the UI, and the [Plugins](./index.md#tutorial-groups) tutorials cover the agent side.
+Evidence usually arrives from a CCF Agent: a CCF Plugin collects the data from the target and a CCF Policy evaluates it. You can also record it yourself, which is what you do here. Plugin-collected evidence works the same way once it is in the UI, and the Plugins tutorials cover the agent side.
 
 <Steps>
   <Step title="Open the create form">
@@ -44,7 +44,7 @@ Evidence usually arrives from a CCF Agent: a plugin collects the data and a poli
   </Step>
   <Step title="Name the subject">
 
-    Under **Subject**, start typing in the **Search components, parties, users…** box and pick what this evidence is about. The demo environment has one subject, the demo user **Dana Reyes**. A subject is optional for evidence you submit by hand; a system with registered components and parties offers more to pick from.
+    Under **Subject**, start typing in the **Search components, parties, users…** box and pick what this evidence is about: a component, a party or a user. Evidence you submit by hand does not need a subject, so leave it empty when nothing in the list fits. The screenshot below shows the demo user picked.
 
   </Step>
   <Step title="Add the labels">
@@ -75,7 +75,7 @@ Evidence usually arrives from a CCF Agent: a plugin collects the data and a poli
   </Step>
   <Step title="Set or leave the expiry">
 
-    Set the **Expiry Date** to the day this evidence stops being valid, or leave it empty. Left empty, the API applies its own default: one month after the **End Date** (the `CCF_EVIDENCE_DEFAULT_EXPIRY_MONTHS` setting, `1` unless the operator changes it). The expiry must be after the end date, or the form stops you with **"Expiry date must be after the end date"**.
+    Set the **Expiry Date** to the day this evidence stops being valid, or leave it empty. Left empty, the API applies its own default: one month after the **End Date** (the `CCF_EVIDENCE_DEFAULT_EXPIRY_MONTHS` setting, `1` unless the operator changes it). The expiry must be after the end date, or the form stops you with **"Expiry date must be after the end date"** and **Create Evidence** stays disabled.
 
   </Step>
   <Step title="Create the record">
@@ -104,7 +104,7 @@ Six tabs sit under the header:
 - **Signature**: **Verification** for a fresh check of the stored payload, and **Signature Details** with the **Envelope**, the **Signer** and the **Claims**. Evidence the API stores is signed as it arrives, which is why the badge already reads **Signed**.
 - **History**: the record's revisions, one row each with a **View** button. Only one exists so far.
 
-The **Expiration Date** tells you how current the record is: a date that has passed is shown with **(expired)** beside it, and one within a week of passing is highlighted. A record with no expiry at all reads **No expiration date**.
+The **Expiration Date** tells you how current the record is: an expiry within a week of passing is shown in amber, and one that has passed is shown in red with **(expired)** beside it. A record with no expiry at all reads **No expiration date**.
 
 ![The evidence page of a backup restore drill whose expiry has passed, showing the Expiration Date 9/10/2026 with (expired) beside it in red](/img/tutorials/evidence/evidence-page-expired.png)
 
@@ -141,7 +141,7 @@ A search you use often becomes a filter you save and share: that is the Filter t
 
 ## Re-submit the evidence
 
-Evidence is a statement about a window that has closed, so you do not edit it: you submit a new revision of it. A re-submission carries the same stable identifier, so it joins the same evidence stream and becomes its latest record. Evidence a CCF plugin collects is re-submitted by the agent on its own schedule, as the Plugins tutorials show.
+Evidence is a statement about a window that has closed, so you do not edit it: you submit a new revision of it. A re-submission carries the same stable identifier, so it joins the same evidence stream and becomes its latest record. Evidence a CCF Plugin collects is re-submitted by the agent on its own schedule, as the Plugins tutorials show.
 
 <Steps>
   <Step title="Open the re-submission form">
