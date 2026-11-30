@@ -166,3 +166,28 @@
 .ccf-tabs-panel > :last-child {
   margin-bottom: 0;
 }
+
+/* Checkpoint: the expected state at the end of a step. Distinct from a callout, which is a left
+   border and a tinted background: the checkpoint is a full bordered box in the surface color
+   with a primary-accented heading row, so a reader can tell "look at this" from "note this".
+   The accent follows the site's primary green in both themes. */
+.ccf-checkpoint {
+  border-color: color-mix(in srgb, var(--ifm-color-primary) 45%, var(--ifm-color-emphasis-300));
+  background-color: var(--ifm-background-surface-color);
+}
+.ccf-checkpoint-heading {
+  color: var(--ifm-color-primary-darker);
+}
+[data-theme='dark'] .ccf-checkpoint-heading {
+  color: var(--ifm-color-primary-light);
+}
+/* The writer's last paragraph should not leave the checkpoint taller than its padding. */
+.ccf-checkpoint-body > :last-child {
+  margin-bottom: 0;
+}
+/* The expected state, framed like a screenshot of the UI. No display rule here: ThemedImage's
+   own styles show only the image of the current theme. */
+.ccf-checkpoint-image {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+}

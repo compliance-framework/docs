@@ -159,6 +159,74 @@ A task broken into numbered stages, read top to bottom: the circle numbers each 
 </Steps>
 ```
 
+## Checkpoint
+
+The end of a step, when the reader looks up from the keyboard: "your system should now look like this." One component so every tutorial's checkpoints read and look the same instead of each page improvising with a `<Tip>` and an image. `src` and `alt` name the screenshot or GIF of the expected state; `srcDark` adds a dark-mode version, switched the way Docusaurus's `ThemedImage` does. `title` overrides the default "Checkpoint" heading. Image paths are resolved against the site's base URL, so you write `/img/tutorials/...` and the image loads wherever the site is served from. The box sits apart from the callouts: a bordered box in the surface color with a primary-accented heading row, where a callout is a tinted note with a left border. It reads correctly inside a `<Step>`. The screenshots below are real UI captures with fictional data.
+
+<Checkpoint src="/img/tutorials/components/catalogs-page-light.png" alt="The Catalogs page of the CCF UI, with Example lab catalog listed under Standards and the other catalog tabs empty">
+
+The **Catalogs** page lists your new catalog under **Standards**.
+
+</Checkpoint>
+
+<Checkpoint
+  title="The same checkpoint in dark mode"
+  src="/img/tutorials/components/catalogs-page-light.png"
+  srcDark="/img/tutorials/components/catalogs-page-dark.png"
+  alt="The Catalogs page of the CCF UI, with Example lab catalog listed under Standards and the other catalog tabs empty"
+>
+
+With `srcDark`, the reader's theme picks the image: the same expected state, captured against the dark theme.
+
+</Checkpoint>
+
+<Steps>
+  <Step title="Check the catalog">
+
+    A checkpoint at the end of a step sits under the step's text, clear of the number and the joining line:
+
+    <Checkpoint src="/img/tutorials/components/catalogs-page-light.png" alt="The Catalogs page of the CCF UI, with Example lab catalog listed under Standards and the other catalog tabs empty">
+
+      The **Catalogs** page lists your new catalog under **Standards**.
+
+    </Checkpoint>
+
+  </Step>
+</Steps>
+
+```mdx title="Usage"
+<Checkpoint src="/img/tutorials/components/catalogs-page-light.png" alt="The Catalogs page of the CCF UI, with Example lab catalog listed under Standards and the other catalog tabs empty">
+
+The **Catalogs** page lists your new catalog under **Standards**.
+
+</Checkpoint>
+
+<Checkpoint
+  title="The same checkpoint in dark mode"
+  src="/img/tutorials/components/catalogs-page-light.png"
+  srcDark="/img/tutorials/components/catalogs-page-dark.png"
+  alt="The Catalogs page of the CCF UI, with Example lab catalog listed under Standards and the other catalog tabs empty"
+>
+
+With `srcDark`, the reader's theme picks the image: the same expected state, captured against the dark theme.
+
+</Checkpoint>
+
+<Steps>
+  <Step title="Check the catalog">
+
+    A checkpoint at the end of a step sits under the step's text, clear of the number and the joining line:
+
+    <Checkpoint src="/img/tutorials/components/catalogs-page-light.png" alt="The Catalogs page of the CCF UI, with Example lab catalog listed under Standards and the other catalog tabs empty">
+
+      The **Catalogs** page lists your new catalog under **Standards**.
+
+    </Checkpoint>
+
+  </Step>
+</Steps>
+```
+
 ## Callout, Note, Tip, Info, Warning and Danger
 
 The notes a tutorial makes beside its steps. The type picks the accent color and the icon; the five types follow the admonitions Docusaurus itself ships. `title` adds a bold line before the text. `<Note>`, `<Tip>`, `<Info>`, `<Warning>` and `<Danger>` are `<Callout>` with the type already set.
