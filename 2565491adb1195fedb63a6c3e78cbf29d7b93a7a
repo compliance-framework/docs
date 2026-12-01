@@ -1,0 +1,12 @@
+lisa-addressed:
+---
+Comment (docs/tutorials/systems.mdx:93):
+**[Must-fix] The controls tree starts collapsed; the page doesn't say to expand it**
+
+After selecting the profile, the tree shows only the collapsed **Example Access Profile (fictional)** node: `expandedKeys` comes from `uiStore.controlImplementationExpandedKeys`, which starts as `{}` (`src/stores/ui.ts`), and nothing expands it on load. Line 93 says the tree "fills in … showing the three `example-access` controls", and the checkpoint image shows it fully expanded, so a reader sees something different and can't find the statement line 109 asks them to select.
+
+**Why:** The step's instructions don't get the reader to the state the checkpoint shows.
+**Fix:** After selecting the profile, tell the reader to expand **Example Access Profile (fictional)** and then **Example Access** to see the three controls; keep the expanded screenshot as the checkpoint.
+**Severity basis:** no rule matched; decision tree: wrong behaviour or missing companion change.
+
+<sub>ccf-review · a82d931309e5 · rules@a2047481e6e9</sub>
