@@ -46,6 +46,8 @@ You work in the current release of the UI. You need access to **Integrations** â
 
     Select **Add plugin**. The plugin appears in the **Plugins** section with a **pending: new plugin** pill: it is a pending change, not yet part of the agent's configuration.
 
+    ![The Add plugin dialog filled in: Name file-attestation, Source the plugin's ghcr.io image reference, and Schedule (optional) */5 * * * *](/img/tutorials/plugins/add-plugin-dialog.png)
+
     <Checkpoint src="/img/tutorials/plugins/plugin-pending-new.png" alt="The Plugins section of the agent's Configuration tab showing the new file-attestation plugin card with a pending: new plugin pill and a pending-changes bar at the foot of the page">
 
       The **file-attestation** plugin card appears with a **pending: new plugin** pill, and a pending-changes bar opens at the foot of the page.
@@ -76,6 +78,8 @@ You work in the current release of the UI. You need access to **Integrations** â
 
     The instance status flips to **Pending r0 â†’ r1** while the agent works, then back to **In sync** within one poll of the API (60 seconds by default): the agent has fetched **r1** and made it effective.
 
+    ![The Review and save dialog showing 1 of 1 instances will apply, the expanded Show YAML diff of the change, the Comment (optional) box and the Save as r1 button](/img/tutorials/plugins/review-save-dialog.png)
+
     <Checkpoint src="/img/tutorials/plugins/instance-in-sync.png" alt="The agent's Configuration tab after saving: the header reads Desired revision r1, the instance line shows the apply_all mode pill and the In sync status, and the file-attestation plugin card lists its policies, config and labels">
 
       The header reads **Desired revision r1**, the instance line is back to **In sync**, and the plugin card now reads as saved configuration.
@@ -86,7 +90,7 @@ You work in the current release of the UI. You need access to **Integrations** â
 
   <Step title="See the evidence it captures">
 
-    The agent runs the plugin on its schedule and submits what comes back as evidence. The first evidence can take a little while after the save: up to one pass of the schedule (five minutes for `*/5 * * * *`) plus the time the agent needs to download the plugin and its policies on the first run.
+    The agent runs the plugin on its schedule and submits what comes back as evidence. The first evidence can take a little while after the save: the agent first polls and applies the revision, downloading the plugin and its policies, and the plugin then runs at the next pass of its schedule (five minutes at most for `*/5 * * * *`).
 
     Under **Global**, go to **Evidence**. In the search box, enter your label `tutorial=plugins` and select **Search**. Open one of the results. Its labels include your own `tutorial=plugins`, the labels the plugin adds (`provider=file`, `type=attestation`, `source=remote`, the `host` and `file` checked), and the ones CCF adds when the record arrives: `_agent` (which agent collected it), `_policy` (the policy the result answers) and `_plugin`.
 
@@ -96,21 +100,27 @@ You work in the current release of the UI. You need access to **Integrations** â
 
     </Checkpoint>
 
-    A result's labels tell you where it came from: your `tutorial=plugins`, the plugin's `provider`, `type`, `source`, `host` and `file`, and CCF's `_agent`, `_policy` and `_plugin`.
+    A result's labels, on its **Metadata** tab, tell you where it came from: your `tutorial=plugins`, the plugin's `provider`, `type`, `source`, `host` and `file`, and CCF's `_agent`, `_policy` and `_plugin`.
 
-    ![The page of one evidence result titled File exists with status satisfied, showing the labels tutorial=plugins, _agent, _policy and _plugin alongside the plugin's own provider, type, source, host and file labels](/img/tutorials/plugins/evidence-result-labels.png)
+    ![The Metadata tab of one evidence result titled File exists, listing the labels tutorial=plugins, _agent, _policy and _plugin alongside the plugin's own provider, type, source, host and file labels](/img/tutorials/plugins/evidence-result-labels.png)
 
   </Step>
 
   <Step title="Roll it back">
 
-    Back on the agent's **Configuration** tab, open **History**. Each saved revision is a row with its comment; **Diff with previous** on **r1** shows exactly what adding the plugin changed. **Revert** on an older row replays that row's overlay as a new revision, under the **Revert configuration** dialog with a **Comment (optional)** and a **Revert to râ€¦** button.
+    Back on the agent's **Configuration** tab, open **History**. Each saved revision is a row with its comment; **Diff with previous** shows exactly what that revision changed. **Revert** on a row older than the desired revision replays that row's overlay as a new revision, under the **Revert configuration** dialog with a **Comment (optional)** and a **Revert to râ€¦** button.
 
-    To take the plugin off the agent, select **Remove** on the plugin card and confirm with **Remove**: the card dims and shows **pending: removal**. Then select **Review & save** and **Save as r2** again. When the instance is back **In sync**, the **Plugins** section reads **No plugins configured.** again, and the agent stops running the plugin.
+    ![The History tab of the Configuration tab with the r1 row and the diff dialog opened from Diff with previous, showing the plugin block added in green](/img/tutorials/plugins/history-diff.png)
 
-    <Checkpoint src="/img/tutorials/plugins/history-revert-diff.png" alt="The review dialog opened from History showing the YAML diff of removing the file-attestation plugin, with the plugin block struck out in red on one side">
+    To take the plugin off the agent, select **Remove** on the plugin card and confirm with **Remove**: the card dims and shows **pending: removal**.
 
-      **History** and **Diff with previous** show the change, and after the removal is saved the **Plugins** section is empty again with the instance **In sync**.
+    ![The plugin card dimmed with a pending: removal pill and the pending-changes bar counting the change](/img/tutorials/plugins/plugin-pending-removal.png)
+
+    Then select **Review & save** and **Save as r2**. When the instance is back **In sync**, the **Plugins** section reads **No plugins configured.** again, and the agent stops running the plugin.
+
+    <Checkpoint src="/img/tutorials/plugins/reverted-effective.png" alt="The agent's Configuration tab after the removal is saved: the header reads Desired revision r2, the instance line shows the In sync status, and the Plugins section reads No plugins configured">
+
+      The header reads **Desired revision r2**, the instance line is **In sync**, and the **Plugins** section is empty again.
 
     </Checkpoint>
 
