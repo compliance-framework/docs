@@ -74,11 +74,11 @@ You work in the current release of the UI. You need access to **Integrations** �
 
   <Step title="Review and save">
 
-    In the pending-changes bar at the foot of the page, select **Review & save**. The review dialog tells you who will take the change — `1 of 1 instances will apply` here — and lists each instance with what its own configuration says about it. Select **Show YAML diff** to read the plain YAML your change writes for an instance. Add a **Comment (optional)** so the history says what this revision was for, and select **Save as r1**.
+    In the pending-changes bar at the foot of the page, select **Review & save**. The review dialog tells you who will take the change — `1 of 1 instances will apply` here — and lists each instance with what its own configuration says about it. Select **Show YAML** to read the plain YAML your change writes for an instance. Add a **Comment (optional)** so the history says what this revision was for, and select **Save as r1**.
 
     The instance status flips to **Pending r0 → r1** while the agent works, then back to **In sync** within one poll of the API (60 seconds by default): the agent has fetched **r1** and made it effective.
 
-    ![The Review and save dialog showing 1 of 1 instances will apply, the expanded Show YAML diff of the change, the Comment (optional) box and the Save as r1 button](/img/tutorials/plugins/review-save-dialog.png)
+    ![The Review and save dialog showing 1 of 1 instances will apply, the expanded Show YAML of the change, the Comment (optional) box and the Save as r1 button](/img/tutorials/plugins/review-save-dialog.png)
 
     <Checkpoint src="/img/tutorials/plugins/instance-in-sync.png" alt="The agent's Configuration tab after saving: the header reads Desired revision r1, the instance line shows the apply_all mode pill and the In sync status, and the file-attestation plugin card lists its policies, config and labels">
 
