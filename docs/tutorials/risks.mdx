@@ -15,108 +15,153 @@ A risk is a statement about what could go wrong on a system, with a likelihood, 
 
 - The current release of CCF: tutorials are unversioned and document the current release.
 - Create and update permissions on risks and mitigation plans. Without them **Create Risk** is disabled and says what permission it needs when you hover over it.
-- An active system and one piece of evidence. The [Systems tutorial](./index.md) registers a system and the [Evidence tutorial](./evidence.mdx) creates evidence by hand; do them first, or create both in the next step.
+- An active system and one piece of evidence. The [Systems tutorial](./systems.mdx) registers a system and the [Evidence tutorial](./evidence.mdx) creates evidence by hand; do them first, or create both in the next section.
+
+## Create a demo environment
 
 <Steps>
-  <Step title="Start the demo environment">
+  <Step title="Create a demo environment">
 
     <StartDemoEnvironment />
 
   </Step>
+</Steps>
 
-  <Step title="Have an active system and a piece of evidence">
+## Have an active system and a piece of evidence
 
-    Risks belong to the system picked in the header's **Active System:** switcher. If the switcher shows no system, select **+ New system** and **Create System Security Plan**: the [Systems tutorial](./index.md) covers describing a system in full. Then create one piece of evidence by hand (**Global** → **Evidence**, the three-dot menu, **Create New**) so you can link it to the risk in a moment: the [Evidence tutorial](./evidence.mdx) walks through the form.
+<Steps>
+  <Step title="Set up the system and the evidence">
 
-    <Checkpoint src="/img/tutorials/risks/active-system-set.png" alt="The CCF UI header with the Active System: switcher showing the Widget Factory Portal system, above the empty SSP Risk Register on the Risks page">
-
-      The header's **Active System:** switcher names your system, and **This System** → **Risks** opens an empty **SSP Risk Register**.
-
-    </Checkpoint>
+    Risks belong to the system picked in the header's **Active System:** switcher. If the switcher shows no system, select **+ New system** and **Create System Security Plan**: the [Systems tutorial](./systems.mdx) covers describing a system in full. Then create one piece of evidence by hand (**Global** → **Evidence**, the three-dot menu, **Create New**) so you can link it to the risk in a moment: the [Evidence tutorial](./evidence.mdx) walks through the form.
 
   </Step>
+</Steps>
 
-  <Step title="Create a risk">
+<Checkpoint src="/img/tutorials/risks/active-system-set.png" alt="The CCF UI header with the Active System: switcher showing the Widget Factory Portal system, above the empty SSP Risk Register on the Risks page">
+
+  The header's **Active System:** switcher names your system, and **This System** → **Risks** opens an empty **SSP Risk Register**.
+
+</Checkpoint>
+
+## Create a risk
+
+<Steps>
+  <Step title="Register the risk">
 
     Under **This System**, go to **Risks** and select the **Register** tab, then select **Create Risk**. In the dialog fill in **Title** (for example `Unencrypted backups in the off-site bucket`), **Description** and **Statement** (the risk in one sentence), set **Status** to **Open**, pick **Likelihood** `High` and **Impact** `Moderate`, set a **Deadline** if the risk must be answered by a date, and select **Create**.
 
     The dialog can also pre-fill the form from a reusable template with **Use Template**, when your operator has published risk templates. And you can raise a risk from an evidence record instead: the **Risks** tab of its page has a **Create Risk** button.
 
-    <Checkpoint src="/img/tutorials/risks/risk-created-in-register.png" alt="The SSP Risk Register on the Risks page listing one card, Unencrypted backups in the off-site bucket, with status Open, owner Unassigned, Likelihood High and Impact Moderate">
-
-      Your risk's card sits in the **SSP Risk Register** with status **Open**, **Owner** `Unassigned`, and the **Likelihood** and **Impact** you set.
-
-    </Checkpoint>
-
   </Step>
+</Steps>
 
-  <Step title="Own it and investigate">
+<Checkpoint src="/img/tutorials/risks/risk-created-in-register.png" alt="The SSP Risk Register on the Risks page listing one card, Unencrypted backups in the off-site bucket, with status Open, owner Unassigned, Likelihood High and Impact Moderate">
+
+  Your risk's card sits in the **SSP Risk Register** with status **Open**, **Owner** `Unassigned`, and the **Likelihood** and **Impact** you set.
+
+</Checkpoint>
+
+## Own it and investigate
+
+<Steps>
+  <Step title="Assign an owner">
 
     Select **Open** on the risk's card. On the **Overview** tab, in the **Owner Assignment** card, select **Assign Owner**, select **+ Add Owner**, type your name in the **Search users...** box and pick yourself, select **Primary** on your row and select **Save**. The card wants a primary owner: without one, **Save** stops you with "Primary owner is required before saving."
 
+  </Step>
+  <Step title="Link the evidence">
+
     Select the **Evidence** tab and **Add Evidence**, then choose the evidence record you created in the picker: it is linked and the dialog closes on its own.
 
-    ![The risk's Evidence tab showing the linked record Weekly backup verification for the Alpha widget service with its satisfied status and its labels team=widget-team and environment=demo](/img/tutorials/risks/risk-linked-evidence.png)
+  </Step>
+  <Step title="Start the investigation">
 
     Back on **Overview**, select **Start Investigation**. The **Workflow State** box is the rules of the lifecycle in one place: **Allowed next transitions** lists the statuses you can move to from here, and the **Transition Matrix** shows them for every status.
 
-    <Checkpoint src="/img/tutorials/risks/risk-investigating-overview.png" alt="The Workflow State box on the risk's Overview tab showing the stage Investigation, allowed next transitions Mitigating Planned and Risk Accepted, and the transition matrix table">
-
-      The **Workflow State** box reads stage **Investigation**, allowed next transitions **Mitigating Planned**, **Risk Accepted**, and the **Transition Matrix** table sits under it.
-
-    </Checkpoint>
-
   </Step>
+</Steps>
 
-  <Step title="Move its score">
+![The risk's Evidence tab showing the linked record Weekly backup verification for the Alpha widget service with its satisfied status and its labels team=widget-team and environment=demo](/img/tutorials/risks/risk-linked-evidence.png)
+
+<Checkpoint src="/img/tutorials/risks/risk-investigating-overview.png" alt="The Workflow State box on the risk's Overview tab showing the stage Investigation, allowed next transitions Mitigating Planned and Risk Accepted, and the transition matrix table">
+
+  The **Workflow State** box reads stage **Investigation**, allowed next transitions **Mitigating Planned**, **Risk Accepted**, and the **Transition Matrix** table sits under it.
+
+</Checkpoint>
+
+## Move its score
+
+<Steps>
+  <Step title="Review the score">
 
     Select **Review Risk Score**. The dialog shows the current **Likelihood** and **Impact** and asks for new ones: set **Likelihood** to `Low`, keep **Impact** at `Moderate`, write a sentence under **Notes** and select **Review Risk Score** to submit. The score can only be reviewed while the risk is **Open** or **Investigating**.
 
+  </Step>
+  <Step title="Read the history">
+
     The **Risk Score History** card on **Overview** keeps the numbers: **Baseline** is the score the risk was registered with and **Residual** the score after the reviews, so after your review the card reads `Baseline 12` and `Residual 6`. The review itself is listed on the **Reviews** tab with its decision and notes.
 
-    ![The risk's Reviews tab listing one review dated today with decision Reassess and the note about the provider supporting server-side encryption](/img/tutorials/risks/risk-reviews-tab.png)
-
-    <Checkpoint src="/img/tutorials/risks/risk-score-history-after-review.png" alt="The Risk Score History card on the risk's Overview tab showing Baseline 12 and Residual 6 with likelihood Low and impact Moderate">
-
-      The **Risk Score History** card shows **Baseline** `12` and **Residual** `6`, with **LIKELIHOOD** `Low` and **IMPACT** `Moderate` under them.
-
-    </Checkpoint>
-
   </Step>
+</Steps>
 
-  <Step title="Plan the mitigation">
+![The risk's Reviews tab listing one review dated today with decision Reassess and the note about the provider supporting server-side encryption](/img/tutorials/risks/risk-reviews-tab.png)
+
+<Checkpoint src="/img/tutorials/risks/risk-score-history-after-review.png" alt="The Risk Score History card on the risk's Overview tab showing Baseline 12 and Residual 6 with likelihood Low and impact Moderate">
+
+  The **Risk Score History** card shows **Baseline** `12` and **Residual** `6`, with **LIKELIHOOD** `Low` and **IMPACT** `Moderate` under them.
+
+</Checkpoint>
+
+## Plan the mitigation
+
+<Steps>
+  <Step title="Create the mitigation plan">
 
     Select **Create Mitigation** in the **Lifecycle** card. The dialog previews the move from **Investigating** to **Mitigating Planned**: give the plan a **Mitigation Plan title** (leave it empty to inherit the risk title), set a **Planned Completion Date** and select **Create Mitigation**. The risk moves to **Mitigating Planned** and a **Mitigation Plan** tab appears on the risk.
 
+  </Step>
+  <Step title="Complete a task">
+
     On the **Mitigation Plan** tab, select the plan's row to expand it. Select **Add Task**, give the task a **Title** and select **Add Milestone**. A new task is **Open**, so select **Mark as In Progress** on its row and then **Mark as Completed**. The progress bar reaches 100%.
 
-    Finishing the plan's tasks does not move the risk by itself: with every task completed the risk stays **Mitigating Planned** until you use the lifecycle buttons. Prefer **Create Mitigation** from the lifecycle card over the tab's own **Create a Mitigation Plan** dialog: that dialog's **Status** field sets the plan's status, not the risk's.
-
-    <Checkpoint src="/img/tutorials/risks/mitigation-plan-tab-task-done.png" alt="The Mitigation Plan tab with the plan Encrypt all backups at rest expanded, one completed task Enable server-side encryption on the backup bucket, and a progress bar at 100%">
-
-      The **Mitigation Plan** tab holds your plan expanded, its task **Completed**, and the progress bar reads 100% while the risk is still **Mitigating Planned**.
-
-    </Checkpoint>
-
   </Step>
+</Steps>
 
-  <Step title="Finish it">
+Finishing the plan's tasks does not move the risk by itself: with every task completed the risk stays **Mitigating Planned** until you use the lifecycle buttons. Prefer **Create Mitigation** from the lifecycle card over the tab's own **Create a Mitigation Plan** dialog: that dialog's **Status** field sets the plan's status, not the risk's.
+
+<Checkpoint src="/img/tutorials/risks/mitigation-plan-tab-task-done.png" alt="The Mitigation Plan tab with the plan Encrypt all backups at rest expanded, one completed task Enable server-side encryption on the backup bucket, and a progress bar at 100%">
+
+  The **Mitigation Plan** tab holds your plan expanded, its task **Completed**, and the progress bar reads 100% while the risk is still **Mitigating Planned**.
+
+</Checkpoint>
+
+## Close the risk
+
+<Steps>
+  <Step title="Run the closing transitions">
 
     Back on **Overview**, select **Mark Mitigating Implemented**, then **Close Risk**. The risk is **Closed**. Select the **History & Events** tab: it lists every change in order, from `created` and `evidence_linked` through `score_reassessed` and `poam_promoted` to each `status_changed` row.
 
-    The other way out of **Investigating** is **Accept Risk**: record a **Justification** and a **Review Deadline**, and when the deadline comes, **Review Risk** lets you **Extend** the deadline or **Reopen** the investigation. The **Threats** and **Suggested Remediations** tabs add structure to how a risk was found and how it is typically fixed; you don't need them to close a risk.
-
-    <Checkpoint src="/img/tutorials/risks/risk-history-events.png" alt="The History & Events tab of the closed risk listing rows created, evidence_linked, status_changed, score_reassessed, poam_promoted and reviewed in time order">
-
-      The **History & Events** tab shows the whole journey: `created`, `evidence_linked`, `status_changed` from open to investigating, `score_reassessed`, `poam_promoted`, the two closing transitions and the `reviewed` rows.
-
-    </Checkpoint>
-
   </Step>
+</Steps>
 
-  <Step title="Read the dashboard">
+The other way out of **Investigating** is **Accept Risk**: record a **Justification** and a **Review Deadline**, and when the deadline comes, **Review Risk** lets you **Extend** the deadline or **Reopen** the investigation. The **Threats** and **Suggested Remediations** tabs add structure to how a risk was found and how it is typically fixed; you don't need them to close a risk.
+
+<Checkpoint src="/img/tutorials/risks/risk-history-events.png" alt="The History & Events tab of the closed risk listing rows created, evidence_linked, status_changed, score_reassessed, poam_promoted and reviewed in time order">
+
+  The **History & Events** tab shows the whole journey: `created`, `evidence_linked`, `status_changed` from open to investigating, `score_reassessed`, `poam_promoted`, the two closing transitions and the `reviewed` rows.
+
+</Checkpoint>
+
+## Read the dashboard
+
+<Steps>
+  <Step title="Register one more open risk">
 
     The dashboard charts the risks the system still carries, so first register one more quick risk to keep a chart alive: on the **Register** tab select **Create Risk**, fill in **Title** (for example `TLS certificate on the public portal expires soon`), **Description** and **Statement**, set **Status** to **Open**, pick **Likelihood** `Low` and **Impact** `Low`, and select **Create**.
+
+  </Step>
+  <Step title="Read the six widgets">
 
     Select the **Dashboard** tab. Six widgets carry the risk posture of the system:
 
@@ -129,20 +174,23 @@ A risk is a statement about what could go wrong on a system, with a likelihood, 
 
     The heatmap and the status breakdown count only risks that are not closed, so your finished risk has dropped out of both and only your quick risk shows; the closed one is still in the **Register** with status **Closed**.
 
+  </Step>
+  <Step title="Drill from the heatmap into the register">
+
     Select the **Low likelihood, Low impact** cell of the **Risk Severity Heatmap**: the **Register** opens filtered to exactly those risks, with the cell's **Likelihood** and **Impact** already set in the filters.
-
-    ![The SSP Risk Register opened from a heatmap cell with the Likelihood filter set to Low and the Impact filter set to Low, listing the TLS certificate risk](/img/tutorials/risks/heatmap-opens-filtered-register.png)
-
-    The register's own filters sit above the cards: **Search**, **Status**, **Likelihood**, **Impact**, **Owner**, **Review Deadline**, **Control ID**, **Evidence ID** and **Sort**, with **Reset Filters** to clear them. And **Global** → **Analysis** → **Risks** gives an admin the same register, the **Admin Risk Register**, across every system in the deployment.
-
-    <Checkpoint src="/img/tutorials/risks/risk-dashboard-widgets.png" alt="The Dashboard tab of the Risks page showing the Risk Status Breakdown chart and the Risk Severity Heatmap with one cell shaded for the single open risk">
-
-      The **Dashboard** tab opens on **Risk Status Breakdown** and the **Risk Severity Heatmap**, with **Overdue Reviews**, **Top Risks**, **Risk Score Trend** and **Addressed Risks** below.
-
-    </Checkpoint>
 
   </Step>
 </Steps>
+
+![The SSP Risk Register opened from a heatmap cell with the Likelihood filter set to Low and the Impact filter set to Low, listing the TLS certificate risk](/img/tutorials/risks/heatmap-opens-filtered-register.png)
+
+The register's own filters sit above the cards: **Search**, **Status**, **Likelihood**, **Impact**, **Owner**, **Review Deadline**, **Control ID**, **Evidence ID** and **Sort**, with **Reset Filters** to clear them. And **Global** → **Analysis** → **Risks** gives an admin the same register, the **Admin Risk Register**, across every system in the deployment.
+
+<Checkpoint src="/img/tutorials/risks/risk-dashboard-widgets.png" alt="The Dashboard tab of the Risks page showing the Risk Status Breakdown chart and the Risk Severity Heatmap with one cell shaded for the single open risk">
+
+  The **Dashboard** tab opens on **Risk Status Breakdown** and the **Risk Severity Heatmap**, with **Overdue Reviews**, **Top Risks**, **Risk Score Trend** and **Addressed Risks** below.
+
+</Checkpoint>
 
 ## Check your work
 

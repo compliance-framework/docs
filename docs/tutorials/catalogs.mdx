@@ -9,9 +9,15 @@ import StartDemoEnvironment from './_start-demo-environment.mdx';
 
 *Takes 10–15 minutes.* In this tutorial you build a catalog of controls in the Continuous Compliance Framework (CCF) UI, import a ready-made OSCAL catalog, and create a profile that selects controls from your catalog. It is for compliance and GRC users who want to see how the pieces CCF measures compliance against are put together.
 
+The **bold labels** below are the labels CCF shows, so you can follow along screen by screen.
+
 ## Before you start
 
-You need a CCF instance you can sign in to with an account that can create catalogs and profiles; the demo environment you create in the first step is such an instance. The UI labels below are the labels CCF shows, so you can follow along screen by screen. No earlier tutorial is required.
+- The current release of CCF: tutorials are unversioned and document the current release.
+- An account that can create catalogs and profiles. The demo environment you create in the first step is such an instance.
+- No earlier tutorial is required.
+
+## Create a demo environment
 
 <Steps>
   <Step title="Create a demo environment">
@@ -19,47 +25,61 @@ You need a CCF instance you can sign in to with an account that can create catal
     <StartDemoEnvironment />
 
   </Step>
-  <Step title="Create a catalog">
+</Steps>
+
+## Create a catalog
 
 A **catalog** is a set of controls grouped under one title. Under **Control Definitions**, go to **Catalogs** and select **Create Catalog**.
 
-In **New Catalog**, fill in:
+<Steps>
+  <Step title="Fill in New Catalog">
 
-- **ID**: the unique identifier of the catalog. Select **Generate UUID** next to the field and CCF fills one in.
-- **Title**: `Example access controls`.
-- **Type**: pick **Standard**, then select **Create Catalog**.
+    In **New Catalog**, fill in:
 
-The **Type** decides which tab your catalog is listed under on **Catalogs** (**Standards**, **Policies**, **Procedures**, **Internal Catalogs**, **Other**), and you can't change it afterwards. Pick the tab where you want to find the catalog later.
+    - **ID**: the unique identifier of the catalog. Select **Generate UUID** next to the field and CCF fills one in.
+    - **Title**: `Example access controls`.
+    - **Type**: pick **Standard**, then select **Create Catalog**.
 
-    <Checkpoint
-      src="/img/tutorials/catalogs/catalogs-page-new-catalog.png"
-  alt="The Catalogs page of the CCF UI with the Standards tab open, listing a card titled Example access controls"
-    >
-
-**Catalogs** opens on the **Standards** tab and lists a card titled **Example access controls**. Select the card to open your catalog.
-
-    </Checkpoint>
+    The **Type** decides which tab your catalog is listed under on **Catalogs** (**Standards**, **Policies**, **Procedures**, **Internal Catalogs**, **Other**), and you can't change it afterwards. Pick the tab where you want to find the catalog later.
 
   </Step>
-  <Step title="Add a group and controls">
+</Steps>
 
-Controls live inside a group. On your catalog's page, select **Add Group**. In the dialog, give the group an **ID** of `ac` and a **Title** of `Example access controls`, then select **Create Group**.
+<Checkpoint src="/img/tutorials/catalogs/catalogs-page-new-catalog.png" alt="The Catalogs page of the CCF UI with the Standards tab open, listing a card titled Example access controls">
 
-On the new group, select **+ Control**. In the **Create Control** dialog, give the control an **ID** of `ac-1` and a **Title** of `Least privilege for shared accounts`, and select **Create Control**. Add a second control the same way, with an **ID** of `ac-2` and a **Title** of `Quarterly access review`.
+  **Catalogs** opens on the **Standards** tab and lists a card titled **Example access controls**. Select the card to open your catalog.
 
-A control's requirement is its **statement**. Expand the `ac-1` control, select **Add Statement**, enter the statement text (for example `Shared accounts are limited to the permissions their role needs.`) and select **Save Text**. Give `ac-2` a statement too.
+</Checkpoint>
 
-    <Checkpoint
-      src="/img/tutorials/catalogs/catalog-group-with-controls.png"
-  alt="The Example access controls catalog page in the CCF UI, with the group Example access controls expanded showing controls ac-1 and ac-2, and the ac-1 control expanded showing its statement"
->
+## Add a group and controls
 
-Your catalog page shows the group **Example access controls** with the controls `ac-1` and `ac-2`, and the expanded control shows its statement text.
+Controls live inside a group.
 
-    </Checkpoint>
+<Steps>
+  <Step title="Add a group">
+
+    On your catalog's page, select **Add Group**. In the dialog, give the group an **ID** of `ac` and a **Title** of `Example access controls`, then select **Create Group**.
 
   </Step>
-  <Step title="Import an OSCAL catalog">
+  <Step title="Add two controls">
+
+    On the new group, select **+ Control**. In the **Create Control** dialog, give the control an **ID** of `ac-1` and a **Title** of `Least privilege for shared accounts`, and select **Create Control**. Add a second control the same way, with an **ID** of `ac-2` and a **Title** of `Quarterly access review`.
+
+  </Step>
+  <Step title="Give the controls their statements">
+
+    A control's requirement is its **statement**. Expand the `ac-1` control, select **Add Statement**, enter the statement text (for example `Shared accounts are limited to the permissions their role needs.`) and select **Save Text**. Give `ac-2` a statement too.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/catalogs/catalog-group-with-controls.png" alt="The Example access controls catalog page in the CCF UI, with the group Example access controls expanded showing controls ac-1 and ac-2, and the ac-1 control expanded showing its statement">
+
+  Your catalog page shows the group **Example access controls** with the controls `ac-1` and `ac-2`, and the expanded control shows its statement text.
+
+</Checkpoint>
+
+## Import an OSCAL catalog
 
 CCF also accepts catalogs in OSCAL JSON. Under **Integrations**, go to **Import**. In **Import OSCAL Content**, choose the file with **click to browse** and select **Import**. Then read the **Import Results**, which list each file and what CCF made of it.
 
@@ -140,53 +160,53 @@ The box says **Drag and drop OSCAL JSON files here**, but dragging doesn't work 
 
 A catalog with no type is listed under **Standards**, so open **Catalogs** on that tab and find **Example Access Catalog (fictional)** next to the catalog you built.
 
-    <Checkpoint
-      src="/img/tutorials/catalogs/catalogs-page-imported-catalog.png"
-  alt="The Catalogs page of the CCF UI with the Standards tab open, listing both Example access controls and Example Access Catalog (fictional)"
->
+<Checkpoint src="/img/tutorials/catalogs/catalogs-page-imported-catalog.png" alt="The Catalogs page of the CCF UI with the Standards tab open, listing both Example access controls and Example Access Catalog (fictional)">
 
-**Catalogs** on the **Standards** tab now lists two catalogs: **Example access controls** and **Example Access Catalog (fictional)**.
+  **Catalogs** on the **Standards** tab now lists two catalogs: **Example access controls** and **Example Access Catalog (fictional)**.
 
-    </Checkpoint>
+</Checkpoint>
 
-  </Step>
-  <Step title="Create a profile and bind it to a catalog">
+## Create a profile
 
-A **profile** selects controls from one or more catalogs. Under **Control Definitions**, go to **Profiles** and select **Create New Profile**. Give it a **Title** of `Example profile` and select **Create Profile**.
+A **profile** selects controls from one or more catalogs. Under **Control Definitions**, go to **Profiles** and select **Create New Profile**.
 
-On the profile's **Controls** tab, select **Add Catalog Import**. In the **Add Catalog** dialog, find **Example access controls** and select **Import** next to it.
+<Steps>
+  <Step title="Create the profile">
 
-Expand the imported catalog and select **Create Group** to add a group of selected controls. In the group's **By ID** field, enter `ac-1`, select **Add**, then do the same for `ac-2`. Select **Save** at the bottom of the import.
-
-The **Imported Catalogs** and **Included Controls** counters at the top of the tab update as you work: after this step they read 1 and 2.
-
-Profiles also have a **Compliance** tab, which turns the selected controls into compliance answers from evidence. It needs evidence first, so the Evidence tutorial takes it up after this one: see the [Tutorials overview](./index.md) for where it sits.
-
-    <Checkpoint
-      src="/img/tutorials/catalogs/profile-controls-tab.png"
-  alt="The Example profile Controls tab in the CCF UI, with the counters Imported Catalogs 1 and Included Controls 2, and the imported catalog Example access controls expanded showing a selected group with controls ac-1 and ac-2"
->
-
-The profile's **Controls** tab shows **Imported Catalogs** 1 and **Included Controls** 2, with the imported catalog expanded and its selected group holding `ac-1` and `ac-2`.
-
-    </Checkpoint>
+    Give the profile a **Title** of `Example profile` and select **Create Profile**.
 
   </Step>
-  <Step title="See what you built">
+  <Step title="Import your catalog into it">
 
-Open the profile's **JSON** tab. The OSCAL profile shows an **imports** entry pointing at your catalog and, under it, a `controls` entry listing the two controls you selected by ID. That JSON is exactly what CCF reads when it works out what your profile covers.
+    On the profile's **Controls** tab, select **Add Catalog Import**. In the **Add Catalog** dialog, find **Example access controls** and select **Import** next to it.
 
-    <Checkpoint
-      src="/img/tutorials/catalogs/profile-json-tab.png"
-  alt="The Example profile JSON tab in the CCF UI, showing the OSCAL profile with an import referencing the Example access controls catalog and included controls ac-1 and ac-2"
->
+  </Step>
+  <Step title="Select the controls by ID">
 
-The **JSON** tab shows the import of your catalog and the selected controls `ac-1` and `ac-2`.
+    Expand the imported catalog and select **Create Group** to add a group of selected controls. In the group's **By ID** field, enter `ac-1`, select **Add**, then do the same for `ac-2`. Select **Save** at the bottom of the import.
 
-    </Checkpoint>
+    The **Imported Catalogs** and **Included Controls** counters at the top of the tab update as you work: after this step they read 1 and 2.
 
   </Step>
 </Steps>
+
+Profiles also have a **Compliance** tab, which turns the selected controls into compliance answers from evidence. It needs evidence first, so the Evidence tutorial takes it up after this one: see the [Tutorials overview](./index.md) for where it sits.
+
+<Checkpoint src="/img/tutorials/catalogs/profile-controls-tab.png" alt="The Example profile Controls tab in the CCF UI, with the counters Imported Catalogs 1 and Included Controls 2, and the imported catalog Example access controls expanded showing a selected group with controls ac-1 and ac-2">
+
+  The profile's **Controls** tab shows **Imported Catalogs** 1 and **Included Controls** 2, with the imported catalog expanded and its selected group holding `ac-1` and `ac-2`.
+
+</Checkpoint>
+
+## See what you built
+
+Open the profile's **JSON** tab. The OSCAL profile shows an **imports** entry pointing at your catalog and, under it, a `controls` entry listing the two controls you selected by ID. That JSON is exactly what CCF reads when it works out what your profile covers.
+
+<Checkpoint src="/img/tutorials/catalogs/profile-json-tab.png" alt="The Example profile JSON tab in the CCF UI, showing the OSCAL profile with an import referencing the Example access controls catalog and included controls ac-1 and ac-2">
+
+  The **JSON** tab shows the import of your catalog and the selected controls `ac-1` and `ac-2`.
+
+</Checkpoint>
 
 ## Check your work
 
@@ -197,7 +217,7 @@ You should now have, in the UI:
 
 There is a second way to make a profile: **Build Profile by Props**, on **Profiles**, picks the controls of a catalog that match prop rules you give it, in one step, instead of adding controls by ID.
 
-The rest of what you built here opens onto other tutorials: a profile only produces compliance answers once evidence backs its controls (the **Compliance** tab and a control's **Findings**, in the Evidence tutorial), evidence is found again through **Evidence Filters** (imported on the same page, covered by the Filter tutorial), and a profile is attached to a system in the System tutorial.
+The rest of what you built here opens onto other tutorials: a profile only produces compliance answers once evidence backs its controls (the **Compliance** tab and a control's **Findings**, in the [Evidence tutorial](./evidence.mdx)), evidence is found again through **Evidence Filters** (imported on the same page, covered by the [Evidence filters tutorial](./evidence-filters.mdx)), and a profile is attached to a system in the [Systems tutorial](./systems.mdx).
 
 ## Next steps
 

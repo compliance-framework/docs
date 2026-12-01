@@ -13,7 +13,11 @@ In the UI, a system is a **System Security Plan** (SSP), and every page under **
 
 ## Before you start
 
-You need a CCF instance you can sign in to with an account that can create systems, components and evidence; the demo environment you create in the first step is such an instance. The [Catalogs and profiles](./catalogs.mdx) and [Work with evidence in the UI](./evidence.mdx) tutorials show the pieces this tutorial builds on in more detail, but you don't need them first: the first step imports everything you need.
+- The current release of CCF: tutorials are unversioned and document the current release.
+- An account that can create systems, components and evidence. The demo environment you create in the first step is such an instance.
+- The [Catalogs and profiles](./catalogs.mdx) and [Work with evidence in the UI](./evidence.mdx) tutorials show the pieces this tutorial builds on in more detail, but you don't need them first: the first steps import everything you need.
+
+## Create a demo environment
 
 <Steps>
   <Step title="Create a demo environment">
@@ -21,149 +25,166 @@ You need a CCF instance you can sign in to with an account that can create syste
     <StartDemoEnvironment />
 
   </Step>
-  <Step title="Get a profile and some labelled evidence">
+</Steps>
+
+## Get a profile and some labelled evidence
 
 A system attests to a **profile**, and an evidence filter matches evidence by its **labels**, so start with one of each. The detail lives in the [Catalogs](./catalogs.mdx) and [Evidence](./evidence.mdx) tutorials; here is the fastest path on a clean slate.
 
-Download the two sample files (a small fictional OSCAL catalog and a profile that selects all three of its controls) and import them one after the other under **Integrations** → **Import**, in **Import OSCAL Content**: use **click to browse** to pick a file and select **Import**. Import the catalog first, then the profile: the profile's back matter points at the catalog by UUID (the media type `application/ccf+oscal+json` tells CCF to resolve it against the catalogs in its database), so CCF must know the catalog already. Check the **Import Results** after each file.
+<Steps>
+  <Step title="Import the catalog and the profile">
 
-- [example-access-catalog.json](/samples/example-access-catalog.json)
-- [example-access-profile.json](/samples/example-access-profile.json)
+    Download the two sample files (a small fictional OSCAL catalog and a profile that selects all three of its controls) and import them one after the other under **Integrations** → **Import**, in **Import OSCAL Content**: use **click to browse** to pick a file and select **Import**. Import the catalog first, then the profile: the profile's back matter points at the catalog by UUID (the media type `application/ccf+oscal+json` tells CCF to resolve it against the catalogs in its database), so CCF must know the catalog already. Check the **Import Results** after each file.
 
-Next, create one piece of evidence with labels, so there is something for a filter to match later. Under **Global**, go to **Evidence**. On the **Evidence** page, select the three-dot menu at the right of the search row and, under **Evidence**, select **Create New**. On **New Evidence**, fill in a **Title** of `Access review for the example team`, set **Status** to **satisfied** with a **Reason** (`The quarterly access review was completed for the example team.`), set **Start Date** and **End Date** to today, then under **Labels** select **Add** twice and set the two **Label name** / **Label value** pairs to `team` = `example` and `_policy` = `access-review`. (The `_policy` label is the one CCF's baseline evidence picker seeds filter conditions from.) Select **Create Evidence**.
-
-    <Checkpoint
-      src="/img/tutorials/systems/profiles-page-imported-profile.png"
-  alt="The Profiles page of the CCF UI with a Title and Actions table listing Example Access Profile (fictional), before any system exists"
-    >
-
-**Control Definitions** → **Profiles** lists **Example Access Profile (fictional)** as a row in its **Title** / **Actions** table, and **Evidence** lists **Access review for the example team** with its `team=example` and `_policy=access-review` labels.
-
-    </Checkpoint>
+    - [example-access-catalog.json](/samples/example-access-catalog.json)
+    - [example-access-profile.json](/samples/example-access-profile.json)
 
   </Step>
-  <Step title="Create a system">
+  <Step title="Create one piece of labelled evidence">
 
-In the header's **Active System:** switcher, select **+ New system**. (On a fresh environment the **This System** pages are empty and offer **Create a system** instead; it opens the same form.)
-
-In **New System Security Plan**, fill in:
-
-- **ID**: pre-filled with a generated UUID; keep it.
-- **Title**: `Example compliance system`.
-- **Version**: `1.0`.
-
-Select **Create System Security Plan**. The new system becomes the active one and **Configure System** opens.
-
-    <Checkpoint
-      src="/img/tutorials/systems/configure-system-overview.png"
-  alt="The Configure System page of the CCF UI for Example compliance system, with the Overview tab open"
-    >
-
-**Configure System** opens on the **Overview** tab, with **Example compliance system** named under the page title and shown next to **Active System:** in the header.
-
-    </Checkpoint>
-
-  </Step>
-  <Step title="Add a component">
-
-A **component** is a piece of your system that carries out control implementations. In **Configure System**, open the **Components** tab and select **Create Component**.
-
-In **Create System Component**, fill in:
-
-- **Type**: `service`.
-- **Title**: `Example access manager`.
-- **Description**: `Manages accounts and access for the example system.`
-- **Purpose**: `Implements the example system's access controls.`
-- **State**: pick **Operational** from the **Status** section.
-
-Select **Create Component**.
-
-    <Checkpoint
-      src="/img/tutorials/systems/configure-system-components-tab.png"
-  alt="The Components tab of Configure System in the CCF UI listing the Example access manager component with its service and operational badges"
-    >
-
-The **Components** tab lists **Example access manager** with its type, `service`, and its state, `operational`.
-
-    </Checkpoint>
-
-  </Step>
-  <Step title="Choose the profiles the system attests to">
-
-Under **This System**, go to **Implementation**. At the top, the **Profiles** selector lists the profiles in the instance; select **Example Access Profile (fictional)**. Changes save immediately: the controls tree below fills in, grouped by profile, but starts collapsed. Expand **Example Access Profile (fictional)** and then **Example Access** to see the three `example-access` controls.
-
-The **Scope** tab of **Configure System** limits which evidence this system considers; its default (no scope set) is right for this tutorial.
-
-    <Checkpoint
-      src="/img/tutorials/systems/implementation-controls-tree.png"
-  alt="The This System Implementation page of the CCF UI with Example Access Profile (fictional) selected in Profiles and the controls tree showing the example-access-1, example-access-2 and example-access-3 controls"
-    >
-
-The **Implementation** page shows the profile selected in **Profiles** and a tree with the controls `example-access-1`, `example-access-2` and `example-access-3`.
-
-    </Checkpoint>
-
-  </Step>
-  <Step title="Implement a control">
-
-In the tree, select the statement of control `example-access-1`. The **Implementation Statement** drawer opens. Select **Create Statement** and confirm in the dialog: CCF records the control's statement for this system.
-
-Then, under **Components** in the drawer, open the three-dot menu next to **Components** and select **Add Component**. In **New Component Implementation**:
-
-- **Component**: pick **Example access manager**.
-- **Description**: `The access manager enforces least privilege for shared accounts.`
-- **Implementation Status**: pick **Implemented**.
-
-Select **Create**. Back in the tree, the counter next to the control counts the component implementation, and the statement is marked **Implemented**. The control's eye button (**View implementation**) opens the drawer again.
-
-    <Checkpoint
-      src="/img/tutorials/systems/implementation-tree-implemented-control.png"
-  alt="The Implementation controls tree of the CCF UI with the example-access-1 control showing a component count of one and an Implemented statement, and the other two controls a count of zero"
-    >
-
-In the tree, `example-access-1` shows a badge counting one component implementation and its statement is marked **Implemented**, while `example-access-2` and `example-access-3` still show a `0` badge.
-
-    </Checkpoint>
-
-  </Step>
-  <Step title="Link evidence to the control">
-
-In the same **Implementation Statement** drawer, open the three-dot menu next to **Evidence Linking** and select **Create New Evidence Filter**.
-
-- **Name**: `Access review evidence`.
-- **Select Baseline Evidence**: pick **Access review for the example team**. This seeds a label condition from the evidence's `_policy` label (`_policy=access-review`).
-- **Label Conditions**: add one more: pick `team` under **Label Name**, `example` under **Value** and select **Add**. Check the condition list holds `_policy=access-review` and `team=example`, and adjust it as you like.
-- **Generated Filter**: check the preview of what the filter will match (`_policy=access-review and team=example`).
-
-Select **Create Evidence Filter**.
-
-An evidence filter is linked to the **control** within this system, not to the component: it says which evidence backs this control's implementation here. The filter appears under **Linked Evidence Filters** with a counter of the evidence it matches; select **View Evidence** to see which evidence it matches.
-
-    <Checkpoint
-      src="/img/tutorials/systems/drawer-linked-evidence-filters.png"
-  alt="The Implementation Statement drawer of the CCF UI with the Evidence Linking section showing the Linked Evidence Filters list holding Access review evidence and its View Evidence link"
-    >
-
-The drawer's **Evidence Linking** section lists **Linked Evidence Filters** with **Access review evidence** and its counter, next to **View Evidence**.
-
-    </Checkpoint>
-
-  </Step>
-  <Step title="See the result">
-
-Under **This System**, go to **Compliance**. Read the tiles: **Satisfied**, **Inherited**, **Not Satisfied**, **Unknown**, **Compliance** (the percent of the profile's controls that are satisfied) and **Assessed**, then the **Overall Compliance Progress** and **Implementation Coverage** bars and the **Controls** list below them, which shows each control of the profile with its state, so you can see how the implementation you recorded moves the system toward compliance.
-
-    <Checkpoint
-      src="/img/tutorials/systems/system-compliance-page.png"
-  alt="The This System Compliance page of the CCF UI for Example compliance system, showing the Satisfied, Inherited, Not Satisfied, Unknown, Compliance and Assessed tiles above the Overall Compliance Progress bar and the Controls list"
-    >
-
-**Compliance** shows the tiles and the **Controls** list for **Example compliance system**: the implemented, evidence-backed control `example-access-1` is **Satisfied**, the other two are **Unknown**, and **Compliance** reads 33%.
-
-    </Checkpoint>
+    Under **Global**, go to **Evidence**. On the **Evidence** page, select the three-dot menu at the right of the search row and, under **Evidence**, select **Create New**. On **New Evidence**, fill in a **Title** of `Access review for the example team`, set **Status** to **satisfied** with a **Reason** (`The quarterly access review was completed for the example team.`), set **Start Date** and **End Date** to today, then under **Labels** select **Add** twice and set the two **Label name** / **Label value** pairs to `team` = `example` and `_policy` = `access-review`. (The `_policy` label is the one CCF's baseline evidence picker seeds filter conditions from.) Select **Create Evidence**.
 
   </Step>
 </Steps>
+
+<Checkpoint src="/img/tutorials/systems/profiles-page-imported-profile.png" alt="The Profiles page of the CCF UI with a Title and Actions table listing Example Access Profile (fictional), before any system exists">
+
+  **Control Definitions** → **Profiles** lists **Example Access Profile (fictional)** as a row in its **Title** / **Actions** table, and **Evidence** lists **Access review for the example team** with its `team=example` and `_policy=access-review` labels.
+
+</Checkpoint>
+
+## Create a system
+
+<Steps>
+  <Step title="Open the new system form">
+
+    In the header's **Active System:** switcher, select **+ New system**. (On a fresh environment the **This System** pages are empty and offer **Create a system** instead; it opens the same form.)
+
+  </Step>
+  <Step title="Fill in New System Security Plan">
+
+    In **New System Security Plan**, fill in:
+
+    - **ID**: pre-filled with a generated UUID; keep it.
+    - **Title**: `Example compliance system`.
+    - **Version**: `1.0`.
+
+    Select **Create System Security Plan**. The new system becomes the active one and **Configure System** opens.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/systems/configure-system-overview.png" alt="The Configure System page of the CCF UI for Example compliance system, with the Overview tab open">
+
+  **Configure System** opens on the **Overview** tab, with **Example compliance system** named under the page title and shown next to **Active System:** in the header.
+
+</Checkpoint>
+
+## Add a component
+
+A **component** is a piece of your system that carries out control implementations.
+
+<Steps>
+  <Step title="Fill in Create System Component">
+
+    In **Configure System**, open the **Components** tab and select **Create Component**. In **Create System Component**, fill in:
+
+    - **Type**: `service`.
+    - **Title**: `Example access manager`.
+    - **Description**: `Manages accounts and access for the example system.`
+    - **Purpose**: `Implements the example system's access controls.`
+    - **State**: pick **Operational** from the **Status** section.
+
+    Select **Create Component**.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/systems/configure-system-components-tab.png" alt="The Components tab of Configure System in the CCF UI listing the Example access manager component with its service and operational badges">
+
+  The **Components** tab lists **Example access manager** with its type, `service`, and its state, `operational`.
+
+</Checkpoint>
+
+## Choose the profiles the system attests to
+
+<Steps>
+  <Step title="Select the profile">
+
+    Under **This System**, go to **Implementation**. At the top, the **Profiles** selector lists the profiles in the instance; select **Example Access Profile (fictional)**. Changes save immediately: the controls tree below fills in, grouped by profile, but starts collapsed. Expand **Example Access Profile (fictional)** and then **Example Access** to see the three `example-access` controls.
+
+  </Step>
+</Steps>
+
+The **Scope** tab of **Configure System** lists the labels that identify this system's evidence: the **This System** → **Evidence** page shows the evidence that matches them. You don't set a scope here: the filter you link to the control in a moment does its own label matching.
+
+<Checkpoint src="/img/tutorials/systems/implementation-controls-tree.png" alt="The This System Implementation page of the CCF UI with Example Access Profile (fictional) selected in Profiles and the controls tree showing the example-access-1, example-access-2 and example-access-3 controls">
+
+  The **Implementation** page shows the profile selected in **Profiles** and a tree with the controls `example-access-1`, `example-access-2` and `example-access-3`.
+
+</Checkpoint>
+
+## Implement a control
+
+<Steps>
+  <Step title="Record the control's statement">
+
+    In the tree, select the statement of control `example-access-1`. The **Implementation Statement** drawer opens. Select **Create Statement** and confirm in the dialog: CCF records the control's statement for this system.
+
+  </Step>
+  <Step title="Add the component implementation">
+
+    Then, under **Components** in the drawer, open the three-dot menu next to **Components** and select **Add Component**. In **New Component Implementation**:
+
+    - **Component**: pick **Example access manager**.
+    - **Description**: `The access manager enforces least privilege for shared accounts.`
+    - **Implementation Status**: pick **Implemented**.
+
+    Select **Create**. Back in the tree, the counter next to the control counts the component implementation, and the statement is marked **Implemented**. The control's eye button (**View implementation**) opens the drawer again.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/systems/implementation-tree-implemented-control.png" alt="The Implementation controls tree of the CCF UI with the example-access-1 control showing a component count of one and an Implemented statement, and the other two controls a count of zero">
+
+  In the tree, `example-access-1` shows a badge counting one component implementation and its statement is marked **Implemented**, while `example-access-2` and `example-access-3` still show a `0` badge.
+
+</Checkpoint>
+
+## Link evidence to the control
+
+<Steps>
+  <Step title="Create the evidence filter">
+
+    In the same **Implementation Statement** drawer, open the three-dot menu next to **Evidence Linking** and select **Create New Evidence Filter**.
+
+    - **Name**: `Access review evidence`.
+    - **Select Baseline Evidence**: pick **Access review for the example team**. This seeds a label condition from the evidence's `_policy` label (`_policy=access-review`).
+    - **Label Conditions**: add one more: pick `team` under **Label Name**, `example` under **Value** and select **Add**. Check the condition list holds `_policy=access-review` and `team=example`, and adjust it as you like.
+    - **Generated Filter**: check the preview of what the filter will match (`_policy=access-review and team=example`).
+
+    Select **Create Evidence Filter**.
+
+  </Step>
+</Steps>
+
+An evidence filter is linked to the **control** within this system, not to the component: it says which evidence backs this control's implementation here. The filter appears under **Linked Evidence Filters** with a counter of the evidence it matches; select **View Evidence** to see which evidence it matches.
+
+<Checkpoint src="/img/tutorials/systems/drawer-linked-evidence-filters.png" alt="The Implementation Statement drawer of the CCF UI with the Evidence Linking section showing the Linked Evidence Filters list holding Access review evidence and its View Evidence link">
+
+  The drawer's **Evidence Linking** section lists **Linked Evidence Filters** with **Access review evidence** and its counter, next to **View Evidence**.
+
+</Checkpoint>
+
+## Read the compliance result
+
+Under **This System**, go to **Compliance**. Read the tiles: **Satisfied**, **Inherited**, **Not Satisfied**, **Unknown**, **Compliance** (the percent of the profile's controls that are satisfied) and **Assessed**, then the **Overall Compliance Progress** and **Implementation Coverage** bars and the **Controls** list below them, which shows each control of the profile with its state, so you can see how the implementation you recorded moves the system toward compliance.
+
+<Checkpoint src="/img/tutorials/systems/system-compliance-page.png" alt="The This System Compliance page of the CCF UI for Example compliance system, showing the Satisfied, Inherited, Not Satisfied, Unknown, Compliance and Assessed tiles above the Overall Compliance Progress bar and the Controls list">
+
+  **Compliance** shows the tiles and the **Controls** list for **Example compliance system**: the implemented, evidence-backed control `example-access-1` is **Satisfied**, the other two are **Unknown**, and **Compliance** reads 33%.
+
+</Checkpoint>
 
 ## Check your work
 
