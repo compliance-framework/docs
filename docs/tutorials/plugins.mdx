@@ -1,0 +1,143 @@
+---
+sidebar_label: Plugins
+description: Add a plugin to your CCF Agent from the UI, configure it, save the change as a new revision, read the evidence it captures and roll the change back.
+---
+
+import StartDemoEnvironment from './_start-demo-environment.mdx';
+
+# Add a plugin to your agent and see its evidence
+
+*Takes 10–15 minutes.* This tutorial walks you through everything you do with plugins from the Continuous Compliance Framework (CCF) UI: add one to your CCF Agent, configure it, save the change, read the evidence it captures, and roll the change back. It's for operators and compliance users who want to see how a plugin reaches the agent without ever editing a file on the agent's host.
+
+A **plugin** collects data about something and turns it into evidence: the agent downloads the plugin, runs it on a schedule, and passes its data to your **policies**. What you type in the UI is a remote configuration: an **overlay** on the agent's own configuration file, saved as numbered revisions (`r1`, `r2`, ...). The agent polls the API, and an agent whose local configuration allows it downloads the plugin and applies the overlay on its own. [Concepts](../concepts.md#evidence) explains the terms this tutorial uses.
+
+## Before you start
+
+You work in the current release of the UI. You need access to **Integrations** → **Agents** and to the selected agent's **Configuration** tab. A fresh demo environment has one registered agent already reporting in. The plugin used here, **File Attestation**, needs no credentials: it checks a public file over HTTPS.
+
+<Steps>
+  <Step title="Start the demo environment">
+
+    <StartDemoEnvironment />
+
+  </Step>
+
+  <Step title="Find your agent">
+
+    Under **Integrations**, go to **Agents** and select the environment's agent. On **Details**, check its **Status** and **Last Authenticated**: the agent checks in with the API regularly, so both should be recent.
+
+    Open the **Configuration** tab. The header tells you where the agent is headed: the **desired revision**, for example **Desired revision r1**, or `No overlay saved: agents run their local configuration.` while nothing has been saved yet. Below it, the instance line names the instance, shows its mode as a pill (**apply_all** here) and its sync status: **In sync** when the instance has applied the desired revision. Pick **Effective** and the **Summary** tab: the **Plugins** section lists what the agent runs. A clean-slate agent has none.
+
+    <Checkpoint src="/img/tutorials/plugins/agent-configuration-effective.png" alt="The Configuration tab of an agent in the CCF UI: the header reads No overlay saved, the instance line shows its mode pill apply_all and the status In sync, and the Effective Summary view ends with a Plugins section reading No plugins configured">
+
+      The **Configuration** tab shows the instance **In sync**, and the **Effective** → **Summary** view ends with a **Plugins** section that lists no plugins yet.
+
+    </Checkpoint>
+
+  </Step>
+
+  <Step title="Add a plugin">
+
+    In the **Plugins** section, select **+ Add plugin** (the same **Add plugin** action sits beside the plugin tabs once the agent has plugins). In the **Add plugin** dialog, fill in:
+
+    - **Name**: `file-attestation` — lowercase letters, digits, `_` and `-`.
+    - **Source**: `ghcr.io/compliance-framework/plugin-file-attestation:v0.2.3`, the OCI image the agent downloads.
+    - **Schedule (optional)**: `*/5 * * * *` — a five-field cron expression, so the agent runs the plugin every five minutes.
+
+    Select **Add plugin**. The plugin appears in the **Plugins** section with a **pending: new plugin** pill: it is a pending change, not yet part of the agent's configuration.
+
+    <Checkpoint src="/img/tutorials/plugins/plugin-pending-new.png" alt="The Plugins section of the agent's Configuration tab showing the new file-attestation plugin card with a pending: new plugin pill and a pending-changes bar at the foot of the page">
+
+      The **file-attestation** plugin card appears with a **pending: new plugin** pill, and a pending-changes bar opens at the foot of the page.
+
+    </Checkpoint>
+
+  </Step>
+
+  <Step title="Configure it">
+
+    On the plugin's card, select the pencil beside each field to open its editor, and select **Done** to close it.
+
+    - **Policies**: enter `ghcr.io/compliance-framework/plugin-file-attestation-policies:v0.2.1` — the OCI image of the policies the agent passes to the plugin — select **Add**, then **Done**.
+    - **Config**: enter the key `file_path` and the value `https://raw.githubusercontent.com/compliance-framework/plugin-local-ssh/main/README.md` — the public file the plugin checks, the example from the plugin's own documentation — select **Add**, then **Done**. The card now reads **Config (1)**.
+    - **Labels**: enter the key `tutorial` and the value `plugins`, select **Add**, then **Done**. Labels you set on a plugin ride along on the evidence it produces, so you can find that evidence again later.
+
+    <Checkpoint src="/img/tutorials/plugins/plugin-configured.png" alt="The file-attestation plugin card with the policies image as a chip under Policies, file_path with its public URL under Config (1), the label tutorial=plugins under Labels, and the pending: new plugin pill still showing">
+
+      The plugin card lists the policies image under **Policies**, `file_path` under **Config (1)** and your `tutorial=plugins` label under **Labels**, still carrying the **pending: new plugin** pill.
+
+    </Checkpoint>
+
+  </Step>
+
+  <Step title="Review and save">
+
+    In the pending-changes bar at the foot of the page, select **Review & save**. The review dialog tells you who will take the change — `1 of 1 instances will apply` here — and lists each instance with what its own configuration says about it. Select **Show YAML diff** to read the plain YAML your change writes for an instance. Add a **Comment (optional)** so the history says what this revision was for, and select **Save as r1**.
+
+    The instance status flips to **Pending r0 → r1** while the agent works, then back to **In sync** within one poll of the API (60 seconds by default): the agent has fetched **r1** and made it effective.
+
+    <Checkpoint src="/img/tutorials/plugins/instance-in-sync.png" alt="The agent's Configuration tab after saving: the header reads Desired revision r1, the instance line shows the apply_all mode pill and the In sync status, and the file-attestation plugin card lists its policies, config and labels">
+
+      The header reads **Desired revision r1**, the instance line is back to **In sync**, and the plugin card now reads as saved configuration.
+
+    </Checkpoint>
+
+  </Step>
+
+  <Step title="See the evidence it captures">
+
+    The agent runs the plugin on its schedule and submits what comes back as evidence. The first evidence can take a little while after the save: up to one pass of the schedule (five minutes for `*/5 * * * *`) plus the time the agent needs to download the plugin and its policies on the first run.
+
+    Under **Global**, go to **Evidence**. In the search box, enter your label `tutorial=plugins` and select **Search**. Open one of the results. Its labels include your own `tutorial=plugins`, the labels the plugin adds (`provider=file`, `type=attestation`, `source=remote`, the `host` and `file` checked), and the ones CCF adds when the record arrives: `_agent` (which agent collected it), `_policy` (the policy the result answers) and `_plugin`.
+
+    <Checkpoint src="/img/tutorials/plugins/evidence-label-search.png" alt="The Evidence page of the CCF UI with tutorial=plugins in the search box and three result rows titled File exists, File attestation digest matches repository content and File has valid attestation and authorized signer, each carrying the label tutorial=plugins">
+
+      The **Evidence** list shows the results the plugin submitted, each carrying your `tutorial=plugins` label.
+
+    </Checkpoint>
+
+    A result's labels tell you where it came from: your `tutorial=plugins`, the plugin's `provider`, `type`, `source`, `host` and `file`, and CCF's `_agent`, `_policy` and `_plugin`.
+
+    ![The page of one evidence result titled File exists with status satisfied, showing the labels tutorial=plugins, _agent, _policy and _plugin alongside the plugin's own provider, type, source, host and file labels](/img/tutorials/plugins/evidence-result-labels.png)
+
+  </Step>
+
+  <Step title="Roll it back">
+
+    Back on the agent's **Configuration** tab, open **History**. Each saved revision is a row with its comment; **Diff with previous** on **r1** shows exactly what adding the plugin changed. **Revert** on an older row replays that row's overlay as a new revision, under the **Revert configuration** dialog with a **Comment (optional)** and a **Revert to r…** button.
+
+    To take the plugin off the agent, select **Remove** on the plugin card and confirm with **Remove**: the card dims and shows **pending: removal**. Then select **Review & save** and **Save as r2** again. When the instance is back **In sync**, the **Plugins** section reads **No plugins configured.** again, and the agent stops running the plugin.
+
+    <Checkpoint src="/img/tutorials/plugins/history-revert-diff.png" alt="The review dialog opened from History showing the YAML diff of removing the file-attestation plugin, with the plugin block struck out in red on one side">
+
+      **History** and **Diff with previous** show the change, and after the removal is saved the **Plugins** section is empty again with the instance **In sync**.
+
+    </Checkpoint>
+
+  </Step>
+</Steps>
+
+Three things this tutorial did not walk through, each in its own right:
+
+- Config values that need a secret never go in the UI as plain text: they use a `${env:NAME}` placeholder whose value the agent's host must already have, so plugins that need tokens are out of scope here.
+- **Advanced: raw YAML**, at the top right of the **Configuration** tab, edits the same overlay as text instead of through the cards.
+- An agent only applies remote changes if its local configuration allows it, in its `remote_config.mode`: this environment's agent runs `apply_all`.
+
+## Check your work
+
+Open the agent's **Configuration** tab: **History** lists **r1** (the plugin) and **r2** (its removal), each with your comment, and the instance line reads **In sync** against **Desired revision r2**. The **Effective** → **Summary** view shows no plugins, and searching **Evidence** for `tutorial=plugins` still finds the evidence the plugin captured while it ran: evidence is never deleted by rolling the configuration back.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Work with evidence in the UI" href="/tutorials/evidence">
+
+    Find evidence again with a label search, read its page and re-submit it — the flow behind the search you just ran.
+
+  </Card>
+  <Card title="Tutorials overview" icon="🧭" href="/tutorials">
+
+    The tutorial groups, including the Systems and Evidence filters tutorials this one builds on.
+
+  </Card>
+</CardGroup>

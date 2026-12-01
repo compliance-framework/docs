@@ -17,6 +17,6 @@ Tutorials are grouped by the area of CCF they cover:
 - **System:** register a system, select the profiles it attests to, record its control implementation and link evidence to it.
 - **Risk:** create risks, plan and track mitigations, manage the risk lifecycle and read the risk dashboard.
 - **[Workflows](./workflows.mdx):** create and share workflow definitions, execute instances and drive them to a done or failed state.
-- **Plugins:** install CCF locally, add a plugin to your CCF Agent and see the evidence it captures.
+- **[Plugins](./plugins.mdx):** add a plugin to your CCF Agent from the UI, configure it, save the change, see the evidence it captures and roll the change back.
 
 If you are new to CCF, start with the [Introduction](../introduction/index.md) and the [glossary](../glossary.md), which define the terms these tutorials use.
