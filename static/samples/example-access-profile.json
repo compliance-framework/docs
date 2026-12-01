@@ -1,0 +1,48 @@
+{
+  "profile": {
+    "uuid": "8a3d7f42-6c19-4e58-9b07-3d94c1e6f8a2",
+    "metadata": {
+      "title": "Example Access Profile (fictional)",
+      "published": "2026-01-05T09:00:00.000000+00:00",
+      "last-modified": "2026-01-05T09:00:00.000000+00:00",
+      "version": "1.0",
+      "oscal-version": "1.1.2",
+      "remarks": "A tiny fictional profile for the Systems tutorial. It selects all three controls of the Example Access Catalog (fictional), which you import alongside it. The controls and their text are invented for the tutorial: they do not come from any real standard."
+    },
+    "imports": [
+      {
+        "href": "#b7c1e9d4-52a8-4f36-9e41-6a0d8c2f5b73",
+        "include-controls": [
+          {
+            "with-ids": [
+              "example-access-1",
+              "example-access-2",
+              "example-access-3"
+            ]
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "b7c1e9d4-52a8-4f36-9e41-6a0d8c2f5b73",
+          "title": "Example Access Catalog (fictional)",
+          "description": "Points at the Example Access Catalog (fictional) already imported into CCF. The media type application/ccf+oscal+json tells CCF to resolve this resource against the catalogs in its database.",
+          "props": [
+            {
+              "name": "type",
+              "value": "catalog"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "#4f6b2c81-9d3e-4a7b-8f1c-2e5d9a7c3b60",
+              "media-type": "application/ccf+oscal+json"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
