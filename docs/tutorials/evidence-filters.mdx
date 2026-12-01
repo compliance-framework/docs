@@ -1,0 +1,224 @@
+---
+sidebar_label: Evidence filters
+description: Search evidence by its labels, share a search, save it as an evidence filter and manage your filters in the CCF UI.
+---
+
+import StartDemoEnvironment from './_start-demo-environment.mdx';
+
+# Search and save evidence filters
+
+*Takes 10–15 minutes.* You search the **Evidence** page with a label query, share that search as a link, save it as a named evidence filter and edit and delete the filter you created. This tutorial is for compliance and GRC users who find and group evidence in the Continuous Compliance Framework (CCF) UI.
+
+A filter is a saved label query: it keeps a set of evidence together so you can re-run the search with one click, link it to controls and chart its compliance over time. [Concepts](../concepts.md#filter) says what a filter is linked to; the [Evidence tutorial](./evidence.mdx) covers creating the evidence a filter matches.
+
+## Before you start
+
+- The current release of CCF: tutorials are unversioned and document the current release.
+- Create, update and delete permissions on filters. Without them the **Save**, **Edit** and **Delete** buttons are disabled, and each one says what permission it needs when you hover over it.
+- Two or three pieces of evidence with different labels. The first steps create them if the demo environment does not already have labeled evidence.
+
+## Create a demo environment
+
+<Steps>
+  <Step title="Create a demo environment">
+
+    <StartDemoEnvironment />
+
+  </Step>
+</Steps>
+
+## Have some labeled evidence
+
+Filters match evidence by its labels, so start with evidence that has some. Check the **Evidence** page under **Global** first: if the environment already lists records with labels in the **Labels** column, use those and skip to the next section.
+
+If nothing carries a label, create two or three pieces of evidence by hand, each with different labels:
+
+<Steps>
+  <Step title="Open the create form">
+
+    On the **Evidence** page, select the three-dot menu at the right of the search row, and under **Evidence** select **Create New**.
+
+  </Step>
+  <Step title="Add the labels and save">
+
+    Give the record a **Title**, set its **Status**, and under **Labels** select **Add** and fill in a pair of **Label name** and **Label value** boxes: `team` with `widget-team` and `environment` with `demo`. Repeat for a second record with `team=widget-team` and `environment=staging`, and a third with `team=gadget-team` and `environment=demo`, then select **Create Evidence**.
+
+    The [Evidence tutorial](./evidence.mdx) walks through the whole form, including the collection window and attachments.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/evidence-filters/evidence-list-labeled.png" alt="The Evidence page of the CCF UI listing three records, with the Labels column showing team=widget-team, environment=demo and environment=staging on their rows">
+
+  The **Evidence** list shows your records with their labels visible in the **Labels** column.
+
+</Checkpoint>
+
+## Search evidence by label
+
+The search box on the **Evidence** page reads a label query: `label=value` and `label!=value` pairs, combined with `and` and `or` and grouped with parentheses.
+
+<Steps>
+  <Step title="Run a label search">
+
+    On the **Evidence** page, type `team=widget-team` in the search box and select **Search**. Only the rows carrying `team=widget-team` remain.
+
+  </Step>
+  <Step title="Combine conditions">
+
+    Narrow the search with more conditions:
+
+    - `team=widget-team and environment=demo` keeps the records with both labels.
+    - `environment!=demo` excludes the records whose `environment` label reads `demo`.
+    - `tool=backup-bot or tool=dep-scan` keeps the records matching either condition.
+    - `team=widget-team and (environment=demo or environment=staging)` needs parentheses, because the query mixes `and` and `or`.
+
+  </Step>
+  <Step title="Watch the chart follow the query">
+
+    The **Compliance over time** card above the search box plots the findings of the evidence your query matches, so it redraws as you change the query: compare it between `team=widget-team` and `team=gadget-team`.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/evidence-filters/label-search-results.png" alt="The Evidence page of the CCF UI with team=widget-team and environment=demo in the search box, one result row for the nightly backup verification with its labels team=widget-team and environment=demo, and the Compliance over time chart above it">
+
+  The list holds only the evidence that matches the query, the **Compliance over time** chart has redrawn for it, and the query sits in the search box ready to share.
+
+</Checkpoint>
+
+The parser behind the search box has a few rules worth knowing before you write your own queries:
+
+- Mixing `and` and `or` inside one group needs parentheses. `team=widget-team and environment=demo or tool=dep-scan` fails with **"Mixed logical operators without grouping"** at the top of the page; `team=widget-team and (environment=demo or tool=dep-scan)` parses.
+- Two conditions with nothing between them are joined with `and`: `team=widget-team environment=demo` means the same as `team=widget-team and environment=demo`.
+- There is no `not`, and there are no quotes: a value is a single word, so it cannot contain spaces.
+- Text with no `=` in it searches evidence by name, not by label: `backup` finds records whose name contains "backup".
+- A query that does not parse leaves the list untouched and shows the error at the top of the page:
+
+![The Evidence page of the CCF UI with the query team=widget-team and environment=demo or tool=dep-scan in the search box and a red error message "Mixed logical operators without grouping" at the top of the page](/img/tutorials/evidence-filters/label-search-parse-error.png)
+
+Write the operators in lowercase in your own queries. The uppercase forms `AND` and `OR` work only once per group today: a second `AND` in one group throws **"Mixed logical operators without grouping"**, the same error a mix of `and` and `or` gives. The search box's own placeholder, `foo=bar AND bar=baz AND (bar!=bat OR bar!=bat)`, contains two uppercase `AND`s in one group, so copying it into the box shows the error rather than a result list.
+
+## Share a search
+
+<Steps>
+  <Step title="Copy the link">
+
+    With your query in the search box, select **Share**. The UI copies a link to this search to your clipboard: the page confirms it with a **"Link Copied"** message.
+
+  </Step>
+  <Step title="Check what it saved">
+
+    Paste the link somewhere: it is the **Evidence** page address with your query as a `filter` parameter. Anyone who opens it lands on the **Evidence** page with the query filled in and run. Nothing is saved: the search lives in the link, not on the server.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/evidence-filters/share-link-copied.png" alt="The Evidence page of the CCF UI just after selecting Share, with a Link Copied confirmation message at the top right and the query still in the search box">
+
+  The **"Link Copied"** message confirms the link to your search is on the clipboard.
+
+</Checkpoint>
+
+## Save it as a filter
+
+<Steps>
+  <Step title="Open the save form">
+
+    With your query in the search box, select **Save**. The **New Evidence Filter** page opens with the query already filled in under **Result Filter**.
+
+  </Step>
+  <Step title="Name it and submit">
+
+    Give the filter a **Name**, such as `Widgets demo evidence`. Leave **Scope** on **Global**, and select **Submit**.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/evidence-filters/new-evidence-filter-form.png" alt="The New Evidence Filter page of the CCF UI with the name Widgets demo evidence in the Name field, team=widget-team and environment=demo in the Result Filter field and Scope set to Global">
+
+  The **New Evidence Filter** form holds your **Name**, your query under **Result Filter** and **Scope** set to **Global**.
+
+</Checkpoint>
+
+There is no confirmation message: on **Submit** the page goes back to **Evidence**, with the filter's results listed.
+
+<Tip title="Test the query first">
+  Run a query on **Evidence** and check its results before you save it as a filter. A query that does not parse under **Result Filter** fails without any message, so a search you tested first is the difference between a saved filter and a form that silently does nothing.
+</Tip>
+
+## Manage your filters
+
+<Steps>
+  <Step title="Open the filter list">
+
+    Under **Global**, open **Integrations** and select **Evidence Filters**. The list shows each filter's **Name**, **Scope**, **Controls** and **Components**. Above the list, the **Scope** and **Control** dropdowns narrow it to one system or one control.
+
+  </Step>
+  <Step title="Expand the row">
+
+    Select your filter's row to expand it. The **Compliance over time** chart for the filter's query opens under the row, the same chart the search gave you.
+
+  </Step>
+  <Step title="Edit the query">
+
+    Select **Edit** on the row. The **Edit Filter** dialog opens with the query in **Result Filter**; change it, for example to `team=widget-team`, and select **Save**. The list redraws with the changed filter.
+
+  </Step>
+  <Step title="Delete the filter">
+
+    Select **Delete** on the row. **Delete Filter** asks you to confirm; select **Yes** and the filter leaves the list. Deleting the filter never touches the evidence it matched.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/evidence-filters/evidence-filters-list.png" alt="The Evidence Filters page of the CCF UI listing the Widgets demo evidence filter with Scope Global and dashes under Controls and Components, with the Scope and Control dropdowns above the list">
+
+  The **Evidence Filters** list holds your filter with **Scope** **Global**, and the **Scope** and **Control** dropdowns sit above it.
+
+</Checkpoint>
+
+The **Controls** column lists the controls a filter is linked to, so the control's pages can show the filter's evidence. Link one through the **Controls** field in **Edit**: the picker lists the controls of your imported catalogs, so it needs a catalog first, which the [Catalogs and profiles tutorial](./catalogs.mdx) imports.
+
+![The Evidence Filters page of the CCF UI with the Widgets demo evidence filter's row expanded, showing its Compliance over time chart under the row](/img/tutorials/evidence-filters/evidence-filter-expanded-chart.png)
+
+![The Edit Filter dialog of the CCF UI open on the Widgets demo evidence filter, with team=widget-team in the Result Filter field and Save and Cancel buttons at the bottom right](/img/tutorials/evidence-filters/edit-filter-dialog.png)
+
+![The Delete Filter confirmation dialog of the CCF UI asking whether to delete the Widgets demo evidence filter, with Yes and No buttons](/img/tutorials/evidence-filters/delete-filter-confirmation.png)
+
+Where else filters come from, in a sentence each: the **Scope** field on the create form can name a system instead of **Global**, and its **Follow this SSP's scope** box keeps the filter inside that system's scope; a system's **Scope** tab can create **Automatic filters**, one per policy found in the system's evidence; and a control's implementation can create a filter for the evidence that backs the control, which the Systems tutorial covers (listed under **System** in the [Tutorials overview](./index.md)).
+
+## Check your work
+
+Go back to the **Evidence Filters** page under **Integrations** and check three things:
+
+- Your filter is listed with **Scope** **Global** and the query you last saved in **Edit**.
+- Expanding the row draws the **Compliance over time** chart for that query.
+- On the **Evidence** page, the search box still finds the same rows as the filter: select **Save** again to see the query prefill the **New Evidence Filter** form, then leave it with your browser's back button.
+
+What it means: the filter is the query, kept on the server under a name. Anyone on your instance can open it from **Evidence Filters**, and the same query still works freehand in the search box or in a shared link.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Systems" icon="🏢">
+
+    Link your filters to controls and record your systems' control implementations. The Systems tutorial is listed under **System** in the [Tutorials overview](./index.md).
+
+  </Card>
+  <Card title="Catalogs and profiles" icon="📚" href="/tutorials/catalogs">
+
+    Import a catalog so the **Controls** field of a filter has controls to link to.
+
+  </Card>
+  <Card title="Work with evidence" icon="🧾" href="/tutorials/evidence">
+
+    Create evidence by hand, read its page and re-submit it: the records your filters match.
+
+  </Card>
+  <Card title="Tutorials overview" icon="🧭" href="/tutorials">
+
+    The tutorial groups, and where the next ones in each area are listed.
+
+  </Card>
+</CardGroup>
