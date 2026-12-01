@@ -34,10 +34,10 @@ Next, create one piece of evidence with labels, so there is something for a filt
 
     <Checkpoint
       src="/img/tutorials/systems/profiles-page-imported-profile.png"
-  alt="The Profiles page of the CCF UI listing a card titled Example Access Profile (fictional)"
+  alt="The Profiles page of the CCF UI with a Title and Actions table listing Example Access Profile (fictional), before any system exists"
     >
 
-**Control Definitions** → **Profiles** lists a card titled **Example Access Profile (fictional)**, and **Evidence** lists **Access review for the example team** with its `team=example` and `_policy=access-review` labels.
+**Control Definitions** → **Profiles** lists **Example Access Profile (fictional)** as a row in its **Title** / **Actions** table, and **Evidence** lists **Access review for the example team** with its `team=example` and `_policy=access-review` labels.
 
     </Checkpoint>
 
@@ -80,10 +80,10 @@ Select **Create Component**.
 
     <Checkpoint
       src="/img/tutorials/systems/configure-system-components-tab.png"
-  alt="The Configure System Components tab of the CCF UI listing a card for the Example access manager service component"
+  alt="The Components tab of Configure System in the CCF UI listing the Example access manager component with its service and operational badges"
     >
 
-The **Components** tab lists **Example access manager** with its **Type** `service` and state **Operational**.
+The **Components** tab lists **Example access manager** with its type, `service`, and its state, `operational`.
 
     </Checkpoint>
 
@@ -114,14 +114,14 @@ Then, under **Components** in the drawer, open the three-dot menu next to **Comp
 - **Description**: `The access manager enforces least privilege for shared accounts.`
 - **Implementation Status**: pick **Implemented**.
 
-Select **Create**. Back in the tree, the control's eye button (**View implementation**) is now enabled, and the counter next to the control counts the component implementation.
+Select **Create**. Back in the tree, the counter next to the control counts the component implementation, and the statement is marked **Implemented**. The control's eye button (**View implementation**) opens the drawer again.
 
     <Checkpoint
       src="/img/tutorials/systems/implementation-tree-implemented-control.png"
-  alt="The Implementation controls tree of the CCF UI with the example-access-1 control showing an enabled eye button and a component count of one"
+  alt="The Implementation controls tree of the CCF UI with the example-access-1 control showing a component count of one and an Implemented statement, and the other two controls a count of zero"
     >
 
-In the tree, `example-access-1` shows the enabled eye button and a badge counting one component implementation, while `example-access-2` and `example-access-3` still show **No implementation yet**.
+In the tree, `example-access-1` shows a badge counting one component implementation and its statement is marked **Implemented**, while `example-access-2` and `example-access-3` still show a `0` badge.
 
     </Checkpoint>
 
@@ -151,14 +151,14 @@ The drawer's **Evidence Linking** section lists **Linked Evidence Filters** with
   </Step>
   <Step title="See the result">
 
-Under **This System**, go to **Compliance**. Read the tiles: **Satisfied**, **Not Satisfied**, **Unknown**, **Compliance** (the percent of the profile's controls that are satisfied) and **Assessed**, then the **Overall Compliance Progress** and **Implementation Coverage** bars and the **Controls** list below them, which shows each control of the profile with its state, so you can see how the implementation you recorded moves the system toward compliance.
+Under **This System**, go to **Compliance**. Read the tiles: **Satisfied**, **Inherited**, **Not Satisfied**, **Unknown**, **Compliance** (the percent of the profile's controls that are satisfied) and **Assessed**, then the **Overall Compliance Progress** and **Implementation Coverage** bars and the **Controls** list below them, which shows each control of the profile with its state, so you can see how the implementation you recorded moves the system toward compliance.
 
     <Checkpoint
       src="/img/tutorials/systems/system-compliance-page.png"
-  alt="The This System Compliance page of the CCF UI for Example compliance system, showing the Satisfied, Not Satisfied, Unknown, Compliance and Assessed tiles above the Overall Compliance Progress bar and the Controls list"
+  alt="The This System Compliance page of the CCF UI for Example compliance system, showing the Satisfied, Inherited, Not Satisfied, Unknown, Compliance and Assessed tiles above the Overall Compliance Progress bar and the Controls list"
     >
 
-**Compliance** shows the tiles and the **Controls** list for **Example compliance system**: the implemented, evidence-backed control is on its way to being satisfied, and the other two remain open.
+**Compliance** shows the tiles and the **Controls** list for **Example compliance system**: the implemented, evidence-backed control `example-access-1` is **Satisfied**, the other two are **Unknown**, and **Compliance** reads 33%.
 
     </Checkpoint>
 
