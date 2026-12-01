@@ -1,0 +1,58 @@
+lisa-addressed:
+---
+Comment (docs/tutorials/systems.mdx:82):
+**[Must-fix] The Add a component checkpoint shows the create dialog, not the result**
+
+`configure-system-components-tab.png` is the **Create System Component** dialog still open, with the form filled in. The checkpoint text (line 86) and the alt text (line 83) say the **Components** tab lists **Example access manager** with its type and state, and nothing in the image shows that. A reader who checks their screen against it can't tell whether the component was created.
+
+**Why:** A checkpoint is the reader's check that the step worked; this one shows the step before it finished.
+**Fix:** Retake the screenshot after **Create Component**: the **Components** tab of **Configure System** with the **Example access manager** card (type `service`, **Operational**).
+**Severity basis:** no rule matched; decision tree: wrong behaviour or missing companion change.
+
+<sub>ccf-review · b8485f13cbbf · rules@a2047481e6e9</sub>
+---
+Comment (docs/tutorials/systems.mdx:154):
+**[Must-fix] DOCS-ACC-001 · Claim doesn't match the documented version**
+
+Two statements in the last step don't match the UI (`src/components/ComplianceProgressPanel.vue` on ui `main`) or the PR's own screenshot:
+
+- The tile list (line 154, and the alt text on line 158) skips **Inherited**. On a system's **Compliance** page `showInheritedTile` is `!!props.sspId || inherited > 0`, so the tile is always there, and the screenshot shows six tiles: Satisfied, Inherited, Not Satisfied, Unknown, Compliance, Assessed.
+- The checkpoint (line 161) says the implemented control is "on its way to being satisfied, and the other two remain open". The screenshot shows `example-access-1` as **Satisfied** (Satisfied 1, Compliance 33%), and the other two as **Unknown**, not "open".
+
+**Why:** Readers configure and operate CCF from these pages. A wrong default, flag, endpoint or permission sends an operator to a setting that does not exist or behaves differently at their version.
+**Fix:** List the six tiles as the page shows them (add **Inherited**) in the text and the alt text. Rewrite the checkpoint to say what the screenshot shows: `example-access-1` is **Satisfied**, the other two are **Unknown**, and **Compliance** reads 33%.
+
+<sub>ccf-review · 1daf8e5a79ec · rules@a2047481e6e9</sub>
+---
+Comment (docs/tutorials/systems.mdx:36):
+**[Nit] Vue DevTools bar in every screenshot**
+
+All seven images in `static/img/tutorials/systems/` have the Vue DevTools pill at the bottom centre: the screenshots came from a dev-server build. Readers on the demo environment won't see it, and in `implementation-tree-implemented-control.png` and `system-compliance-page.png` it covers text (the `example-access-3` statement, the `example-access-1` title).
+
+**Why:** The screenshots should show the UI the reader sees.
+**Fix:** Take the screenshots from a production build of the UI (`npm run build` + `vite preview`, or the released image), or hide the DevTools overlay before capturing.
+**Severity basis:** no rule matched; decision tree: none of the tree questions.
+
+<sub>ccf-review · 2f7d02c549f3 · rules@a2047481e6e9</sub>
+---
+Comment (docs/tutorials/systems.mdx:40):
+**[Nit] Profiles checkpoint: a table row, not a card; system already active**
+
+The checkpoint and its alt text say **Profiles** lists "a card"; the page lists the profile as a row in a **Title** / **Actions** table. The screenshot also has **Example compliance system** in **Active System:** and under **This System**, though the reader only creates it in the next step.
+
+**Why:** The checkpoint should match what the reader sees at that point of the walk-through.
+**Fix:** Say "lists **Example Access Profile (fictional)**" (or "a row") in the text and alt text, and retake the image before creating the system, or crop it to the table.
+**Severity basis:** no rule matched; decision tree: none of the tree questions.
+
+<sub>ccf-review · 9a1c9afcdfbc · rules@a2047481e6e9</sub>
+---
+Comment (docs/tutorials/systems.mdx:124):
+**[Nit] No implementation yet is a tooltip, not visible text**
+
+Line 124 says `example-access-2` and `example-access-3` "still show **No implementation yet**". In `src/views/control-implementations/IndexView.vue` that string is only the disabled eye button's `title` / `aria-label`; on screen those controls show a `0` badge and a greyed eye.
+
+**Why:** Readers look for text that isn't on the page.
+**Fix:** Say they still show a `0` badge and a disabled eye button (its tooltip reads **No implementation yet**).
+**Severity basis:** no rule matched; decision tree: none of the tree questions.
+
+<sub>ccf-review · 1efe33df0ed5 · rules@a2047481e6e9</sub>
