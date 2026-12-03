@@ -261,7 +261,7 @@ export function checkCatalog(committedText, plugins) {
     return [`${CATALOG_DATA} isn't valid JSON`];
   }
   const lines = diffCatalog(committed, JSON.parse(want));
-  return lines.length > 0 ? lines : [`${CATALOG_DATA} has the same entries, but not in the layout the script writes`];
+  return lines.length > 0 ? lines : [`${CATALOG_DATA} has the same entries, but in a different order or layout than the script writes`];
 }
 
 function report({added, plugins, unmapped, warnings}, written, catalogOnly = false) {

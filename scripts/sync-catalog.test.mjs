@@ -577,7 +577,7 @@ test('checkCatalog passes only the exact file the script writes', () => {
   assert.deepEqual(checkCatalog(text, plugins), []);
   const stale = text.replace('v1.0.1', 'v1.0.0');
   assert.deepEqual(checkCatalog(stale, plugins), ['~ a: version "v1.0.0" -> "v1.0.1"']);
-  assert.match(checkCatalog(JSON.stringify(JSON.parse(text)), plugins)[0], /same entries, but not in the layout/);
+  assert.match(checkCatalog(JSON.stringify(JSON.parse(text)), plugins)[0], /same entries, but in a different order or layout/);
   assert.match(checkCatalog('{', plugins)[0], /isn't valid JSON/);
   assert.match(checkCatalog(null, plugins)[0], /doesn't exist/);
 });
