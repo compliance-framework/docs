@@ -38,6 +38,7 @@ Systemd
 JWT
 OAuth
 OIDC
+PKCE
 SSO
 SAML
 LDAP
