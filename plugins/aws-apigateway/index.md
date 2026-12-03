@@ -121,7 +121,7 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-aws-apigateway-policies`](https://github.com/compliance-framework/plugin-aws-apigateway-policies) | `v0.1.1` | CC6.7 | latest |
+| [`plugin-aws-apigateway-policies`](https://github.com/compliance-framework/plugin-aws-apigateway-policies) | `v0.1.2` | CC6.7 | latest |
 
 ### Default policy bundle mapping
 

@@ -590,11 +590,11 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-aws-vpc-nacl-policies`](https://github.com/compliance-framework/plugin-aws-vpc-nacl-policies) | `v0.1.1` | *none listed* | latest |
-| [`plugin-aws-vpc-policies`](https://github.com/compliance-framework/plugin-aws-vpc-policies) | `v0.1.1` | *none listed* | latest |
+| [`plugin-aws-vpc-nacl-policies`](https://github.com/compliance-framework/plugin-aws-vpc-nacl-policies) | `v0.1.2` | *none listed* | latest |
+| [`plugin-aws-vpc-policies`](https://github.com/compliance-framework/plugin-aws-vpc-policies) | `v0.1.2` | *none listed* | latest |
 | [`plugin-aws-vpc-rt-policies`](https://github.com/compliance-framework/plugin-aws-vpc-rt-policies) | `v0.1.1` | *none listed* | latest |
-| [`plugin-aws-vpc-sg-policies`](https://github.com/compliance-framework/plugin-aws-vpc-sg-policies) | `v0.3.1` | *none listed* | latest |
-| [`plugin-aws-vpc-subnet-policies`](https://github.com/compliance-framework/plugin-aws-vpc-subnet-policies) | `v0.1.1` | *none listed* | latest |
+| [`plugin-aws-vpc-sg-policies`](https://github.com/compliance-framework/plugin-aws-vpc-sg-policies) | `v0.3.2` | *none listed* | latest |
+| [`plugin-aws-vpc-subnet-policies`](https://github.com/compliance-framework/plugin-aws-vpc-subnet-policies) | `v0.1.2` | *none listed* | latest |
 
 ### Default policy bundle mapping
 

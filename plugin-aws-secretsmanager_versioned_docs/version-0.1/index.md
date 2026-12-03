@@ -296,4 +296,4 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-aws-secretsmanager-policies`](https://github.com/compliance-framework/plugin-aws-secretsmanager-policies) | `v0.1.2` | ctrl-c1-1-003, ctrl-c1-2-001, ctrl-c1-2-006, ctrl-c1-2-007, ctrl-c1-2-011, ctrl-cc5-1-006, ctrl-cc5-2-005, ctrl-cc5-3-033, ctrl-cc6-2-014, ctrl-cc6-2-018, ctrl-cc6-2-019, ctrl-cc6-2-020, ctrl-cc6-2-023, ctrl-cc6-2-024, ctrl-cc6-2-025, ctrl-cc6-2-026, ctrl-cc6-3-004, ctrl-cc9-2-007, ctrl-p6-1-004, ctrl-p6-5-002 | latest |
+| [`plugin-aws-secretsmanager-policies`](https://github.com/compliance-framework/plugin-aws-secretsmanager-policies) | `v0.1.3` | ctrl-c1-1-003, ctrl-c1-2-001, ctrl-c1-2-006, ctrl-c1-2-007, ctrl-c1-2-011, ctrl-cc5-1-006, ctrl-cc5-2-005, ctrl-cc5-3-033, ctrl-cc6-2-014, ctrl-cc6-2-018, ctrl-cc6-2-019, ctrl-cc6-2-020, ctrl-cc6-2-023, ctrl-cc6-2-024, ctrl-cc6-2-025, ctrl-cc6-2-026, ctrl-cc6-3-004, ctrl-cc9-2-007, ctrl-p6-1-004, ctrl-p6-5-002 | latest |

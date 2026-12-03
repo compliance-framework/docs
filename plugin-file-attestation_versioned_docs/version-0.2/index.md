@@ -249,9 +249,9 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-file-attestation-ctrf-policies`](https://github.com/compliance-framework/plugin-file-attestation-ctrf-policies) | `v0.2.1` | *none listed* | latest |
-| [`plugin-file-attestation-policies`](https://github.com/compliance-framework/plugin-file-attestation-policies) | `v0.2.1` | *none listed* | latest |
-| [`plugin-file-attestation-sarif-policies`](https://github.com/compliance-framework/plugin-file-attestation-sarif-policies) | `v0.2.1` | *none listed* | latest |
+| [`plugin-file-attestation-ctrf-policies`](https://github.com/compliance-framework/plugin-file-attestation-ctrf-policies) | `v0.2.2` | *none listed* | latest |
+| [`plugin-file-attestation-policies`](https://github.com/compliance-framework/plugin-file-attestation-policies) | `v0.2.2` | *none listed* | latest |
+| [`plugin-file-attestation-sarif-policies`](https://github.com/compliance-framework/plugin-file-attestation-sarif-policies) | `v0.2.2` | *none listed* | latest |
 
 Policies are written in OPA/Rego and must live under the
 `compliance_framework` package namespace.

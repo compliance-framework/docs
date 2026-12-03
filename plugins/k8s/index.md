@@ -329,7 +329,7 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-k8s-opres-policies`](https://github.com/compliance-framework/plugin-k8s-opres-policies) | `v0.2.1` | *none listed* | latest |
+| [`plugin-k8s-opres-policies`](https://github.com/compliance-framework/plugin-k8s-opres-policies) | `v0.2.2` | *none listed* | latest |
 
 ### Policy data
 

@@ -104,7 +104,7 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-http-collector-policies`](https://github.com/compliance-framework/plugin-http-collector-policies) | `v0.2.1` | *none listed* | latest |
+| [`plugin-http-collector-policies`](https://github.com/compliance-framework/plugin-http-collector-policies) | `v0.2.2` | *none listed* | latest |
 
 The plugin evaluates the policy bundles listed under `policies` in the agent's plugin config, usually the
 [plugin-http-collector-policies](https://github.com/compliance-framework/plugin-http-collector-policies) bundle:
