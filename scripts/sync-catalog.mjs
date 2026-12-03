@@ -2,7 +2,7 @@
 // Builds the plugin catalog from GitHub: an instance and a baseline page for every released CCF
 // plugin, and the catalog landing page's data.
 //
-//   node scripts/sync-catalog.mjs [--org compliance-framework] [--dry-run]
+//   node scripts/sync-catalog.mjs [--org compliance-framework] [--dry-run] [--catalog-only | --check]
 //
 // It reads everything with `gh api` (read-only) and:
 //
@@ -24,6 +24,14 @@
 // plugin's `policies`. Released lines other than the newest are never touched.
 //
 // --dry-run reads GitHub and prints the report without writing anything.
+//
+// --catalog-only does step 5 alone: it writes src/data/catalog.json for the plugin instances
+// instances.yaml already lists, and touches no page, no instances.yaml entry and no version line.
+// It reads only what the catalog holds (releases, descriptions), so it needs far fewer GitHub calls.
+// --check reads the same and writes nothing: it exits 0 when the committed src/data/catalog.json is
+// what --catalog-only would write, 1 (printing what differs) when it isn't, and 2 when it can't
+// tell (an error). Both fail, writing nothing, when a repository's releases can't be read, so a
+// GitHub error never drops a plugin from the catalog.
 import {execFile, execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,6 +40,8 @@ import {parseArgs, promisify} from 'node:util';
 import {
   appendInstances,
   catalogData,
+  catalogText,
+  diffCatalog,
   isPluginRepo,
   isPolicyRepo,
   latestFinalRelease,
@@ -109,11 +119,15 @@ async function pool(items, limit, fn) {
 /**
  * Reads what the catalog needs from GitHub. Pure apart from `gh`: it writes nothing.
  * @param {ReturnType<typeof githubSource>} gh
- * @param {{org: string, manifest: import('./instances.mjs').Manifest, loadRef?: (id: string) => object | null}} opts
- * `loadRef` gives a plugin's reference file (policy input, subject templates), or null.
+ * @param {{org: string, manifest: import('./instances.mjs').Manifest, loadRef?: (id: string) => object | null, pages?: boolean}} opts
+ * `loadRef` gives a plugin's reference file (policy input, subject templates), or null. With
+ * `pages: false` it reads only what src/data/catalog.json holds: no bundle controls, no reference
+ * files, a README only for a plugin whose repository has no description, and only the plugins
+ * instances.yaml lists (`added` still names the ones it doesn't).
  */
-export async function collect(gh, {org, manifest, loadRef = () => null}) {
+export async function collect(gh, {org, manifest, loadRef = () => null, pages = true}) {
   const warnings = [];
+  const unreadable = [];
   const repos = (await gh.repos(org)).filter((r) => !r.archived);
   const descriptions = new Map(repos.map((r) => [`${org}/${r.name}`, r.description || null]));
   const candidates = repos.filter((r) => isPluginRepo(r.name) || isPolicyRepo(r.name)).map((r) => `${org}/${r.name}`);
@@ -127,6 +141,7 @@ export async function collect(gh, {org, manifest, loadRef = () => null}) {
       const latest = latestFinalRelease(await gh.releases(repo));
       if (latest) released.set(repo, latest);
     } catch (err) {
+      unreadable.push(repo);
       warnings.push(`can't read the releases of ${repo}: ${(err.stderr || err.message).trim()}`);
     }
   });
@@ -134,7 +149,7 @@ export async function collect(gh, {org, manifest, loadRef = () => null}) {
   const pluginRepos = candidates.filter((r) => isPluginRepo(r.split('/')[1]) && released.has(r)).sort();
   const known = new Set(manifest.instances.map((i) => i.repo));
   const added = pluginRepos.filter((r) => !known.has(r)).map((r) => newPluginInstance(org, r.split('/')[1]));
-  const instances = [...manifest.instances, ...added].filter((i) => i.kind === 'plugin');
+  const instances = [...manifest.instances, ...(pages ? added : [])].filter((i) => i.kind === 'plugin');
 
   for (const inst of instances) {
     if (!released.has(inst.repo)) warnings.push(`${inst.id}: ${inst.repo} has no final release; its instance isn't built`);
@@ -148,6 +163,7 @@ export async function collect(gh, {org, manifest, loadRef = () => null}) {
         (async () => {
           const rel = released.get(repo);
           if (!rel) return null;
+          if (!pages) return {repo, version: rel.tag, controls: []};
           const files = policyFiles(await gh.tree(repo, rel.tag));
           const texts = await pool(files, 8, (f) => gh.file(repo, rel.tag, f));
           return {repo, version: rel.tag, controls: sortControls(texts.flatMap((t) => (t ? regoControls(t) : [])))};
@@ -161,23 +177,23 @@ export async function collect(gh, {org, manifest, loadRef = () => null}) {
   for (const inst of instances) {
     const rel = released.get(inst.repo);
     if (!rel) continue;
-    const [readme, description] = await Promise.all([
-      gh.file(inst.repo, rel.tag, 'README.md'),
-      descriptions.has(inst.repo) ? descriptions.get(inst.repo) : gh.description(inst.repo),
-    ]);
-    if (readme === null) warnings.push(`${inst.id}: ${inst.repo} ${rel.tag} has no README.md; its page has the policies catalog only`);
+    const description = descriptions.has(inst.repo) ? descriptions.get(inst.repo) : await gh.description(inst.repo);
+    // The catalog's summary is the description, or the README when there's none (summarize).
+    const needReadme = pages || !description?.trim();
+    const readme = needReadme ? await gh.file(inst.repo, rel.tag, 'README.md') : null;
+    if (needReadme && readme === null) warnings.push(`${inst.id}: ${inst.repo} ${rel.tag} has no README.md; its page has the policies catalog only`);
     const bundles = [];
     for (const repo of inst.policies ?? []) {
       const b = await bundle(repo);
       if (b) bundles.push(b);
       else warnings.push(`${inst.id}: policy bundle ${repo} has no final release; it's left out of the policies catalog`);
     }
-    plugins.push({instance: inst, tag: rel.tag, line: rel.line, readme, description, bundles, ref: loadRef(inst.id)});
+    plugins.push({instance: inst, tag: rel.tag, line: rel.line, readme, description, bundles, ref: pages ? loadRef(inst.id) : null});
   }
 
   const mapped = new Set(instances.flatMap((i) => i.policies ?? []));
   const unmapped = candidates.filter((r) => isPolicyRepo(r.split('/')[1]) && released.has(r) && !mapped.has(r)).sort();
-  return {added, plugins, unmapped, warnings};
+  return {added, plugins, unmapped, warnings, unreadable};
 }
 
 /** Writes the pages, cuts the new lines and writes the catalog data. Returns what it cut. */
@@ -220,15 +236,43 @@ function write({added, plugins}) {
     }
   }
 
-  const dataFile = path.join(siteDir, CATALOG_DATA);
-  fs.mkdirSync(path.dirname(dataFile), {recursive: true});
-  fs.writeFileSync(dataFile, `${JSON.stringify(catalogData(plugins), null, 2)}\n`);
+  writeCatalog(plugins);
   return {cut: toCut.map((p) => `${p.instance.id} ${p.line}`), edited};
 }
 
-function report({added, plugins, unmapped, warnings}, written) {
+function writeCatalog(plugins) {
+  const dataFile = path.join(siteDir, CATALOG_DATA);
+  fs.mkdirSync(path.dirname(dataFile), {recursive: true});
+  fs.writeFileSync(dataFile, catalogText(plugins));
+}
+
+/**
+ * What differs between the committed src/data/catalog.json (its text, or null when it doesn't
+ * exist) and the one `plugins` make, one line each; empty when they're the same file.
+ */
+export function checkCatalog(committedText, plugins) {
+  const want = catalogText(plugins);
+  if (committedText === want) return [];
+  if (committedText === null) return [`${CATALOG_DATA} doesn't exist`];
+  let committed;
+  try {
+    committed = JSON.parse(committedText);
+  } catch {
+    return [`${CATALOG_DATA} isn't valid JSON`];
+  }
+  const lines = diffCatalog(committed, JSON.parse(want));
+  return lines.length > 0 ? lines : [`${CATALOG_DATA} has the same entries, but not in the layout the script writes`];
+}
+
+function report({added, plugins, unmapped, warnings}, written, catalogOnly = false) {
   const lines = [`sync-catalog: ${plugins.length} released plugins.`];
-  if (added.length > 0) lines.push(`  added to ${MANIFEST}: ${added.map((i) => i.id).join(', ')}`);
+  if (added.length > 0) {
+    lines.push(
+      catalogOnly
+        ? `  released plugins ${MANIFEST} doesn't list, left out of the catalog (run the full sync to add them): ${added.map((i) => i.id).join(', ')}`
+        : `  added to ${MANIFEST}: ${added.map((i) => i.id).join(', ')}`,
+    );
+  }
   if (written) {
     if (written.cut.length > 0) lines.push(`  cut: ${written.cut.join(', ')}`);
     if (written.edited.length > 0) lines.push(`  edited in place: ${written.edited.join(', ')}`);
@@ -246,9 +290,39 @@ async function main() {
     options: {
       org: {type: 'string', default: 'compliance-framework'},
       'dry-run': {type: 'boolean', default: false},
+      'catalog-only': {type: 'boolean', default: false},
+      check: {type: 'boolean', default: false},
     },
   });
   const manifest = loadManifest(siteDir);
+  if (values['catalog-only'] || values.check) {
+    const result = await collect(githubSource(ghApi), {org: values.org, manifest, pages: false});
+    if (result.unreadable.length > 0) {
+      report(result, null, true);
+      throw new SyncError(`can't read the releases of ${result.unreadable.join(', ')}; ${CATALOG_DATA} is left as it is`);
+    }
+    if (values.check) {
+      report(result, null, true);
+      const dataFile = path.join(siteDir, CATALOG_DATA);
+      const diff = checkCatalog(fs.existsSync(dataFile) ? fs.readFileSync(dataFile, 'utf8') : null, result.plugins);
+      if (diff.length === 0) {
+        console.log(`sync-catalog: ${CATALOG_DATA} is up to date.`);
+        return;
+      }
+      console.error(
+        [
+          `sync-catalog: ${CATALOG_DATA} isn't up to date with GitHub:`,
+          ...diff.map((l) => `  ${l}`),
+          `Run \`node scripts/sync-catalog.mjs --catalog-only\` and commit ${CATALOG_DATA}.`,
+        ].join('\n'),
+      );
+      process.exitCode = 1;
+      return;
+    }
+    if (!values['dry-run']) writeCatalog(result.plugins);
+    report(result, null, true);
+    return;
+  }
   const validate = pluginRefValidator(siteDir);
   const loadRef = (id) => loadPluginRef(siteDir, id, validate);
   const result = await collect(githubSource(ghApi), {org: values.org, manifest, loadRef});
@@ -257,10 +331,13 @@ async function main() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
+    // --check keeps 1 for "out of date", so a caller can tell it from a failed run.
+    const code = process.argv.includes('--check') ? 2 : 1;
     if (err instanceof SyncError || err instanceof InstancesError || err instanceof PluginRefError) {
       console.error(`sync-catalog: ${err.message}`);
-      process.exit(1);
+      process.exit(code);
     }
-    throw err;
+    console.error(err);
+    process.exit(code);
   });
 }

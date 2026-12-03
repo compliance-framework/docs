@@ -512,3 +512,44 @@ export function catalogData(plugins) {
       })),
   };
 }
+
+/** The text of src/data/catalog.json for `plugins`, as the script writes it. */
+export function catalogText(plugins) {
+  return `${JSON.stringify(catalogData(plugins), null, 2)}\n`;
+}
+
+/**
+ * What changes from one catalog.json to another, one line per plugin field or policy bundle, in
+ * the order of `after`'s plugins: `+` a plugin or bundle only `after` has, `-` one only `before`
+ * has, `~` a changed value (`"before" -> "after"`).
+ */
+export function diffCatalog(before, after) {
+  const byId = (data) => new Map((data?.plugins ?? []).map((p) => [p.id, p]));
+  const was = byId(before);
+  const now = byId(after);
+  const show = (v) => JSON.stringify(v);
+  const lines = [];
+  for (const [id, p] of now) {
+    const old = was.get(id);
+    if (!old) {
+      lines.push(`+ ${id}: ${p.version}`);
+      continue;
+    }
+    for (const key of ['label', 'repo', 'route', 'version', 'line', 'description']) {
+      if (old[key] !== p[key]) lines.push(`~ ${id}: ${key} ${show(old[key])} -> ${show(p[key])}`);
+    }
+    const oldBundles = new Map((old.policies ?? []).map((b) => [b.repo, b.version]));
+    const newBundles = new Map((p.policies ?? []).map((b) => [b.repo, b.version]));
+    for (const [repo, version] of newBundles) {
+      if (!oldBundles.has(repo)) lines.push(`+ ${id}: policy bundle ${repo} ${version}`);
+      else if (oldBundles.get(repo) !== version) lines.push(`~ ${id}: policy bundle ${repo} ${show(oldBundles.get(repo))} -> ${show(version)}`);
+    }
+    for (const [repo, version] of oldBundles) {
+      if (!newBundles.has(repo)) lines.push(`- ${id}: policy bundle ${repo} ${version}`);
+    }
+  }
+  for (const [id, p] of was) {
+    if (!now.has(id)) lines.push(`- ${id}: ${p.version}`);
+  }
+  return lines;
+}
