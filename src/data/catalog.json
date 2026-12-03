@@ -12,7 +12,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-apt-versions-policies",
-          "version": "v0.5.2"
+          "version": "v0.5.3"
         }
       ]
     },
@@ -27,7 +27,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-acm-certificate-policies",
-          "version": "v0.1.2"
+          "version": "v0.1.3"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-apigateway-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -57,7 +57,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-cloudfront-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -72,7 +72,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-ec2-policies",
-          "version": "v0.4.1"
+          "version": "v0.4.2"
         }
       ]
     },
@@ -87,15 +87,15 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-ecr-image-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-ecr-registry-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-ecr-repository-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -110,15 +110,15 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-eks-addon-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-eks-nodegroup-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-eks-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -133,19 +133,19 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-elb-listener-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-elb-loadbalancer-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-elb-targetgroup-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-elb-targethealth-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -160,7 +160,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-rds-aurora-psql-policies",
-          "version": "v0.3.1"
+          "version": "v0.3.2"
         }
       ]
     },
@@ -175,7 +175,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-s3-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -190,7 +190,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-secretsmanager-policies",
-          "version": "v0.1.2"
+          "version": "v0.1.3"
         }
       ]
     },
@@ -205,11 +205,11 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-aws-vpc-nacl-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-vpc-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-vpc-rt-policies",
@@ -217,11 +217,11 @@
         },
         {
           "repo": "compliance-framework/plugin-aws-vpc-sg-policies",
-          "version": "v0.3.1"
+          "version": "v0.3.2"
         },
         {
           "repo": "compliance-framework/plugin-aws-vpc-subnet-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -236,7 +236,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-cloud-custodian-policies",
-          "version": "v0.2.3"
+          "version": "v0.2.4"
         }
       ]
     },
@@ -251,11 +251,11 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-dependabot-granular-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         },
         {
           "repo": "compliance-framework/plugin-dependabot-policies",
-          "version": "v0.5.1"
+          "version": "v0.5.2"
         }
       ]
     },
@@ -270,15 +270,15 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-file-attestation-ctrf-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         },
         {
           "repo": "compliance-framework/plugin-file-attestation-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         },
         {
           "repo": "compliance-framework/plugin-file-attestation-sarif-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         }
       ]
     },
@@ -293,19 +293,19 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-github-repositories-custom-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         },
         {
           "repo": "compliance-framework/plugin-github-repositories-dependency-policies",
-          "version": "v0.1.2"
+          "version": "v0.1.3"
         },
         {
           "repo": "compliance-framework/plugin-github-repositories-policies",
-          "version": "v0.7.4"
+          "version": "v0.7.5"
         },
         {
           "repo": "compliance-framework/plugin-github-repositories-pr-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         }
       ]
     },
@@ -320,7 +320,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-github-settings-policies",
-          "version": "v0.4.2"
+          "version": "v0.4.3"
         }
       ]
     },
@@ -335,7 +335,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-gitlab-repositories-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -350,7 +350,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-http-collector-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         }
       ]
     },
@@ -365,7 +365,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-intruder-policies",
-          "version": "v0.1.1"
+          "version": "v0.1.2"
         }
       ]
     },
@@ -380,11 +380,11 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-jira-custom-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         },
         {
           "repo": "compliance-framework/plugin-jira-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         }
       ]
     },
@@ -399,7 +399,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-k8s-opres-policies",
-          "version": "v0.2.1"
+          "version": "v0.2.2"
         }
       ]
     },
@@ -414,7 +414,7 @@
       "policies": [
         {
           "repo": "compliance-framework/plugin-local-ssh-policies",
-          "version": "v0.3.2"
+          "version": "v0.3.3"
         }
       ]
     }

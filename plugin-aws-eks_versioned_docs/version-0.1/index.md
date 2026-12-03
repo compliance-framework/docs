@@ -305,9 +305,9 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-aws-eks-addon-policies`](https://github.com/compliance-framework/plugin-aws-eks-addon-policies) | `v0.1.1` | A1.2, CC7.2 | latest |
-| [`plugin-aws-eks-nodegroup-policies`](https://github.com/compliance-framework/plugin-aws-eks-nodegroup-policies) | `v0.1.1` | A1.2, CC6.6, CC6.7, CC7.2 | latest |
-| [`plugin-aws-eks-policies`](https://github.com/compliance-framework/plugin-aws-eks-policies) | `v0.1.1` | A1.2, CC6.1, CC6.2, CC6.3, CC6.6, CC6.7, CC7.2, CC7.3 | latest |
+| [`plugin-aws-eks-addon-policies`](https://github.com/compliance-framework/plugin-aws-eks-addon-policies) | `v0.1.2` | A1.2, CC7.2 | latest |
+| [`plugin-aws-eks-nodegroup-policies`](https://github.com/compliance-framework/plugin-aws-eks-nodegroup-policies) | `v0.1.2` | A1.2, CC6.6, CC6.7, CC7.2 | latest |
+| [`plugin-aws-eks-policies`](https://github.com/compliance-framework/plugin-aws-eks-policies) | `v0.1.2` | A1.2, CC6.1, CC6.2, CC6.3, CC6.6, CC6.7, CC7.2, CC7.3 | latest |
 
 ### Default Policy Bundle Mapping
 

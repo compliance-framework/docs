@@ -525,7 +525,7 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-gitlab-repositories-policies`](https://github.com/compliance-framework/plugin-gitlab-repositories-policies) | `v0.1.1` | *none listed* | latest |
+| [`plugin-gitlab-repositories-policies`](https://github.com/compliance-framework/plugin-gitlab-repositories-policies) | `v0.1.2` | *none listed* | latest |
 
 When writing OPA/Rego policies for this plugin, they must be added under the `compliance_framework` Rego package:
 

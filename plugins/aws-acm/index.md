@@ -135,4 +135,4 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-aws-acm-certificate-policies`](https://github.com/compliance-framework/plugin-aws-acm-certificate-policies) | `v0.1.2` | A1.2, CC6.1, CC6.2, CC6.7, CC7.1, CC7.2, CC9.1 | latest |
+| [`plugin-aws-acm-certificate-policies`](https://github.com/compliance-framework/plugin-aws-acm-certificate-policies) | `v0.1.3` | A1.2, CC6.1, CC6.2, CC6.7, CC7.1, CC7.2, CC9.1 | latest |

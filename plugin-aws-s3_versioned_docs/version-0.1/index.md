@@ -255,7 +255,7 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-aws-s3-policies`](https://github.com/compliance-framework/plugin-aws-s3-policies) | `v0.1.1` | *none listed* | latest |
+| [`plugin-aws-s3-policies`](https://github.com/compliance-framework/plugin-aws-s3-policies) | `v0.1.2` | *none listed* | latest |
 
 ### Default policy bundle mapping
 

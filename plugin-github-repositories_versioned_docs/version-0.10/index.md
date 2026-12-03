@@ -70,10 +70,10 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-github-repositories-custom-policies`](https://github.com/compliance-framework/plugin-github-repositories-custom-policies) | `v0.2.0` | *none listed* | latest |
-| [`plugin-github-repositories-dependency-policies`](https://github.com/compliance-framework/plugin-github-repositories-dependency-policies) | `v0.1.1` | *none listed* | latest |
-| [`plugin-github-repositories-policies`](https://github.com/compliance-framework/plugin-github-repositories-policies) | `v0.7.3` | *none listed* | latest |
-| [`plugin-github-repositories-pr-policies`](https://github.com/compliance-framework/plugin-github-repositories-pr-policies) | `v0.2.0` | *none listed* | latest |
+| [`plugin-github-repositories-custom-policies`](https://github.com/compliance-framework/plugin-github-repositories-custom-policies) | `v0.2.2` | *none listed* | latest |
+| [`plugin-github-repositories-dependency-policies`](https://github.com/compliance-framework/plugin-github-repositories-dependency-policies) | `v0.1.3` | *none listed* | latest |
+| [`plugin-github-repositories-policies`](https://github.com/compliance-framework/plugin-github-repositories-policies) | `v0.7.5` | *none listed* | latest |
+| [`plugin-github-repositories-pr-policies`](https://github.com/compliance-framework/plugin-github-repositories-pr-policies) | `v0.2.2` | *none listed* | latest |
 
 When writing OPA/Rego policies for this plugin, they must be added under the `compliance_framework` Rego package:
 

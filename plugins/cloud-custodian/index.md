@@ -476,7 +476,7 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-cloud-custodian-policies`](https://github.com/compliance-framework/plugin-cloud-custodian-policies) | `v0.2.3` | *none listed* | latest |
+| [`plugin-cloud-custodian-policies`](https://github.com/compliance-framework/plugin-cloud-custodian-policies) | `v0.2.4` | *none listed* | latest |
 
 ### Policy Data
 

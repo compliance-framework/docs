@@ -309,4 +309,4 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-github-settings-policies`](https://github.com/compliance-framework/plugin-github-settings-policies) | `v0.4.2` | *none listed* | latest |
+| [`plugin-github-settings-policies`](https://github.com/compliance-framework/plugin-github-settings-policies) | `v0.4.3` | *none listed* | latest |

@@ -96,7 +96,7 @@ The policy bundles that work with this plugin, at their newest releases. The con
 
 | Bundle | Latest version | Controls covered | Compatible plugin lines |
 |---|---|---|---|
-| [`plugin-local-ssh-policies`](https://github.com/compliance-framework/plugin-local-ssh-policies) | `v0.3.2` | *none listed* | latest |
+| [`plugin-local-ssh-policies`](https://github.com/compliance-framework/plugin-local-ssh-policies) | `v0.3.3` | *none listed* | latest |
 
 When writing OPA / Rego policies for this plugin, they must be added under the `compliance_framework.local_ssh`
 rego module:
