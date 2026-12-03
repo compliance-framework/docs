@@ -59,7 +59,7 @@ const CATALOG_DATA = 'src/data/catalog.json';
 
 class SyncError extends Error {}
 
-const run = promisify(execFile);
+const execFileAsync = promisify(execFile);
 
 /**
  * The GitHub reads the sync needs, through `gh api`. Tests pass a fake with the same methods.
@@ -98,7 +98,7 @@ export function githubSource(ghApi) {
 }
 
 async function ghApi(args) {
-  const {stdout} = await run('gh', ['api', ...args], {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
+  const {stdout} = await execFileAsync('gh', ['api', ...args], {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
   return stdout;
 }
 
@@ -197,26 +197,26 @@ export async function collect(gh, {org, manifest, loadRef = () => null, pages = 
 }
 
 /** Writes the pages, cuts the new lines and writes the catalog data. Returns what it cut. */
-function write({added, plugins}) {
-  const manifestFile = path.join(siteDir, MANIFEST);
+function write(dir, {added, plugins}) {
+  const manifestFile = path.join(dir, MANIFEST);
   if (added.length > 0) {
     fs.writeFileSync(manifestFile, appendInstances(fs.readFileSync(manifestFile, 'utf8'), added));
-    loadManifest(siteDir); // The new entries must still match the schema.
+    loadManifest(dir); // The new entries must still match the schema.
   }
 
   const toCut = [];
   const edited = [];
   for (const p of plugins) {
     const page = renderPluginPage(p);
-    const current = path.join(siteDir, p.instance.path, 'index.md');
+    const current = path.join(dir, p.instance.path, 'index.md');
     fs.mkdirSync(path.dirname(current), {recursive: true});
     fs.writeFileSync(current, page);
-    const lines = releasedLines(siteDir, p.instance);
+    const lines = releasedLines(dir, p.instance);
     if (lines.includes(p.line)) {
       if (lines[0] !== p.line) {
         throw new SyncError(`${p.instance.id}: ${p.tag} is in line ${p.line}, but ${lines[0]} is newer; edit it by hand`);
       }
-      const versioned = path.join(siteDir, `${p.instance.id}_versioned_docs`, `version-${p.line}`, 'index.md');
+      const versioned = path.join(dir, `${p.instance.id}_versioned_docs`, `version-${p.line}`, 'index.md');
       fs.writeFileSync(versioned, page);
       edited.push(`${p.instance.id} ${p.line}`);
     } else {
@@ -226,22 +226,22 @@ function write({added, plugins}) {
 
   if (toCut.length > 0) {
     // The cut loads docusaurus.config.ts, which needs every instance's sidebar.
-    execFileSync(process.execPath, [path.join(siteDir, 'scripts', 'gen-sidebars.mjs')], {stdio: 'inherit'});
-    const docusaurus = path.join(siteDir, 'node_modules', '@docusaurus', 'core', 'bin', 'docusaurus.mjs');
+    execFileSync(process.execPath, [path.join(dir, 'scripts', 'gen-sidebars.mjs')], {stdio: 'inherit'});
+    const docusaurus = path.join(dir, 'node_modules', '@docusaurus', 'core', 'bin', 'docusaurus.mjs');
     // Without NO_UPDATE_NOTIFIER the CLI may run `yarn --version`, which fails where yarn only
     // runs through corepack.
     const env = {...process.env, NO_UPDATE_NOTIFIER: '1'};
     for (const p of toCut) {
-      execFileSync(process.execPath, [docusaurus, `docs:version:${p.instance.id}`, p.line], {cwd: siteDir, env, stdio: 'inherit'});
+      execFileSync(process.execPath, [docusaurus, `docs:version:${p.instance.id}`, p.line], {cwd: dir, env, stdio: 'inherit'});
     }
   }
 
-  writeCatalog(plugins);
+  writeCatalog(dir, plugins);
   return {cut: toCut.map((p) => `${p.instance.id} ${p.line}`), edited};
 }
 
-function writeCatalog(plugins) {
-  const dataFile = path.join(siteDir, CATALOG_DATA);
+function writeCatalog(dir, plugins) {
+  const dataFile = path.join(dir, CATALOG_DATA);
   fs.mkdirSync(path.dirname(dataFile), {recursive: true});
   fs.writeFileSync(dataFile, catalogText(plugins));
 }
@@ -264,7 +264,7 @@ export function checkCatalog(committedText, plugins) {
   return lines.length > 0 ? lines : [`${CATALOG_DATA} has the same entries, but in a different order or layout than the script writes`];
 }
 
-function report({added, plugins, unmapped, warnings}, written, catalogOnly = false) {
+function report(log, {added, plugins, unmapped, warnings}, written, catalogOnly = false) {
   const lines = [`sync-catalog: ${plugins.length} released plugins.`];
   if (added.length > 0) {
     lines.push(
@@ -282,11 +282,34 @@ function report({added, plugins, unmapped, warnings}, written, catalogOnly = fal
     lines.push(...unmapped.map((r) => `    - ${r}`));
   }
   for (const w of warnings) lines.push(`  warning: ${w}`);
-  console.log(lines.join('\n'));
+  log(lines.join('\n'));
 }
 
-async function main() {
+/**
+ * The command line, without process.exit: returns the exit code. Tests pass a fake `gh`, a temp
+ * site `dir` and their own `log`/`error`.
+ *
+ * Exit codes: 0 done (or, with --check, up to date); 1 an error, or with --check, out of date;
+ * 2 an error with --check, so a caller can tell "out of date" from a failed run.
+ * @param {{args?: string[], dir?: string, gh?: ReturnType<typeof githubSource>, log?: (s: string) => void, error?: (s: unknown) => void}} [opts]
+ */
+export async function run({args = process.argv.slice(2), dir = siteDir, gh = githubSource(ghApi), log = console.log, error = console.error} = {}) {
+  const checking = args.includes('--check');
+  try {
+    return await sync({args, dir, gh, log, error});
+  } catch (err) {
+    if (err instanceof SyncError || err instanceof InstancesError || err instanceof PluginRefError) {
+      error(`sync-catalog: ${err.message}`);
+    } else {
+      error(err);
+    }
+    return checking ? 2 : 1;
+  }
+}
+
+async function sync({args, dir, gh, log, error}) {
   const {values} = parseArgs({
+    args,
     options: {
       org: {type: 'string', default: 'compliance-framework'},
       'dry-run': {type: 'boolean', default: false},
@@ -294,50 +317,41 @@ async function main() {
       check: {type: 'boolean', default: false},
     },
   });
-  const manifest = loadManifest(siteDir);
+  const manifest = loadManifest(dir);
   if (values['catalog-only'] || values.check) {
-    const result = await collect(githubSource(ghApi), {org: values.org, manifest, pages: false});
+    const result = await collect(gh, {org: values.org, manifest, pages: false});
     if (result.unreadable.length > 0) {
-      report(result, null, true);
+      report(log, result, null, true);
       throw new SyncError(`can't read the releases of ${result.unreadable.join(', ')}; ${CATALOG_DATA} is left as it is`);
     }
     if (values.check) {
-      report(result, null, true);
-      const dataFile = path.join(siteDir, CATALOG_DATA);
+      report(log, result, null, true);
+      const dataFile = path.join(dir, CATALOG_DATA);
       const diff = checkCatalog(fs.existsSync(dataFile) ? fs.readFileSync(dataFile, 'utf8') : null, result.plugins);
       if (diff.length === 0) {
-        console.log(`sync-catalog: ${CATALOG_DATA} is up to date.`);
-        return;
+        log(`sync-catalog: ${CATALOG_DATA} is up to date.`);
+        return 0;
       }
-      console.error(
+      error(
         [
           `sync-catalog: ${CATALOG_DATA} isn't up to date with GitHub:`,
           ...diff.map((l) => `  ${l}`),
           `Run \`node scripts/sync-catalog.mjs --catalog-only\` and commit ${CATALOG_DATA}.`,
         ].join('\n'),
       );
-      process.exitCode = 1;
-      return;
+      return 1;
     }
-    if (!values['dry-run']) writeCatalog(result.plugins);
-    report(result, null, true);
-    return;
+    if (!values['dry-run']) writeCatalog(dir, result.plugins);
+    report(log, result, null, true);
+    return 0;
   }
-  const validate = pluginRefValidator(siteDir);
-  const loadRef = (id) => loadPluginRef(siteDir, id, validate);
-  const result = await collect(githubSource(ghApi), {org: values.org, manifest, loadRef});
-  report(result, values['dry-run'] ? null : write(result));
+  const validate = pluginRefValidator(dir);
+  const loadRef = (id) => loadPluginRef(dir, id, validate);
+  const result = await collect(gh, {org: values.org, manifest, loadRef});
+  report(log, result, values['dry-run'] ? null : write(dir, result));
+  return 0;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((err) => {
-    // --check keeps 1 for "out of date", so a caller can tell it from a failed run.
-    const code = process.argv.includes('--check') ? 2 : 1;
-    if (err instanceof SyncError || err instanceof InstancesError || err instanceof PluginRefError) {
-      console.error(`sync-catalog: ${err.message}`);
-      process.exit(code);
-    }
-    console.error(err);
-    process.exit(code);
-  });
+  process.exitCode = await run();
 }
