@@ -5,6 +5,34 @@ sidebar_position: 90
 
 # Release notes for the 0.22 line
 
+## v0.22.6 (2026-12-02)
+
+### Highlights
+
+- OIDC logins now use `PKCE`, and an OIDC provider can be a public client with no client secret.
+
+### Added
+
+- Set `public_client: true` on an OIDC provider to log in with a public client, which has no `client_secret` and is protected by `PKCE` alone, as with a Dex static client set to `public: true` ([#575](https://github.com/compliance-framework/api/pull/575)). It applies to the `oidc` protocol only, and configuration validation fails when the provider also sets `client_secret`.
+
+### Changed
+
+- Every OIDC login, confidential or public, sends an S256 `PKCE` challenge with the authorization request and redeems the code with its verifier. A code exchange without a verifier is an error, not a fall back to an unprotected exchange. OAuth providers (`protocol: oauth`) do not use `PKCE` and still need a `client_secret` ([#575](https://github.com/compliance-framework/api/pull/575)).
+
+### Fixed
+
+- Update the `aws-sdk-go-v2` modules ([#566](https://github.com/compliance-framework/api/pull/566), [#568](https://github.com/compliance-framework/api/pull/568), [#573](https://github.com/compliance-framework/api/pull/573), [#578](https://github.com/compliance-framework/api/pull/578), [#584](https://github.com/compliance-framework/api/pull/584), [#587](https://github.com/compliance-framework/api/pull/587), [#588](https://github.com/compliance-framework/api/pull/588))
+- Update the `riverqueue` modules to v0.51.0, then v0.51.1 and v0.51.2 ([#562](https://github.com/compliance-framework/api/pull/562), [#570](https://github.com/compliance-framework/api/pull/570), [#576](https://github.com/compliance-framework/api/pull/576))
+- Update `github.com/anthropics/anthropic-sdk-go` to v2 ([#574](https://github.com/compliance-framework/api/pull/574))
+- Update `gopkg.in/yaml.v2` to v3 ([#579](https://github.com/compliance-framework/api/pull/579))
+- Update the `testcontainers-go` modules to v0.45.0 ([#571](https://github.com/compliance-framework/api/pull/571))
+- Update the non-major Go dependencies ([#564](https://github.com/compliance-framework/api/pull/564), [#567](https://github.com/compliance-framework/api/pull/567), [#577](https://github.com/compliance-framework/api/pull/577), [#581](https://github.com/compliance-framework/api/pull/581), [#582](https://github.com/compliance-framework/api/pull/582), [#583](https://github.com/compliance-framework/api/pull/583), [#589](https://github.com/compliance-framework/api/pull/589))
+- Update the Go modules with security fixes ([#565](https://github.com/compliance-framework/api/pull/565))
+
+### Breaking changes
+
+None.
+
 ## v0.22.5 (2026-11-08)
 
 ### Fixed
