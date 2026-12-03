@@ -1,0 +1,15 @@
+lisa-addressed:
+---
+Comment (scripts/sync-catalog.mjs:300):
+**[Must-fix] CORE-TEST-001 · New behaviour without a test**
+
+The new modes' behaviour lives in main() and the exit handler: refuse to write when any repo's releases are unreadable (line 300), exit 1 with the diff when stale, write only catalog.json unless --dry-run, and exit 2 instead of 1 for errors under --check (line 335). The tests cover collect(), diffCatalog() and checkCatalog() but never run main(), so nothing fails if the unreadable guard, the 0/1/2 exit codes or the dry-run skip regress. These codes are the contract the Catalog check workflow and the ccf-skills docs-release helper rely on.
+
+**Why:** Untested behaviour regresses silently and the next refactor removes it without anyone noticing.
+**Fix:** Add a test that runs main() (or a small exported runner it calls) against a fake gh source and a temp site dir. Check: with an unreadable repo, both modes exit non-zero and leave catalog.json byte-identical; --check exits 0 when up to date, 1 when stale and 2 on a gh error; --catalog-only --dry-run writes nothing.
+
+<sub>ccf-review · e5e673467525 · rules@a2047481e6e9</sub>
+Replies:
+**lisa implementation guidance:** Plan: move main()'s body into an exported `run({args, dir, gh, log, error})` in scripts/sync-catalog.mjs that returns the exit code (0/1/2) instead of calling process.exit; main() only sets process.exitCode from it. The error handling (1, or 2 under --check) moves into run(), and parseArgs errors are covered too. write()/writeCatalog() take the site dir. Tests in scripts/sync-catalog.test.mjs run run() against a fake gh source and a temp site dir (instances.yaml + the real schema + a catalog.json). They cover: --check returns 0/1/2, with the stale diff on error; with an unreadable repo, --check and --catalog-only both fail and leave catalog.json byte-identical; --catalog-only --dry-run writes nothing; and --catalog-only writes only catalog.json.
+
+<!-- lisa-guidance-posted -->
