@@ -8,7 +8,7 @@ sidebar_position: 5
 
 Single sign-on (SSO) lets users sign in to CCF with an identity provider you already run, instead of a CCF password. This page is for **operators** who set it up. The API supports OpenID Connect (OIDC) and OAuth2 providers, and has built-in support for Google and GitHub.
 
-The details on this page come from API v0.22.5.
+The details on this page come from API v0.22.6.
 
 ## How it works
 
@@ -16,9 +16,9 @@ You list your providers in an SSO configuration file, `sso.yaml` by default. Set
 
 When a user picks a provider on the sign-in page, this happens:
 
-1. The UI sends the browser to `GET /api/auth/sso/{provider}`, where `{provider}` is the provider's `name`. The API sets a short-lived `oauth_state` cookie and redirects to the provider.
+1. The UI sends the browser to `GET /api/auth/sso/{provider}`, where `{provider}` is the provider's `name`. The API sets a short-lived `oauth_state` cookie and, for OIDC providers, an `oauth_code_verifier` cookie, and redirects to the provider. OIDC requests carry an `S256` `code_challenge` derived from the verifier (see [PKCE](#pkce)).
 2. The user signs in at the provider. The provider redirects the browser back to `{callback_url}/{provider}`, which is `GET /api/auth/sso/callback/{provider}`.
-3. The API checks the `state`, exchanges the code for a token, and reads the user's profile and groups from the provider.
+3. The API checks the `state`, redeems the code for a token (with the `PKCE` verifier, for OIDC providers), and reads the user's profile and groups from the provider.
 4. If the provider sets `required_login_groups`, the user must belong to all of them. Otherwise the API sends the browser to `{base_url}/login?error=missing_group`.
 5. The API finds the user by their earlier SSO link, or by an existing account with the same email, which it links. If neither exists, it creates the user (just-in-time registration).
 6. The API syncs the user's CCF group memberships (see [Map provider groups to CCF groups](#map-provider-groups-to-ccf-groups)), sets the `ccf_auth_token` cookie (24 hours) and redirects to `{base_url}/auth/sso/callback`.
@@ -26,6 +26,14 @@ When a user picks a provider on the sign-in page, this happens:
 `GET /api/auth/sso/providers` lists the enabled providers for the UI's sign-in page. It needs no token.
 
 A failed sign-in sends the browser to `{base_url}/login?error=<code>`. The codes are `invalid_state`, `no_code`, `token_exchange_failed`, `user_info_failed`, `missing_group`, `user_creation_failed` and `token_generation_failed`. A provider's own error, such as `access_denied`, is passed through as it is.
+
+### PKCE
+
+OIDC sign-ins use `PKCE` ([RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636)) with the `S256` method, since v0.22.6. For each sign-in the API generates a random code verifier, stores it in a short-lived `oauth_code_verifier` cookie and sends only its `S256` hash, the `code_challenge`, with the authorization request. The callback redeems the code with the verifier, so an intercepted code can't be exchanged for a token.
+
+The `oauth_code_verifier` cookie is cleared at the callback, whether or not the sign-in completes. Like the `oauth_state` cookie, it expires 5 minutes after the sign-in starts, and is `HttpOnly`, `SameSite=Lax` and `Secure` unless `CCF_ENVIRONMENT` is `local` or `development`. A sign-in that takes longer than that, or loses the cookie, fails with `invalid_state`: the API never falls back to an exchange without `PKCE`.
+
+OAuth providers (`protocol: oauth`) don't use `PKCE` and still need a `client_secret`. To sign in with a client that has no secret, see [Public clients](#public-clients).
 
 ## Before you start
 
@@ -91,7 +99,7 @@ Each entry under `providers` takes these settings.
 |---|---|---|---|---|
 | `auth_url` | The authorization endpoint. Only OAuth2 providers use it. | `string` | none | `https://github.com/login/oauth/authorize` |
 | `client_id` | The application's client ID. Required when the provider is enabled. | `string` | *required* | `<your client ID>` |
-| `client_secret` | The application's client secret. Required when the provider is enabled. | `string` | *required* | `<your client secret>` |
+| `client_secret` | The application's client secret. Required when the provider is enabled, unless `public_client` is `true`. | `string` | *required* | `<your client secret>` |
 | `display_name` | The name on the sign-in button. | `string` | none | `Google` |
 | `email_url` | The endpoint that lists the user's email addresses. Only OAuth2 providers use it. | `string` | none | `https://api.github.com/user/emails` |
 | `enabled` | Turns this provider on. A disabled provider is ignored. | `bool` | `false` | `true` |
@@ -101,6 +109,7 @@ Each entry under `providers` takes these settings.
 | `name` | The identifier in URLs and in each user's SSO link. Use lowercase letters and no spaces. | `string` | none | `google` |
 | `protocol` | `oidc` or `oauth`. | `string` | `oidc` | `oauth` |
 | `provider` | `google`, `github` or `generic`. Anything else is treated as `generic`. | `string` | none | `generic` |
+| `public_client` | Signs in as a public client: the provider has no `client_secret` and the login is protected by `PKCE` alone. The `oidc` protocol only. See [Public clients](#public-clients). *(new in 0.22.6)* | `bool` | `false` | `true` |
 | `required_admin_groups` | CCF groups a user must all belong to for admin access with the `builtin` driver. Empty means every SSO user is an admin. | `list` | none | `[ccf-admins]` |
 | `required_login_groups` | CCF groups a user must all belong to to sign in. Empty means anyone the provider authenticates can sign in. | `list` | none | `[ccf-authorized-users]` |
 | `scopes` | The scopes to request. | `list` | `openid`, `email`, `profile` for OIDC; `user:email` for OAuth2 | `[openid, email, profile, groups]` |
@@ -108,7 +117,7 @@ Each entry under `providers` takes these settings.
 | `user_info_url` | The endpoint that returns the user's profile. Only OAuth2 providers use it. | `string` | none | `https://api.github.com/user` |
 | `well_known_url` | Where the API fetches the OIDC discovery document from, when it can't reach `issuer_url`, for example from inside a cluster. The API still validates tokens against `issuer_url`. | `string` | none | `http://keycloak.auth.svc/realms/ccf/.well-known/openid-configuration` |
 
-An enabled provider with an empty `client_id` or `client_secret` makes the whole file invalid. The API then logs a warning and starts with SSO off. A provider that fails to initialize, for example because the API can't reach its issuer, is skipped and the others keep working.
+An enabled provider with an empty `client_id` or `client_secret` makes the whole file invalid, unless it sets `public_client: true`, which needs no secret. `public_client` on a provider that isn't `protocol: oidc`, or together with a `client_secret`, is invalid too. The API then logs a warning and starts with SSO off. A provider that fails to initialize, for example because the API can't reach its issuer, is skipped and the others keep working.
 
 ## Providers
 
@@ -153,6 +162,26 @@ providers:
 
 For a plain OAuth2 provider, use `provider: generic` and `protocol: oauth`, and set `auth_url`, `token_url` and `user_info_url`.
 
+### Public clients
+
+Some OIDC providers issue clients with no secret, such as a Dex static client set to `public: true`. Set `public_client: true` on the provider to sign in with one; `PKCE` alone then protects the code exchange, and the provider must not set `client_secret`. The API sends the `client_id`, with no client authentication, in the token request body.
+
+```yaml
+providers:
+  dex:
+    name: dex
+    display_name: Dex
+    provider: generic
+    protocol: oidc
+    client_id: ccf
+    public_client: true
+    issuer_url: https://dex.example.com
+    scopes: [openid, email, profile]
+    enabled: true
+```
+
+`public_client` applies to `protocol: oidc` only. Setting it on a `protocol: oauth` provider, or together with `client_secret`, makes the file invalid.
+
 ## Map provider groups to CCF groups
 
 Providers report groups as keys of the form `<claim>:<value>`. The API builds them from every string claim, and every list-of-strings claim, in the user's profile. Some examples:
@@ -193,10 +222,10 @@ With the `builtin` authorization driver, an SSO user is an admin when they belon
 ## Troubleshooting
 
 - **The provider reports a redirect URI mismatch:** the redirect URL registered there must be `{callback_url}/{name}`, with the same scheme, host and path.
-- **The sign-in page shows `invalid_state`:** the `oauth_state` cookie got lost. Check that the API is served over HTTPS, because the cookie is `Secure` unless `CCF_ENVIRONMENT` is `local` or `development`. Also check that a proxy doesn't strip cookies.
+- **The sign-in page shows `invalid_state`:** the `oauth_state` or `oauth_code_verifier` cookie got lost, or the sign-in took longer than the 5 minutes the two cookies live for. Check that the API is served over HTTPS, because the cookies are `Secure` unless `CCF_ENVIRONMENT` is `local` or `development`. Also check that a proxy doesn't strip cookies.
 - **`missing_group`:** the user lacks a group in `required_login_groups`. Log the provider's claims, then check that `group_mapping` has a key for each group and that the key's case and value match.
 - **A provider has no button:** the file didn't load, `enabled` is `false` for the provider or for the file, or the provider failed to initialize. Check the API's start-up log.
-- **SSO is off after an edit:** an enabled provider is missing `client_id` or `client_secret`. The API logs `Failed to load OIDC config, OIDC will be disabled`.
+- **SSO is off after an edit:** an enabled provider is missing `client_id` or `client_secret`, or sets `public_client` together with `client_secret` or with a `protocol` other than `oidc`. The API logs `Failed to load OIDC config, OIDC will be disabled`.
 - **Group changes don't show:** groups sync when the user signs in. Ask the user to sign in again.
 
 ## Related
