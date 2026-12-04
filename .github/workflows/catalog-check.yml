@@ -1,0 +1,70 @@
+name: Catalog check
+
+# Fails when src/data/catalog.json isn't what `node scripts/sync-catalog.mjs --catalog-only` writes
+# from the plugins' and policy bundles' releases on GitHub. It runs only when a change touches the
+# plugin docs, the instances, the catalog data or the scripts that write it, so pull requests about
+# anything else never wait on GitHub's live release state. Keep the two `paths` lists the same.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'plugin-*_versioned_docs/**'
+      - 'plugin-*_versions.json'
+      - 'instances.yaml'
+      - 'src/data/catalog.json'
+      - 'scripts/catalog.mjs'
+      - 'scripts/instances.mjs'
+      - 'scripts/sync-catalog.mjs'
+      - '.github/workflows/catalog-check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'plugin-*_versioned_docs/**'
+      - 'plugin-*_versions.json'
+      - 'instances.yaml'
+      - 'src/data/catalog.json'
+      - 'scripts/catalog.mjs'
+      - 'scripts/instances.mjs'
+      - 'scripts/sync-catalog.mjs'
+      - '.github/workflows/catalog-check.yml'
+  workflow_dispatch: {}
+
+# Read-only: the script only reads the org's public repositories through `gh api`.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  catalog:
+    name: catalog.json is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20.x
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --non-interactive
+
+      - name: Compare src/data/catalog.json with GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/sync-catalog.mjs --check
+
+      - name: GitHub API quota left
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api rate_limit --jq '.resources.core | "\(.remaining) of \(.limit) requests left"'

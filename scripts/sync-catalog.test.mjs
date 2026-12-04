@@ -2,13 +2,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import {
   absolutizeLinks,
   appendInstances,
   catalogData,
+  catalogText,
   classifySection,
+  diffCatalog,
   isPluginRepo,
   isPolicyRepo,
   latestFinalRelease,
@@ -22,7 +25,7 @@ import {
   splitReadme,
   summarize,
 } from './catalog.mjs';
-import {collect, githubSource} from './sync-catalog.mjs';
+import {checkCatalog, collect, githubSource, run} from './sync-catalog.mjs';
 import {PLUGIN_REF_DIR, PluginRefError, loadPluginRef, parsePluginRef, pluginRefValidator} from './plugin-ref.mjs';
 
 test('latestFinalRelease takes the highest plain semver tag of a non-draft, non-pre-release', () => {
@@ -480,4 +483,229 @@ test('every plugin instance has a reference file with a policy input and subject
     assert.match(page, /^## Policy input$/m, `${i.id}: page has no Policy input section`);
     assert.match(page, /^## Subject templates$/m, `${i.id}: page has no Subject templates section`);
   }
+});
+
+test('collect with pages: false reads only what catalog.json holds, for the instances.yaml lists', async () => {
+  const reads = [];
+  const base = fakeGitHub({
+    repos: [
+      {name: 'plugin-a', archived: false, description: 'A plugin'},
+      {name: 'plugin-a-policies', archived: false},
+      {name: 'plugin-b', archived: false},
+      {name: 'plugin-c', archived: false},
+    ],
+    releases: {'o/plugin-a': ['v1.0.0'], 'o/plugin-a-policies': ['v0.3.0'], 'o/plugin-b': ['v0.2.1'], 'o/plugin-c': ['v0.1.0']},
+    files: {
+      'o/plugin-a@v1.0.0:README.md': '# A\n\nFrom the README.\n',
+      'o/plugin-c@v0.1.0:README.md': '# C\n\nC from its README.\n',
+      'o/plugin-a-policies@v0.3.0:p.rego': '# METADATA\n# custom:\n#   controls: [CC6.1]\npackage p\n',
+    },
+  });
+  const gh = {
+    ...base,
+    file: async (repo, ref, file) => (reads.push(`file ${repo}`), base.file(repo, ref, file)),
+    tree: async (repo, ref) => (reads.push(`tree ${repo}`), base.tree(repo, ref)),
+  };
+  const manifest = {
+    version: 1,
+    instances: [
+      {id: 'plugin-a', kind: 'plugin', repo: 'o/plugin-a', path: 'plugins/a', route: 'catalog/a', label: 'A', policies: ['o/plugin-a-policies']},
+      {id: 'plugin-c', kind: 'plugin', repo: 'o/plugin-c', path: 'plugins/c', route: 'catalog/c', label: 'C'},
+    ],
+  };
+  const loadRef = () => assert.fail('no reference file is read');
+  const only = await collect(gh, {org: 'o', manifest, loadRef, pages: false});
+
+  assert.deepEqual(reads, ['file o/plugin-c'], 'no bundle tree or Rego file, and a README only without a description');
+  assert.deepEqual(only.added.map((i) => i.id), ['plugin-b'], 'still reported');
+  assert.deepEqual(only.plugins.map((p) => [p.instance.id, p.tag, p.bundles, p.ref]), [
+    ['plugin-a', 'v1.0.0', [{repo: 'o/plugin-a-policies', version: 'v0.3.0', controls: []}], null],
+    ['plugin-c', 'v0.1.0', [], null],
+  ]);
+  assert.deepEqual(only.unreadable, []);
+
+  // The catalog it makes is the one the full sync writes for the same instances.
+  const full = await collect(base, {org: 'o', manifest: {...manifest, instances: [...manifest.instances, newPluginInstance('o', 'plugin-b')]}});
+  assert.equal(catalogText(only.plugins), catalogText(full.plugins.filter((p) => p.instance.id !== 'plugin-b')));
+  assert.equal(JSON.parse(catalogText(only.plugins)).plugins[1].description, 'C from its README.');
+});
+
+test('collect names the repositories whose releases it can\'t read', async () => {
+  const gh = {
+    ...fakeGitHub({repos: [{name: 'plugin-a', archived: false, description: 'A'}], releases: {}, files: {}}),
+    releases: async () => {
+      throw Object.assign(new Error('failed'), {stderr: 'HTTP 403: API rate limit exceeded'});
+    },
+  };
+  const manifest = {version: 1, instances: [{id: 'plugin-a', kind: 'plugin', repo: 'o/plugin-a', path: 'plugins/a', route: 'catalog/a', label: 'A'}]};
+  const result = await collect(gh, {org: 'o', manifest, pages: false});
+  assert.deepEqual(result.unreadable, ['o/plugin-a']);
+  assert.deepEqual(result.plugins, []);
+  assert.ok(result.warnings.some((w) => w.includes('rate limit')));
+});
+
+test('diffCatalog names each changed field and policy bundle, and the plugins only one side has', () => {
+  const entry = (id, version, policies = [], extra = {}) => ({id, label: id, repo: `o/${id}`, route: `catalog/${id}`, version, line: '0.1', description: '', policies, ...extra});
+  const before = {
+    plugins: [
+      entry('a', 'v0.1.0', [{repo: 'o/a-policies', version: 'v0.1.0'}, {repo: 'o/a-old-policies', version: 'v0.1.0'}]),
+      entry('gone', 'v0.1.0'),
+      entry('same', 'v0.1.0'),
+    ],
+  };
+  const after = {
+    plugins: [
+      entry('a', 'v0.1.1', [{repo: 'o/a-policies', version: 'v0.2.0'}, {repo: 'o/a-new-policies', version: 'v0.1.0'}], {description: 'A'}),
+      entry('new', 'v1.0.0'),
+      entry('same', 'v0.1.0'),
+    ],
+  };
+  assert.deepEqual(diffCatalog(before, after), [
+    '~ a: version "v0.1.0" -> "v0.1.1"',
+    '~ a: description "" -> "A"',
+    '~ a: policy bundle o/a-policies "v0.1.0" -> "v0.2.0"',
+    '+ a: policy bundle o/a-new-policies v0.1.0',
+    '- a: policy bundle o/a-old-policies v0.1.0',
+    '+ new: v1.0.0',
+    '- gone: v0.1.0',
+  ]);
+  assert.deepEqual(diffCatalog(after, after), []);
+});
+
+test('checkCatalog passes only the exact file the script writes', () => {
+  const plugins = [{instance: {id: 'a', label: 'A', repo: 'o/a', route: 'catalog/a'}, tag: 'v1.0.1', line: '1.0', readme: null, description: 'A', bundles: []}];
+  const text = catalogText(plugins);
+  assert.deepEqual(checkCatalog(text, plugins), []);
+  const stale = text.replace('v1.0.1', 'v1.0.0');
+  assert.deepEqual(checkCatalog(stale, plugins), ['~ a: version "v1.0.0" -> "v1.0.1"']);
+  assert.match(checkCatalog(JSON.stringify(JSON.parse(text)), plugins)[0], /same entries, but in a different order or layout/);
+  assert.match(checkCatalog('{', plugins)[0], /isn't valid JSON/);
+  assert.match(checkCatalog(null, plugins)[0], /doesn't exist/);
+});
+
+// run(): the command line's contract (what it writes and its exit codes) on a temp site dir.
+const SITE_MANIFEST = `version: 1
+instances:
+  - id: plugin-a
+    kind: plugin
+    repo: o/plugin-a
+    path: plugins/a
+    route: catalog/a
+    label: A
+    policies:
+      - o/plugin-a-policies
+`;
+
+function tempSite(catalog) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-catalog-'));
+  fs.mkdirSync(path.join(dir, 'scripts'));
+  fs.copyFileSync(new URL('./instances.schema.json', import.meta.url), path.join(dir, 'scripts', 'instances.schema.json'));
+  fs.writeFileSync(path.join(dir, 'instances.yaml'), SITE_MANIFEST);
+  if (catalog !== undefined) {
+    fs.mkdirSync(path.join(dir, 'src', 'data'), {recursive: true});
+    fs.writeFileSync(path.join(dir, 'src', 'data', 'catalog.json'), catalog);
+  }
+  return dir;
+}
+
+// Every file under dir with its text, to show what a run wrote.
+function snapshot(dir) {
+  return Object.fromEntries(
+    fs.readdirSync(dir, {recursive: true})
+      .map(String)
+      .filter((f) => fs.statSync(path.join(dir, f)).isFile())
+      .sort()
+      .map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]),
+  );
+}
+
+const SITE_GITHUB = {
+  repos: [
+    {name: 'plugin-a', archived: false, description: 'A plugin'},
+    {name: 'plugin-a-policies', archived: false},
+  ],
+  releases: {'o/plugin-a': ['v1.0.1'], 'o/plugin-a-policies': ['v0.3.0']},
+  files: {},
+};
+
+// The catalog.json the fake GitHub above makes.
+const SITE_CATALOG = catalogText([
+  {
+    instance: {id: 'plugin-a', label: 'A', repo: 'o/plugin-a', route: 'catalog/a'},
+    tag: 'v1.0.1',
+    line: '1.0',
+    readme: null,
+    description: 'A plugin',
+    bundles: [{repo: 'o/plugin-a-policies', version: 'v0.3.0'}],
+  },
+]);
+
+async function runIn(dir, args, gh = fakeGitHub(SITE_GITHUB)) {
+  const out = [];
+  const err = [];
+  const code = await run({args: ['--org', 'o', ...args], dir, gh, log: (s) => out.push(String(s)), error: (s) => err.push(String(s))});
+  return {code, out: out.join('\n'), err: err.join('\n')};
+}
+
+test('run --check exits 0 when catalog.json is up to date, 1 with the diff when stale, and writes nothing', async () => {
+  const fresh = tempSite(SITE_CATALOG);
+  const before = snapshot(fresh);
+  const ok = await runIn(fresh, ['--check']);
+  assert.equal(ok.code, 0);
+  assert.match(ok.out, /is up to date/);
+  assert.deepEqual(snapshot(fresh), before);
+
+  const stale = tempSite(SITE_CATALOG.replace('v1.0.1', 'v1.0.0').replace('v0.3.0', 'v0.2.0'));
+  const staleBefore = snapshot(stale);
+  const bad = await runIn(stale, ['--check']);
+  assert.equal(bad.code, 1);
+  assert.match(bad.err, /~ plugin-a: version "v1\.0\.0" -> "v1\.0\.1"/);
+  assert.match(bad.err, /~ plugin-a: policy bundle o\/plugin-a-policies "v0\.2\.0" -> "v0\.3\.0"/);
+  assert.match(bad.err, /--catalog-only/);
+  assert.deepEqual(snapshot(stale), staleBefore, '--check never writes');
+});
+
+test('run --check exits 2 on an error, so a failed run is never read as "out of date"', async () => {
+  const dir = tempSite(SITE_CATALOG);
+  const down = {
+    ...fakeGitHub(SITE_GITHUB),
+    repos: async () => {
+      throw Object.assign(new Error('failed'), {stderr: 'gh: Bad credentials (HTTP 401)'});
+    },
+  };
+  assert.equal((await runIn(dir, ['--check'], down)).code, 2);
+  assert.equal((await runIn(dir, ['--catalog-only'], down)).code, 1, 'other modes keep exit 1 for errors');
+  assert.equal((await runIn(dir, ['--check', '--no-such-flag'])).code, 2, 'a bad flag is an error too');
+});
+
+test('run --check and --catalog-only fail and leave catalog.json as it is when releases can\'t be read', async () => {
+  const unreadable = {
+    ...fakeGitHub(SITE_GITHUB),
+    releases: async (repo) => {
+      if (repo === 'o/plugin-a-policies') throw Object.assign(new Error('failed'), {stderr: 'HTTP 403: API rate limit exceeded'});
+      return [{tag_name: 'v1.0.1'}];
+    },
+  };
+  const stale = SITE_CATALOG.replace('v1.0.1', 'v1.0.0');
+  for (const [args, code] of [[['--check'], 2], [['--catalog-only'], 1]]) {
+    const dir = tempSite(stale);
+    const before = snapshot(dir);
+    const res = await runIn(dir, args, unreadable);
+    assert.equal(res.code, code, args.join(' '));
+    assert.match(res.err, /can't read the releases of o\/plugin-a-policies; src\/data\/catalog\.json is left as it is/);
+    assert.deepEqual(snapshot(dir), before, `${args.join(' ')} wrote nothing`);
+  }
+});
+
+test('run --catalog-only writes only catalog.json, and nothing with --dry-run', async () => {
+  const dry = tempSite(SITE_CATALOG.replace('v1.0.1', 'v1.0.0'));
+  const dryBefore = snapshot(dry);
+  assert.equal((await runIn(dry, ['--catalog-only', '--dry-run'])).code, 0);
+  assert.deepEqual(snapshot(dry), dryBefore);
+
+  const dir = tempSite(SITE_CATALOG.replace('v1.0.1', 'v1.0.0'));
+  const before = snapshot(dir);
+  assert.equal((await runIn(dir, ['--catalog-only'])).code, 0);
+  assert.deepEqual(snapshot(dir), {...before, [path.join('src', 'data', 'catalog.json')]: SITE_CATALOG});
+  assert.equal((await runIn(dir, ['--check'])).code, 0, 'what --catalog-only writes passes --check');
 });

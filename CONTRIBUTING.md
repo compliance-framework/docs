@@ -65,6 +65,18 @@ It reads the org's repositories with `gh` and never writes to GitHub. For every 
 
 The pages are generated: change the plugin's README or the script, not the pages. `--dry-run` reads GitHub and prints the report without writing anything.
 
+To update the Catalog page alone, for example after a plugin or policy bundle release whose pages someone else writes, regenerate only `src/data/catalog.json`:
+
+```sh
+node scripts/sync-catalog.mjs --catalog-only
+```
+
+It writes the newest final release of every plugin `instances.yaml` lists, and of each bundle in its `policies`, and nothing else: no page, no `instances.yaml` entry, no version cut. A released plugin that `instances.yaml` doesn't list stays out of the catalog, and the report names it; run the full script to add it. With `--dry-run` it prints the report and writes nothing.
+
+`--check` reads the same and writes nothing. It exits 0 when the committed `src/data/catalog.json` is what `--catalog-only` would write, and 1 when it isn't, printing each difference, one line per plugin field or policy bundle (`~ plugin-jira: version "v0.2.5" -> "v0.2.6"`). It exits 2 when it can't tell, for example when GitHub fails. Both flags fail and leave the file as it is when they can't read a repository's releases.
+
+The **Catalog check** workflow runs `--check` on pull requests and pushes to `main` that touch `plugins/`, a `plugin-*` instance's versioned docs or versions, `instances.yaml`, `src/data/catalog.json` or the scripts that write it. It compares with GitHub as it is when it runs, so it can also fail for a plugin that released after you opened your pull request: run `--catalog-only` and commit the file.
+
 The policy input a plugin's policies receive and the subject templates it registers aren't in every README, so they live here: `scripts/plugin-ref/<instance id>.yaml` (for example `scripts/plugin-ref/plugin-aws-ecr.yaml`). The file has a `policyInput` (a description, its `fields` with name, type and description, and one `example` document) and a list of `subjectTemplates` (each with a name, a description, its `identityKeys` and one `example` built from sample data); [`scripts/plugin-ref.schema.json`](scripts/plugin-ref.schema.json) is its schema, and the script fails on a file that doesn't match it. Edit the file, then run `node scripts/sync-catalog.mjs` to regenerate the page: it renders `## Policy input` and `## Subject templates` after Evidence collected, and keeps them on every run. If the README describes the policy input or the subject by hand in a section of its own, list that heading under `replaces` so the page has one source: the section is left out, or, with `keepSubsections: true`, only its own text is and its subsections become sections of their own. Every plugin instance must have a file: `yarn test` fails for one without, so a new plugin can't ship without this content. Read the content from the plugin's code at the release the page documents.
 
 A plugin's policy bundles are the ones its `policies` list in `instances.yaml` names. Write that list by hand: bundle names don't always match their plugin's, so the script never maps a bundle by name. It ends with the released bundles no plugin lists; add each one to its plugin's `policies` once you know where it belongs, and run the script again. A bundle release only changes its row: run the script again, and it never cuts a plugin version.
