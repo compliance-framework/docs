@@ -1,0 +1,4 @@
+lisa-addressed:
+- Thread plugins.mdx:45: retook add-plugin-dialog, plugin-pending-new, plugin-configured, review-save-dialog, history-diff, plugin-pending-removal (RETAKE2), with RETAKE2 alt texts; copy now says Show YAML diff after expanding the row with +, Checked, and Undo removal / red pending: removal / removal tab marker instead of "dims". Every Configuration screenshot is now apply_safe, so the Note stays.
+- Thread effectors.mdx:67: Revert tip says to edit Schedule with its pencil on the file-attestation card and add attestation_path under Config.
+- Thread glossary.md:70: Effect and Effect instance moved to the main table; CCF Effector stays in Internal Architecture, after CCF Agent.
