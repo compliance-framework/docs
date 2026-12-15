@@ -6,3 +6,9 @@ lisa-design:
 - plugins.mdx: the three retaken screenshots show apply_safe, so the #241 Note ("older captures showing apply_all") and the two alt texts that said apply_all were updated to match the new images. The rest of #241's apply_safe wording (line 38 and the remote_config.mode accordion) is untouched.
 - reverted-effective Checkpoint uses the -plugins-section variant (its alt described the Plugins section); the retaken reverted-effective.png stays as a plain image above it so the header state is still shown.
 - glossary.md gains CCF Effector, Effect and Effect instance rows, as STYLE.md asks for new terms.
+
+lisa-selfreview:
+pass 1 (strict): request_changes
+- must-fix DOCS-LINK-001 effectors.mdx: Standard Webhooks link pointed at the site's home page -> link the spec page.
+- must-fix DOCS-ACC-001 effectors.mdx: "as it checks the same missing file" is an unsupported reason for the digest check failing -> drop it.
+- must-fix DOCS-ACC-001 plugins.mdx: status does not flip to In sync on its own (notes: needed Refresh configuration) -> add one sentence.
