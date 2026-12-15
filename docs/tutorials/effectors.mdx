@@ -109,7 +109,7 @@ An effect needs evidence to act on. Here you add the `file-attestation` plugin, 
 
     The plugin runs at the start of the next minute. Under **Global**, go to **Evidence**, search for `tutorial=plugins` and open **File has valid attestation and authorized signer**. Its badge reads **NOT-SATISFIED**, with the violation `attestation_missing`: "Attestation for tracked file does not exist."
 
-    **File attestation digest matches repository content** is not satisfied either, as it checks the same missing file. **File exists** stays satisfied. The effect you create next only reacts to the signer check.
+    **File attestation digest matches repository content** is not satisfied either. **File exists** stays satisfied. The effect you create next only reacts to the signer check.
 
   </Step>
 </Steps>
@@ -283,7 +283,7 @@ Open **Integrations** → **Effects**: **Attestation signer failing** is listed,
   </Accordion>
   <Accordion title="Signed webhooks">
 
-    Every message carries `Webhook-Id`, `Webhook-Timestamp` and `Webhook-Signature` headers, as in [Standard Webhooks](https://www.standardwebhooks.com/). The signature is an HMAC of the message with a secret both the agent's host and the receiver hold; it never travels with the message. The inbox checks it and shows **signature verified**, so you know the message came from your agent and wasn't changed on the way.
+    Every message carries `Webhook-Id`, `Webhook-Timestamp` and `Webhook-Signature` headers, as in [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md). The signature is an HMAC of the message with a secret both the agent's host and the receiver hold; it never travels with the message. The inbox checks it and shows **signature verified**, so you know the message came from your agent and wasn't changed on the way.
 
   </Accordion>
   <Accordion title="What data an effect carries">
