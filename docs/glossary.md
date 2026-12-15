@@ -66,6 +66,9 @@ These terms are when we refer to the internal architecture that composes Complia
 | CCF Agent    | See [Agent](/api/architecture/agents)          |
 | CCF Plugins  | See [Plugins](/api/architecture/plugins)       |
 | CCF Policies | See [Policies](/api/architecture/policies)     |
+| CCF Effector | A CCF Plugin of type `effector` that acts instead of collecting evidence, such as posting a webhook. The agent's own configuration file declares it, its actions and the targets each action may reach. See the [Effectors tutorial](./tutorials/effectors.mdx). |
+| Effect       | A trigger (a condition over a source's subjects, such as evidence streams) plus actions (an effector action and the target it acts on), created under **Integrations** → **Effects**. |
+| Effect instance | One action of an effect applied to one target. It is active while the effect's trigger matches and inactive once it stops matching. |
 
 ## Links and References
 

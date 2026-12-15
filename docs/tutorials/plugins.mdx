@@ -35,20 +35,20 @@ A **plugin** collects data about something and turns it into evidence: the agent
 
     Under **Integrations**, go to **Agents** and select the environment's agent. On **Details**, check its **Status** and **Last Authenticated**: the agent checks in with the API regularly, so both should be recent.
 
-    Open the **Configuration** tab. The header tells you where the agent is headed: the **desired revision**, for example **Desired revision r1**, or `No overlay saved: agents run their local configuration.` while nothing has been saved yet. Below it, the instance line names the instance, shows its configured mode as a pill and its sync status: **In sync** when the instance has applied the desired revision. Pick **Effective** and the **Summary** tab: the **Plugins** section lists what the agent runs. A clean-slate agent has none.
+    Open the **Configuration** tab. The header tells you where the agent is headed: the **desired revision**, for example **Desired revision r1**, or `No overlay saved: agents run their local configuration.` while nothing has been saved yet. Below it, the instance line names the instance, shows its configured mode as a pill and its sync status: **In sync** when the instance has applied the desired revision. Pick **Effective** and the **Summary** tab: the **Plugins** section lists what the agent runs. A clean-slate agent lists only the **webhook** effector plugin, which the agent's own file declares: the [Effectors tutorial](./effectors.mdx) puts it to work.
 
   </Step>
 </Steps>
 
 <Note>
 
-  The Configuration screenshots below are older captures showing `apply_all` and “Applies all changes except locked keys.” They do not show an `apply_safe` environment or verify the hosted demo's current policy. Check your instance's mode before continuing; the `remote_config.mode` section below explains what `apply_safe` permits.
+  The Configuration screenshots below show an agent running `apply_safe`, captured on a local environment with the same versions as the demo. They do not verify the hosted demo's current policy. Check your instance's mode before continuing; the `remote_config.mode` section below explains what `apply_safe` permits.
 
 </Note>
 
-<Checkpoint src="/img/tutorials/plugins/agent-configuration-effective.png" alt="The Configuration tab of an agent in the CCF UI: the header reads No overlay saved, the instance line shows its mode pill apply_all and the status In sync, and Effective and Summary are selected">
+<Checkpoint src="/img/tutorials/plugins/agent-configuration-effective.png" alt="The Configuration tab of an agent in the CCF UI: the header reads No overlay saved and In sync: 1/1 instances, and the instance line shows slate-agent-1 with its mode pill apply_safe and the status In sync">
 
-  The **Configuration** tab shows the instance **In sync**, and the **Effective** → **Summary** view ends with a **Plugins** section that lists no plugins yet.
+  The **Configuration** tab shows the instance **In sync**, and the **Effective** → **Summary** view ends with a **Plugins** section that lists only the **webhook** effector plugin.
 
 </Checkpoint>
 
@@ -57,13 +57,13 @@ A **plugin** collects data about something and turns it into evidence: the agent
 <Steps>
   <Step title="Fill in the Add plugin dialog">
 
-    In the **Plugins** section, select **+ Add plugin** (the same **Add plugin** action sits beside the plugin tabs once the agent has plugins). In the **Add plugin** dialog, fill in:
+    In the **Plugins** section, select **+ Add plugin**, beside the plugin tabs. In the **Add plugin** dialog, fill in:
 
     - **Name**: `file-attestation` — lowercase letters, digits, `_` and `-`.
     - **Source**: `ghcr.io/compliance-framework/plugin-file-attestation:v0.2.3`, the OCI image the agent downloads.
     - **Schedule (optional)**: `*/5 * * * *` — a five-field cron expression, so the agent runs the plugin every five minutes.
 
-    Select **Add plugin**. The plugin appears in the **Plugins** section with a **pending: new plugin** pill: it is a pending change, not yet part of the agent's configuration.
+    Select **Add plugin**. The plugin appears in the **Plugins** section with a **pending: new plugin** pill and a **Discard plugin** button: it is a pending change, not yet part of the agent's configuration.
 
   </Step>
 </Steps>
@@ -110,7 +110,7 @@ The instance status flips to **Pending r0 → r1** while the agent works, then b
 
 ![The Review and save dialog showing 1 of 1 instances will apply, the expanded Show YAML of the change, the Comment (optional) box and the Save as r1 button](/img/tutorials/plugins/review-save-dialog.png)
 
-<Checkpoint src="/img/tutorials/plugins/instance-in-sync.png" alt="The agent's Configuration tab after saving: the header reads Desired revision r1, the instance line shows the apply_all mode pill and the In sync status, and Effective and Summary are selected">
+<Checkpoint src="/img/tutorials/plugins/instance-in-sync.png" alt="The agent's Configuration tab after saving: the header reads Desired revision r1 and In sync: 1/1 instances, the instance line shows the apply_safe mode pill and the In sync status">
 
   The header reads **Desired revision r1**, the instance line is back to **In sync**, and the plugin card now reads as saved configuration.
 
@@ -153,7 +153,7 @@ A result's labels, on its **Metadata** tab, tell you where it came from: your `t
   </Step>
   <Step title="Save the removal">
 
-    Then select **Review & save** and **Save as r2**. When the instance is back **In sync**, the **Plugins** section reads **No plugins configured.** again, and the agent stops running the plugin.
+    Then select **Review & save** and **Save as r2**. When the instance is back **In sync**, the **Plugins** section lists only the **webhook** effector plugin again, and the agent stops running the plugin.
 
   </Step>
 </Steps>
@@ -162,9 +162,11 @@ A result's labels, on its **Metadata** tab, tell you where it came from: your `t
 
 ![The plugin card dimmed with a pending: removal pill and the pending-changes bar counting the change](/img/tutorials/plugins/plugin-pending-removal.png)
 
-<Checkpoint src="/img/tutorials/plugins/reverted-effective.png" alt="The agent's Configuration tab after the removal is saved: the header reads Desired revision r2, the instance line shows the In sync status, and the Plugins section reads No plugins configured">
+![The agent's Configuration tab after the removal is saved: the header reads Desired revision r2 and In sync: 1/1 instances, and the instance line shows the apply_safe mode pill and the In sync status](/img/tutorials/plugins/reverted-effective.png)
 
-  The header reads **Desired revision r2**, the instance line is **In sync**, and the **Plugins** section is empty again.
+<Checkpoint src="/img/tutorials/plugins/reverted-effective-plugins-section.png" alt="The Plugins section of the Effective Summary view after the removal is saved: only the webhook effector plugin is left, with its post-to-inbox action">
+
+  The header reads **Desired revision r2**, the instance line is **In sync**, and the **Plugins** section lists only the **webhook** effector plugin again.
 
 </Checkpoint>
 
@@ -190,11 +192,16 @@ Three things this tutorial did not walk through, each in its own right:
 
 ## Check your work
 
-Open the agent's **Configuration** tab: **History** lists **r1** (the plugin) and **r2** (its removal), each with your comment, and the instance line reads **In sync** against **Desired revision r2**. The **Effective** → **Summary** view shows no plugins, and searching **Evidence** for `tutorial=plugins` still finds the evidence the plugin captured while it ran: evidence is never deleted by rolling the configuration back.
+Open the agent's **Configuration** tab: **History** lists **r1** (the plugin) and **r2** (its removal), each with your comment, and the instance line reads **In sync** against **Desired revision r2**. The **Effective** → **Summary** view lists only the **webhook** effector plugin, and searching **Evidence** for `tutorial=plugins` still finds the evidence the plugin captured while it ran: evidence is never deleted by rolling the configuration back.
 
 ## Next steps
 
 <CardGroup cols={2}>
+  <Card title="Send a webhook when evidence fails" href="/tutorials/effectors">
+
+    Make this plugin's evidence fail and have the agent's **webhook** effector post to your environment's inbox until it passes again.
+
+  </Card>
   <Card title="Work with evidence in the UI" href="/tutorials/evidence">
 
     Find evidence again with a label search, read its page and re-submit it — the flow behind the search you just ran.
