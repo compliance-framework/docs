@@ -1,0 +1,8 @@
+lisa-design:
+- Walk-through NOTES.md wins over design §6: Integrations -> Effects -> New effect (no Admin -> Rules), a raw CEL When (no builder), no "Open in inbox" link claimed (unverified on sandboxes), and the reader is told to click Refresh configuration / reload because status does not refresh live.
+- Revision numbers are only quoted where they hold on a fresh environment (r1); later saves say "save the revision", because the screenshots (taken after an extra revert) show r3/r4.
+- inbox-message-apply.png is not used: its payload shows a localhost links.ui URL. The message page is described in text instead.
+- 15 effectors screenshots; agent-effector-tab.png dropped (the Effector tab is only mentioned).
+- plugins.mdx: the three retaken screenshots show apply_safe, so the #241 Note ("older captures showing apply_all") and the two alt texts that said apply_all were updated to match the new images. The rest of #241's apply_safe wording (line 38 and the remote_config.mode accordion) is untouched.
+- reverted-effective Checkpoint uses the -plugins-section variant (its alt described the Plugins section); the retaken reverted-effective.png stays as a plain image above it so the header state is still shown.
+- glossary.md gains CCF Effector, Effect and Effect instance rows, as STYLE.md asks for new terms.
