@@ -2,3 +2,6 @@ lisa-addressed:
 - Standard Webhooks link now points at the spec page, not the home page.
 - Dropped the unverified reason for the digest check failing.
 - plugins.mdx tells readers to select Refresh configuration to update the sync status.
+
+lisa-selfreview:
+pass 2 (strict): approve, no findings. Re-checked every UI label and claim in effectors.mdx against NOTES.md; tests, spellcheck and build green at 754cde5.
