@@ -16,7 +16,7 @@ A **plugin** collects data about something and turns it into evidence: the agent
 - The current release of the UI.
 - Access to **Integrations** → **Agents** and to the selected agent's **Configuration** tab.
 - A registered agent: a fresh demo environment has one registered agent already reporting in.
-- The plugin used here, **File Attestation**, needs no credentials: it checks a public file over HTTPS.
+- The plugin used here, **File Attestation**, needs no credentials: it checks a public file over HTTPS. It is the only plugin the demo environment's agent accepts: the agent runs in `apply_safe` mode, so it applies only changes it considers safe.
 
 ## Create a demo environment
 
@@ -35,12 +35,12 @@ A **plugin** collects data about something and turns it into evidence: the agent
 
     Under **Integrations**, go to **Agents** and select the environment's agent. On **Details**, check its **Status** and **Last Authenticated**: the agent checks in with the API regularly, so both should be recent.
 
-    Open the **Configuration** tab. The header tells you where the agent is headed: the **desired revision**, for example **Desired revision r1**, or `No overlay saved: agents run their local configuration.` while nothing has been saved yet. Below it, the instance line names the instance, shows its mode as a pill (**apply_all** here) and its sync status: **In sync** when the instance has applied the desired revision. Pick **Effective** and the **Summary** tab: the **Plugins** section lists what the agent runs. A clean-slate agent has none.
+    Open the **Configuration** tab. The header tells you where the agent is headed: the **desired revision**, for example **Desired revision r1**, or `No overlay saved: agents run their local configuration.` while nothing has been saved yet. Below it, the instance line names the instance, shows its mode as a pill (**apply_safe** here) and its sync status: **In sync** when the instance has applied the desired revision. Pick **Effective** and the **Summary** tab: the **Plugins** section lists what the agent runs. A clean-slate agent has none.
 
   </Step>
 </Steps>
 
-<Checkpoint src="/img/tutorials/plugins/agent-configuration-effective.png" alt="The Configuration tab of an agent in the CCF UI: the header reads No overlay saved, the instance line shows its mode pill apply_all and the status In sync, and the Effective Summary view ends with a Plugins section reading No plugins configured">
+<Checkpoint src="/img/tutorials/plugins/agent-configuration-effective.png" alt="The Configuration tab of an agent in the CCF UI: the header reads No overlay saved, the instance line shows its mode pill apply_safe and the status In sync, and the Effective Summary view ends with a Plugins section reading No plugins configured">
 
   The **Configuration** tab shows the instance **In sync**, and the **Effective** → **Summary** view ends with a **Plugins** section that lists no plugins yet.
 
@@ -104,7 +104,7 @@ The instance status flips to **Pending r0 → r1** while the agent works, then b
 
 ![The Review and save dialog showing 1 of 1 instances will apply, the expanded Show YAML of the change, the Comment (optional) box and the Save as r1 button](/img/tutorials/plugins/review-save-dialog.png)
 
-<Checkpoint src="/img/tutorials/plugins/instance-in-sync.png" alt="The agent's Configuration tab after saving: the header reads Desired revision r1, the instance line shows the apply_all mode pill and the In sync status, and the file-attestation plugin card lists its policies, config and labels">
+<Checkpoint src="/img/tutorials/plugins/instance-in-sync.png" alt="The agent's Configuration tab after saving: the header reads Desired revision r1, the instance line shows the apply_safe mode pill and the In sync status, and the file-attestation plugin card lists its policies, config and labels">
 
   The header reads **Desired revision r1**, the instance line is back to **In sync**, and the plugin card now reads as saved configuration.
 
@@ -177,7 +177,7 @@ Three things this tutorial did not walk through, each in its own right:
   </Accordion>
   <Accordion title="remote_config.mode">
 
-    An agent only applies remote changes if its local configuration allows it, in its `remote_config.mode`: this environment's agent runs `apply_all`.
+    An agent only applies remote changes if its local configuration allows it, in its `remote_config.mode`: this environment's agent runs `apply_safe`, which applies an overlay only when every change in it is safe. The demo environment accepts only the File Attestation plugin (`plugin-file-attestation`), so the plugin this tutorial adds is the one you can add there.
 
   </Accordion>
 </AccordionGroup>
