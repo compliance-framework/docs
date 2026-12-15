@@ -1,0 +1,4 @@
+lisa-addressed:
+- Standard Webhooks link now points at the spec page, not the home page.
+- Dropped the unverified reason for the digest check failing.
+- plugins.mdx tells readers to select Refresh configuration to update the sync status.
