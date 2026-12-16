@@ -1,0 +1,314 @@
+---
+sidebar_label: Effectors
+description: Create an effect that has your CCF Agent's webhook effector post to your environment's inbox while evidence fails, watch it clear, and narrow what the effector may do.
+---
+
+import StartDemoEnvironment from './_start-demo-environment.mdx';
+
+# Send a webhook when evidence fails
+
+*Takes 10–15 minutes.* This tutorial walks you through acting on evidence from the Continuous Compliance Framework (CCF) UI: make a check fail, create an **effect** that has your CCF Agent post a signed webhook to your environment's inbox while it fails, watch the message clear when the check passes again, and narrow what the agent's effector may do. It's for operators and compliance users who want CCF to tell another system when evidence changes.
+
+An **effector** is a plugin on the agent that acts instead of collecting: the agent's own configuration file declares it and its **actions**, and each action may only reach the **targets** the file allows. An **effect** is what you create in the UI: a **trigger** (when a condition holds over evidence) plus **actions** (which effector action to run, on which target). For each action and target, CCF keeps an **effect instance** that turns active while the trigger matches and inactive when it stops matching. [Concepts](../concepts.md#evidence) explains the evidence terms this tutorial uses.
+
+## Before you start
+
+- The current release of the UI.
+- Access to **Integrations** → **Agents**, **Integrations** → **Effects** and the **Evidence** page.
+- A demo environment created after effectors shipped. Environments created before that have no inbox: start a new one.
+- The [Plugins tutorial](./plugins.mdx) shows how to add the `file-attestation` plugin this tutorial uses. You don't need to have done it, but it explains the configuration screens in more detail.
+
+## Create a demo environment
+
+<Steps>
+  <Step title="Create a demo environment">
+
+    <StartDemoEnvironment />
+
+  </Step>
+</Steps>
+
+## Meet the effector
+
+<Steps>
+  <Step title="Find the webhook plugin">
+
+    Under **Integrations**, go to **Agents**, select `slate-agent` and open its **Configuration** tab. Pick **Effective** and the **Summary** tab, and scroll to the **Plugins** section. It lists the **webhook** plugin with the pill `file`: the agent's own configuration file declares it, with **Type** `effector`.
+
+    Its one action, **post-to-inbox**, posts effect events to this environment's inbox. Its **Include targets** are `webhook-endpoint:inbox` and `webhook-endpoint:audit`: the only targets an effect may send it to. The endpoints' URLs and signing secret sit under **Config**, from the agent's file: the secret appears only as the `${env:INBOX_WEBHOOK_SECRET}` placeholder, which the agent resolves on its own host.
+
+  </Step>
+  <Step title="Look at the Effector tab">
+
+    Open the agent's **Effector** tab. **Webhook** reads `ready` (the API has verified it can deliver effect instances to this agent), and **Registered effector actions** lists `post-to-inbox` with both targets. **Used by** reads `No effect uses this agent.` for now.
+
+  </Step>
+  <Step title="Open the inbox">
+
+    On the demo portal's ready card, find the **Inbox** row and select **Open the inbox**, or go to `https://<your environment>/inbox/`. The inbox is part of your environment and needs the same sign-in. It shows every webhook the agent posts, and refreshes every 10 seconds.
+
+  </Step>
+</Steps>
+
+![The Plugins section of the Effective Summary view: the webhook plugin declared in the agent's file, with its post-to-inbox action, the include targets webhook-endpoint:inbox and webhook-endpoint:audit, and the effect dispatch locked](/img/tutorials/effectors/effective-webhook-plugin.png)
+
+<Checkpoint src="/img/tutorials/effectors/inbox-empty.png" alt="The demo inbox with the All tab, 0 message(s) and No messages yet">
+
+  The `slate-agent` configuration lists the **webhook** plugin with its **post-to-inbox** action, and the inbox reads **No messages yet.**
+
+</Checkpoint>
+
+## Make evidence fail
+
+An effect needs evidence to act on. Here you add the `file-attestation` plugin, as in the Plugins tutorial, and point it at an attestation file that doesn't exist, so one of its checks fails.
+
+<Tip title="Did the Plugins tutorial in this environment?">
+
+  You can **Revert** to **r1** in **History** instead of adding the plugin again. That brings back the `*/5 * * * *` schedule and no `attestation_path`, so the check still passes. Then, on the `file-attestation` card, select the pencil beside **Schedule** and enter `* * * * *`, add `attestation_path` under **Config** as in **Configure it** below, and save.
+
+</Tip>
+
+<Steps>
+  <Step title="Add the plugin">
+
+    In the **Plugins** section, select **+ Add plugin** beside the plugin tabs. In the **Add plugin** dialog, fill in:
+
+    - **Name**: `file-attestation`
+    - **Source**: `ghcr.io/compliance-framework/plugin-file-attestation:v0.2.3`
+    - **Schedule (optional)**: `* * * * *`, so the plugin runs every minute and you don't wait long for evidence.
+
+    Select **Add plugin**. The new card shows **pending: new plugin** and a **Discard plugin** button.
+
+  </Step>
+  <Step title="Configure it">
+
+    On the card, select the pencil beside each field, enter the value, select **Add** (or press Enter), then **Done**:
+
+    - **Policies**: `ghcr.io/compliance-framework/plugin-file-attestation-policies:v0.2.1`
+    - **Config**: the key `file_path` with the value `https://raw.githubusercontent.com/compliance-framework/plugin-local-ssh/main/README.md`, and the key `attestation_path` with the value below. That file doesn't exist, which is what makes the check fail. The card then reads **Config (2)**.
+    - **Labels**: the key `tutorial` with the value `plugins`.
+
+    <CopyBlock title="attestation_path (a file that doesn't exist)" language="text" code="https://raw.githubusercontent.com/compliance-framework/plugin-local-ssh/main/README.md.sigstore.json" />
+
+  </Step>
+  <Step title="Save">
+
+    In the pending-changes bar, select **Review & save**. The dialog shows the instance `slate-agent-1` as `apply_safe` and `will apply`: adding this plugin is a **safe** change, which an `apply_safe` agent accepts. Add a comment and select **Save as r1** (a higher number if you saved revisions before).
+
+    The header reads **Pending r0 → r1** until the agent has applied the revision, within one poll of the API. The header doesn't refresh on its own: select ↻ (**Refresh configuration**) to see the instance **In sync**.
+
+  </Step>
+</Steps>
+
+![The pending file-attestation card: the policies image, file_path and the nonexistent attestation_path under Config (2), the label tutorial=plugins and 6 pending changes](/img/tutorials/effectors/file-attestation-failing-config.png)
+
+![Review and save on base r0: 1 of 1 instances will apply, slate-agent-1 apply_safe will apply, and the new plugin classified safe](/img/tutorials/effectors/review-save-apply-safe.png)
+
+<Steps>
+  <Step title="Find the failing evidence">
+
+    The plugin runs at the start of the next minute. Under **Global**, go to **Evidence**, search for `tutorial=plugins` and open **File has valid attestation and authorized signer**. Its badge reads **NOT-SATISFIED**, with the violation `attestation_missing`: "Attestation for tracked file does not exist."
+
+    **File attestation digest matches repository content** is not satisfied either. **File exists** stays satisfied. The effect you create next only reacts to the signer check.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/effectors/evidence-signer-detail-not-satisfied.png" alt="The evidence page for File has valid attestation and authorized signer, with the NOT-SATISFIED badge and the status reason fail">
+
+  The evidence **File has valid attestation and authorized signer** reads **NOT-SATISFIED**.
+
+</Checkpoint>
+
+## Create the effect
+
+<Steps>
+  <Step title="Describe the trigger">
+
+    Under **Integrations**, go to **Effects** and select **New effect**. Under **Trigger**, fill in:
+
+    - **Name**: `Attestation signer failing`
+    - **Description**: `Post to the inbox while the tutorial's signer check is not satisfied`
+    - **Source**: `evidence`. Leave **For** empty, so the condition counts at once, and **Enabled** checked.
+    - **When**: the condition, a CEL expression that returns true or false for each evidence stream, `subject`. Paste the expression below.
+
+    <CopyBlock title="When" language="text" code={'subject.status == "not-satisfied" && "tutorial" in subject.labels && subject.labels["tutorial"] == "plugins" && subject.title == "File has valid attestation and authorized signer"'} />
+
+    The `"tutorial" in subject.labels` guard comes first because most evidence has no `tutorial` label, and reading a missing key is an error. Press Ctrl-Space in the editor to see the other fields of `subject`.
+
+  </Step>
+  <Step title="Add the action">
+
+    Under **Actions**, select **Add action**. In the **Add action** dialog:
+
+    - **Effector action**: `slate-agent / post-to-inbox — dispatch`. The box below it lists the targets the action allows.
+    - **Target**: keep **Fixed identity**, keep the scheme `webhook-endpoint` and enter `inbox`.
+
+    Select **Add**. The action reads `slate-agent / post-to-inbox` with `Target: webhook-endpoint:inbox`.
+
+  </Step>
+  <Step title="Preview and save">
+
+    Under **Preview**, select **Preview**: it evaluates the effect against the current evidence without saving it. Then select **Create effect**.
+
+  </Step>
+</Steps>
+
+![The New effect form: the name and description, Source evidence, the When expression, and the post-to-inbox action targeting webhook-endpoint:inbox](/img/tutorials/effectors/new-effect-trigger.png)
+
+![The Add action dialog: slate-agent / post-to-inbox — dispatch, the targets it allows, and Fixed identity webhook-endpoint inbox](/img/tutorials/effectors/add-action-dialog.png)
+
+<Checkpoint src="/img/tutorials/effectors/new-effect-action-preview.png" alt="The Preview of the new effect: Matching now 1 of 4, the matching subject File has valid attestation and authorized signer, action 1 with webhook ready and registered, and the target webhook-endpoint:inbox allowed">
+
+  **Preview** reads **Matching now** `1 of 4`, lists **File has valid attestation and authorized signer** under **Matching subjects**, and checks the target `webhook-endpoint:inbox` as `allowed`.
+
+</Checkpoint>
+
+## Watch it fire
+
+The evidence is already failing, so nothing waits for the next collection: CCF activates the effect instance and the agent delivers it as soon as you save.
+
+<Steps>
+  <Step title="Read the effect instance">
+
+    The effect's page shows its trigger, its action with `ok`, and an **Effect instances** table. The table doesn't refresh on its own: reload the page. The row for `webhook-endpoint:inbox` is **active** and **applied**, with 1 subject.
+
+    Select the target to open the instance. **Applied status** reads `applied` and `delivered to inbox (HTTP 201)`: the agent's webhook posted the event and the inbox accepted it. **Refs** records the delivery, and **History (24h)** has the transition `activated`.
+
+  </Step>
+  <Step title="Read the message">
+
+    In the inbox, a row reads **effect.apply · activated** for the rule **Attestation signer failing** and the target `webhook-endpoint:inbox`. **Subjects** links to the failing evidence in CCF, **Signature** reads **signature verified**, and **Open in CCF** opens the effect instance.
+
+    Select the row's time to open the message: its state, the action `post-to-inbox (on clear: resolve)`, the webhook headers and the JSON payload the agent sent.
+
+  </Step>
+</Steps>
+
+![The effect page: the trigger, the action slate-agent / post-to-inbox ok, and the instance webhook-endpoint:inbox active and applied with 1 subject](/img/tutorials/effectors/effect-instance-active-applied.png)
+
+![The effect instance page: state active, last transition activated, and the applied status delivered to inbox (HTTP 201) with its refs](/img/tutorials/effectors/effect-instance-detail-applied.png)
+
+<Checkpoint src="/img/tutorials/effectors/inbox-effect-apply-activated.png" alt="The inbox with one message: effect.apply · activated for the rule Attestation signer failing, target webhook-endpoint:inbox, the subject File has valid attestation and authorized signer, signature verified and an Open in CCF link">
+
+  The inbox shows one message, **effect.apply · activated**, with **signature verified**.
+
+</Checkpoint>
+
+## Clear it
+
+<Steps>
+  <Step title="Fix the evidence">
+
+    Back on `slate-agent`'s **Configuration** tab, open **Config** on the `file-attestation` card, delete `attestation_path` and select **Done**. Select **Review & save** and save the revision, then ↻ until the instance is **In sync**.
+
+  </Step>
+  <Step title="Watch the clear">
+
+    At the plugin's next run, about a minute after the save, all three `tutorial=plugins` results are satisfied again. The effect instance turns **inactive** with 0 subjects, and the agent posts **effect.clear · cleared** to the inbox. Its message reads **State** `inactive`.
+
+  </Step>
+</Steps>
+
+<Checkpoint src="/img/tutorials/effectors/inbox-effect-clear-cleared.png" alt="The inbox with effect.clear · cleared above effect.apply · activated, both for Attestation signer failing and signature verified">
+
+  The inbox shows **effect.clear · cleared** above the **effect.apply · activated** message.
+
+</Checkpoint>
+
+Two other ways an effect instance can end:
+
+<AccordionGroup>
+  <Accordion title="Removing the plugin doesn't clear it">
+
+    If you remove the `file-attestation` plugin instead of fixing it, the instance stays active. An evidence stream keeps its last status until its evidence expires (the evidence page shows the **Expiration Date**), and the last status here is not satisfied.
+
+  </Accordion>
+  <Accordion title="Disabling the effect">
+
+    On the **Effects** list, switch the effect's **Enabled** toggle off and confirm with **Disable** in the **Disable effect** dialog. Every active instance is cleared at once, and the inbox receives **effect.clear · disabled**.
+
+  </Accordion>
+</AccordionGroup>
+
+## Narrow the effector
+
+The UI can narrow what an effector may do, never widen it. Here you take `webhook-endpoint:audit` away from **post-to-inbox**.
+
+<Steps>
+  <Step title="Remove the audit target">
+
+    On `slate-agent`'s **Configuration** tab, go to **Effective** → **Summary**, the **webhook** tab, and the **post-to-inbox** action. Select the pencil beside **Include targets**. The editor lists the file's entries, each with ✕, and has no field to add one. Select ✕ beside `webhook-endpoint:audit`, then **Done**.
+
+    The last entry's ✕ is now disabled. Hover it: "Targets are an allowlist and need at least one include pattern; adding one is forbidden, so change them in the agent's file".
+
+  </Step>
+  <Step title="Save">
+
+    Select **Review & save**. The change `/plugins/webhook/actions/post-to-inbox/targets/include` from two targets to one is classified **safe**, so `slate-agent-1` `will apply` it. Save it, then ↻ until the instance is **In sync**. The action now carries the pill **overlay (overrides file)**, and the **Effector** tab lists only `webhook-endpoint:inbox` for `post-to-inbox`.
+
+  </Step>
+  <Step title="Try to widen it">
+
+    The fields that would widen the action can't be edited:
+
+    - **Effect**, **Type**, **Publish targets** and **Rule kinds** carry a lock. Hover the lock on **Effect**: "An overlay can never widen what an effector does, in any mode: change this in the agent's file".
+    - **On clear** and **On stale** are read-only, because changing them needs `apply_all`.
+    - The endpoints under **Config** are read-only: the agent's file allows no override of them.
+
+    Then go to **Effects** → **New effect** and select **Add action**. With `slate-agent / post-to-inbox — dispatch` chosen, the box lists only `webhook-endpoint:inbox`. Enter `audit` as the target: the dialog reads "post-to-inbox only targets webhook-endpoint:inbox." and **Add** stays disabled. Select **Cancel** and leave the form.
+
+  </Step>
+</Steps>
+
+![The Include targets editor after removing webhook-endpoint:audit: only webhook-endpoint:inbox is left, its remove button disabled with the allowlist tooltip, and 1 pending change](/img/tutorials/effectors/include-audit-removed-last-locked.png)
+
+![The Add action dialog with the target audit: post-to-inbox only targets webhook-endpoint:inbox., and Add disabled](/img/tutorials/effectors/audit-target-refused.png)
+
+<Checkpoint src="/img/tutorials/effectors/post-to-inbox-narrowed.png" alt="The webhook plugin and its post-to-inbox action with the overlay (overrides file) pill, and Include targets reading only webhook-endpoint:inbox">
+
+  **post-to-inbox** carries the **overlay (overrides file)** pill and its **Include targets** read only `webhook-endpoint:inbox`.
+
+</Checkpoint>
+
+## Check your work
+
+Open **Integrations** → **Effects**: **Attestation signer failing** is listed, and its page shows the instance for `webhook-endpoint:inbox` as **inactive**. The inbox holds the **effect.apply · activated** and **effect.clear · cleared** messages, each **signature verified**. On `slate-agent`, **History** lists each revision you saved, and **post-to-inbox** may now only target `webhook-endpoint:inbox`.
+
+<AccordionGroup>
+  <Accordion title="Why the webhook URL lives in the agent's file">
+
+    The endpoints, with their URLs and secret, are set in the agent's configuration file on its host, and the file doesn't let an overlay override them. Changing where an effector sends data is an **unsafe** change, and this agent runs `apply_safe`, which applies safe changes only. Someone who can edit agents in the UI can't redirect the webhook.
+
+  </Accordion>
+  <Accordion title="Signed webhooks">
+
+    Every message carries `Webhook-Id`, `Webhook-Timestamp` and `Webhook-Signature` headers, as in [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md). The signature is an HMAC of the message with a secret both the agent's host and the receiver hold; it never travels with the message. The inbox checks it and shows **signature verified**, so you know the message came from your agent and wasn't changed on the way.
+
+  </Accordion>
+  <Accordion title="What data an effect carries">
+
+    The payload describes the effect instance: the rule and action, the target, its state and transition, and the subjects it matched, with their titles and links back to CCF. Subject titles can say a lot about your systems, which is why the inbox sits behind the same sign-in as the rest of your environment.
+
+  </Accordion>
+  <Accordion title="remote_config.mode">
+
+    An agent only applies remote changes its local configuration allows. With `remote_config.mode: apply_safe`, as here, it applies a revision only when every change is safe: adding a trusted plugin, narrowing an effector's targets. Changes such as **On clear** need `apply_all`. Widening an effector is refused in every mode. See the [CCF Agent v0.10.0 configuration](https://github.com/compliance-framework/agent/blob/v0.10.0/docs/configuration.md#remote-configuration) for the full rules.
+
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Add a plugin to your agent" href="/tutorials/plugins">
+
+    Add, configure and roll back a plugin from the UI: the flow behind the evidence this tutorial acted on.
+
+  </Card>
+  <Card title="Tutorials overview" icon="🧭" href="/tutorials">
+
+    The tutorial groups, including the Evidence tutorials this one builds on.
+
+  </Card>
+</CardGroup>

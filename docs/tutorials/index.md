@@ -18,5 +18,6 @@ Tutorials are grouped by the area of CCF they cover:
 - **Risk:** create risks, plan and track mitigations, manage the risk lifecycle and read the risk dashboard. Start with [Take a risk from open to closed](./risks.mdx), which registers a risk, investigates it, reviews its score, mitigates and closes it, and reads the dashboard.
 - **[Workflows](./workflows.mdx):** create and share workflow definitions, execute instances and drive them to a done or failed state.
 - **[Plugins](./plugins.mdx):** add a plugin to your CCF Agent from the UI, configure it, save the change, see the evidence it captures and roll the change back.
+- **[Effectors](./effectors.mdx):** make evidence fail, create an effect that has your agent's webhook effector post to your environment's inbox, watch it clear and narrow what the effector may do. Do it after Plugins.
 
 If you are new to CCF, start with the [Introduction](../introduction/index.md) and the [glossary](../glossary.md), which define the terms these tutorials use.
