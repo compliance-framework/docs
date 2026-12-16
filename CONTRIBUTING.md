@@ -96,6 +96,27 @@ Tutorials are hands-on walks through a task, in `docs/tutorials/`. They are gene
 
 Write a tutorial to the [tutorials page](STYLE.md#tutorials-page) skeleton in STYLE.md. Use the MDX components the tutorials are built from rather than raw HTML: they are showcased, rendering live with a usage snippet for each, in [docs/tutorials/components.mdx](docs/tutorials/components.mdx), and registered on every page's MDX scope, so no tutorial imports them.
 
+## Using shared components
+
+The [live component showcase](docs/tutorials/components.mdx) covers general,
+reference and feature pages as well as tutorials. Components are registered
+explicitly in `src/theme/MDXComponents/index.tsx`; ordinary Markdown elements keep
+the theme defaults, including in older released snapshots.
+
+Follow [the shared component guidance](STYLE.md#shared-components-on-reference-and-feature-pages):
+keep reference tables and essential information visible, put individual commands
+in `CopyBlock`, reserve `CodeGroup` for alternatives, use `Steps` for ordered tasks,
+`CardGroup` for related pages and `Accordion` for optional details. A configuration
+reference uses these existing components around its required table, without a new
+flag component. Reference and feature pages need neither demo setup nor checkpoints.
+
+Use literal document-relative destinations such as `href="./configuration.md"`
+for cards in the same version, including fragment anchors when needed. The build
+resolves these to that version's permalink, including slugs and the site base URL.
+Normal Markdown links keep the existing relative-file rules. Preview both current
+and released destinations before pushing; check light/dark themes, narrow layouts,
+keyboard tabs, copy text and links. Run `yarn test` and `yarn build`.
+
 ## Pull requests
 
 1. Branch from `main` and keep each pull request to one change: one release, one fix or one new page.

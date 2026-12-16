@@ -80,6 +80,30 @@ Mark a setting added in this line with *(new in 0.21)* in its Purpose cell, and 
 ## Related
 ```
 
+### Shared components on reference and feature pages
+
+The components in `docs/tutorials/components.mdx` are globally available on general,
+current and released MDX pages. Keep the page type's skeleton; components do not
+turn a reference or feature guide into a tutorial.
+
+- Keep configuration tables visible, with **Setting, Purpose, Type, Default,
+  Example**, sorted by setting. Keep policies catalogs and field tables too.
+  Existing tables, `CopyBlock`, callouts and optional `Accordion` details suffice
+  for configuration flags; no separate flag component is needed.
+- Use `CopyBlock` for each command or complete configuration example. Use
+  `CodeGroup` for alternative files or representations of the same example.
+  If readers need every file or command, show each in reading order, outside tabs.
+- Use `Steps` for ordered task stages inside **Enable it** or **Use it**, without
+  changing heading anchors. Demo setup and `Checkpoint` belong to hands-on tutorials;
+  reference and feature pages do not require them.
+- Keep prerequisites, required settings, permissions and safety information visible
+  in prose or a callout before the action. Never put them behind tabs or details.
+- Use `CardGroup` in **Related** for related-page links, with descriptive titles.
+  Use document-relative Markdown destinations in cards within a version, just as
+  for ordinary Markdown links; root paths can switch readers to the newest line.
+- Use `Accordion` for optional rationale, extended output or troubleshooting detail.
+  Keep the answer needed to complete the task visible without opening it.
+
 ### Tutorials page
 
 One hands-on walk through a topic, in `docs/tutorials/` (the **Tutorials** tab). It starts from a clean state and ends with a result the reader can inspect in the UI. Use the tutorial components (showcased in `docs/tutorials/components.mdx`) instead of raw HTML: `Steps` for the stages, `CopyBlock` for commands and files, `CodeGroup` when a step has more than one file, `Tabs` for variants of one step, the callouts for caveats, `Accordion` for details only some readers need and `Checkpoint` to close each step with what the reader should now see.

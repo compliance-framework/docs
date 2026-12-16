@@ -1,8 +1,5 @@
-// A link shown as a clickable card: the "what to do next" at the end of a tutorial step, or the
-// links between tutorials. CardGroup lays several cards out in a responsive grid. An internal
-// href (starting with a single /) links through Docusaurus's Link, so navigating does not reload
-// the site; any other href opens in a new tab. src/theme/MDXComponents/index.tsx registers them
-// as <Card> and <CardGroup>, so tutorial pages use them without an import.
+// Shared related-page cards. Internal destinations use Docusaurus Link, including fragments
+// and relative routes. The remark plugins resolve literal Markdown filenames per version.
 import React, {type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';

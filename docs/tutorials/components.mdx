@@ -1,13 +1,13 @@
 ---
 sidebar_label: Components
-description: Every code block and MDX component a tutorial page can use, rendering live, each with the snippet that produced it.
+description: Live shared components and author guidance for tutorials, reference pages and feature guides.
 ---
 
 import StartDemoEnvironment from './_start-demo-environment.mdx';
 
 # Tutorial components
 
-This page is for docs authors. Every block a tutorial can use is here, rendering live so you can click through it, each with the snippet that produced it. Copy a snippet into your page and change the words. None of them needs an import: `src/theme/MDXComponents/index.tsx` registers all of them on the MDX scope of every page. The one import a tutorial makes is the shared first step, below.
+This page is for docs authors. Every block a tutorial can use is here, rendering live so you can click through it, each with the snippet that produced it. Copy a snippet into your page and change the words. None of them needs an import: `src/theme/MDXComponents/index.tsx` registers all of them on the MDX scope of every page. General, reference and feature pages use the same components without tutorial demo setup or checkpoints. The one import a tutorial makes is the shared first step, below.
 
 Start a new tutorial from the [Tutorials overview](./index.md) and follow the **Tutorials page** skeleton in `STYLE.md`. The component sources are in `src/components/tutorials/`; each file's header comment says what the component is for, and the plain helpers next to them have `yarn test` cases.
 
@@ -81,7 +81,7 @@ The variants of one step, shown as tabs: install with yarn or with npm, run on U
 
 ## Card and CardGroup
 
-A link shown as a clickable card: the "what to do next" at the end of a tutorial. An internal `href` starts with a single `/` and navigates in place; any other `href` opens in a new tab. `icon` is a short glyph before the title. `CardGroup` lays the cards in a grid; `cols` is how many columns a wide screen shows (1 to 4, default 2).
+A link shown as a clickable card: the "what to do next" at the end of a tutorial. Internal document filenames, relative routes and fragment anchors navigate within the site. Literal document-relative destinations such as `./index.md` resolve at build time to the same version, including custom slugs and the site base URL. Use these within a version rather than root paths that select the newest line. HTTPS and protocol-relative URLs open in a new tab. `icon` is a short glyph before the title. `CardGroup` lays the cards in a grid; `cols` is how many columns a wide screen shows (1 to 4, default 2).
 
 <CardGroup cols={2}>
   <Card title="Tutorials overview" icon="🧭" href="/tutorials">
@@ -430,6 +430,80 @@ The components nest, so one step can hold everything the reader needs: a stage o
 
   </Step>
 </Steps>
+```
+
+## Reference and feature pages
+
+Keep the page skeleton from `STYLE.md`. A configuration reference keeps its visible,
+alphabetically sorted **Setting, Purpose, Type, Default, Example** table; a policies
+catalog keeps its bundle table. Do not replace rows with cards or hide required
+fields in details. Tables plus the existing components suffice for flags, without
+a dedicated configuration component.
+
+Use one `CopyBlock` for each command or complete configuration example. `CodeGroup`
+holds alternatives: if readers need all files, show them separately in order.
+`Steps` can organize an ordered task under **Enable it** or **Use it** without new
+demo setup or checkpoints. Put related-page cards under **Related**. Preserve
+existing heading anchors when adding components. Cross-instance cards below use an
+explicit released route; within one version, use document-relative filenames.
+
+<Warning title="Keep prerequisites visible">
+
+Put required settings, permissions and safety information before the action, in
+prose or a callout. Tabs and accordions must not hide anything needed to proceed.
+
+</Warning>
+
+The following live example shows two alternative representations of fictional
+documentation data, not CCF configuration settings. Replace them with a complete
+example checked against the source release. Keep the required reference table
+above the example.
+
+<CodeGroup items={[
+  {title: 'example.yaml', language: 'yaml', code: 'example: documentation'},
+  {title: 'example.json', language: 'json', code: '{"example": "documentation"}'},
+]} />
+
+<Accordion title="Optional explanation of the example">
+
+Both tabs describe the same fictional data. Optional rationale can go here;
+required values and their meaning stay in the reference table.
+
+</Accordion>
+
+<CardGroup>
+  <Card title="Tutorials overview" href="./index.md">
+    Choose a hands-on topic after reading the reference.
+  </Card>
+  <Card title="CopyBlock reference" href="#copyblock">
+    Return to the single-snippet component on this page.
+  </Card>
+  <Card title="Released API 0.21 configuration" href="/api/0.21/configuration">
+    An explicit released destination in another documentation instance.
+  </Card>
+</CardGroup>
+
+```mdx title="Reference and feature usage"
+<Warning title="Keep prerequisites visible">
+  State required access and safety information before the command.
+</Warning>
+
+<CodeGroup items={[
+  {title: 'example.yaml', language: 'yaml', code: 'example: documentation'},
+  {title: 'example.json', language: 'json', code: '{"example": "documentation"}'},
+]} />
+
+<Accordion title="Optional explanation of the example">
+  Explain optional rationale here, keeping required facts visible above.
+</Accordion>
+
+<CardGroup>
+  <Card title="Tutorials overview" href="./index.md">Choose a hands-on topic.</Card>
+  <Card title="CopyBlock reference" href="#copyblock">Return to this component.</Card>
+  <Card title="Released API 0.21 configuration" href="/api/0.21/configuration">
+    An explicit released destination in another documentation instance.
+  </Card>
+</CardGroup>
 ```
 
 ## Related
