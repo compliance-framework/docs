@@ -1,5 +1,5 @@
 // Curated: groups the UI docs the way the UI's own sidebar does (This System, Global).
-// Link items point at a section of a page that already appears in the other group.
+// Reference items link to guides in the other group and resolve inside each version.
 export default {
   main: [
     "index",
@@ -14,9 +14,9 @@ export default {
         "features/controls",
         "features/risks",
         {
-          "type": "link",
+          "type": "ref",
           "label": "Workflow instances",
-          "href": "/ui/next/features/workflows#run-a-workflow-for-a-system"
+          "id": "features/workflows"
         },
         "features/systems"
       ]
@@ -27,20 +27,24 @@ export default {
       "collapsed": false,
       "items": [
         {
-          "type": "link",
+          "type": "ref",
           "label": "Global evidence",
-          "href": "/ui/next/features/evidence#global-evidence"
+          "id": "features/evidence"
         },
         {
-          "type": "link",
+          "type": "ref",
           "label": "Compliance Map",
-          "href": "/ui/next/features/controls#follow-the-compliance-map"
+          "id": "features/controls"
         },
         "features/workflows",
+        "features/agents",
+        "features/effects",
+        "features/filter-badges",
         "features/control-definitions",
         "features/administration"
       ]
     },
+    "upgrade-to-2.16",
     "release-notes"
   ],
 };
