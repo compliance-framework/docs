@@ -176,4 +176,3 @@ chronology and ordered checks are already suitable reference presentation.
   related navigation. No older snapshot, OpenAPI spec, version list or sidebar changed.
   In particular GitHub Repositories 0.10, GitHub Settings 0.6 and Dependabot 0.8 are untouched.
 - Required checks: yarn test, yarn build, yarn spellcheck and sync-catalog --check.
-
