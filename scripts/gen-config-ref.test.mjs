@@ -11,6 +11,7 @@ import {
   parseRootGo,
   parseUiBuildVars,
   parseUiConfig,
+  renderPage,
 } from './gen-config-ref.mjs';
 
 test('parseRootGo reads the bound keys and their SetDefault values', () => {
@@ -139,8 +140,8 @@ test('buildRows renders, marks new settings and sorts', () => {
   assert.deepEqual(
     rows.map((r) => r.cells),
     [
-      ['`CCF_A_KEY`', 'Does it. *(new in 0.21)*', '`string`', 'none', '`CCF_A_KEY=x`'],
-      ['`CCF_B_KEY`', 'Does it.', '`string`', '`1`', '`CCF_B_KEY=x`'],
+      ['`CCF_A_KEY`', 'Does it. *(new in 0.21)*', '`string`', 'none', '<CopyBlock code={"CCF_A_KEY=x"} />'],
+      ['`CCF_B_KEY`', 'Does it.', '`string`', '`1`', '<CopyBlock code={"CCF_B_KEY=x"} />'],
     ],
   );
 });
@@ -193,4 +194,65 @@ test('buildRows keeps MDX syntax inside code', () => {
     () => buildRows({entries: new Map([['k', {}]]), settings: {k: describe({purpose: 'Uses {x}.', default: 'none'})}, line: '1.0'}),
     /keep \{, \} and < inside `code`/,
   );
+});
+
+// Read generated JSX string props as data: no eval and no template interpolation.
+const copiedExample = (cell) => JSON.parse(/^<CopyBlock code=\{(.*)\} \/>$/.exec(cell)[1]);
+
+test('examples round-trip MDX-sensitive text without splitting table cells', async () => {
+  const {compile} = await import('@mdx-js/mdx');
+  const {default: remarkGfm} = await import('remark-gfm');
+  const examples = [
+    '{token: "${env:GITHUB_TOKEN}"}',
+    'command `literal` | another <name> \\path',
+    'first: "quoted"\nsecond: {nested: true}',
+    '</CopyBlock><script>throw new Error("never execute")</script>',
+  ];
+  const rows = buildRows({
+    entries: new Map(examples.map((_, i) => [`key${i}`, {default: 'a`b|c\nd<name>'}])),
+    settings: Object.fromEntries(examples.map((example, i) => [`key${i}`, describe({example})])),
+    name: (key) => `plugins.<name>.${key}`,
+    example: (_name, example) => example,
+    line: '1.0',
+  });
+  assert.deepEqual(rows.map((row) => copiedExample(row.cells[4])), examples);
+  for (const row of rows) {
+    assert.equal(row.cells[4].includes('|'), false);
+    assert.equal(row.cells[4].includes('\n'), false);
+    assert.equal(JSON.parse(/^<code>\{(.*)\}<\/code>$/.exec(row.cells[3])[1]), 'a`b|c\nd<name>');
+  }
+  const page = renderPage({
+    instance: {id: 'agent'}, layout: {description: 'Settings.', intro: 'For operators.'},
+    repo: 'example/agent', ref: 'v1.0.1', previous: 'v0.9.0', tables: [{group: {}, rows}],
+  });
+  const compiled = String(await compile(page, {remarkPlugins: [remarkGfm]}));
+  assert.equal((compiled.match(/_components\.tr,/g) ?? []).length, 5);
+  assert.equal((compiled.match(/_components\.td,/g) ?? []).length, 20);
+  assert.equal((compiled.match(/jsx\(CopyBlock,/g) ?? []).length, 4);
+});
+
+test('renderPage is stable and keeps headings, groups, annotations and provenance', () => {
+  const rows = buildRows({
+    entries: new Map([['z', {default: 'false'}], ['a', {}]]),
+    previous: new Set(['z']),
+    settings: {z: describe(), a: describe({default: '*required*', purpose: 'Seconds. *(deprecated: use `z`)*'})},
+    line: '1.0',
+  });
+  const input = {
+    instance: {id: 'ui'}, layout: {description: 'Settings.', intro: 'For operators.'},
+    repo: 'example/ui', ref: 'v1.0.2', previous: 'v0.9.0',
+    tables: [
+      {group: {title: 'Runtime settings (`config.json`)', intro: 'Runtime.'}, rows},
+      {group: {title: 'Build-time variables', intro: 'Build.'}, rows: []},
+    ],
+  };
+  const page = renderPage(input);
+  assert.equal(renderPage(input), page);
+  assert.match(page, /from example\/ui v1\.0\.2, compared with v0\.9\.0/);
+  assert.match(page, /## Runtime settings \(`config.json`\)[\s\S]*## Build-time variables/);
+  assert.equal((page.match(/\| Setting \| Purpose \| Type \| Default \| Example \|/g) ?? []).length, 2);
+  assert.deepEqual(rows.map((row) => row.name), ['CCF_A', 'CCF_Z']);
+  assert.deepEqual(rows[0].cells, ['`CCF_A`', 'Seconds. *(deprecated: use `z`)* *(new in 1.0)*', '`string`', '*required*', '<CopyBlock code={"CCF_A=x"} />']);
+  assert.equal(rows[1].cells[3], '`false`');
+  assert.equal(copiedExample(rows[1].cells[4]), 'CCF_Z=x');
 });

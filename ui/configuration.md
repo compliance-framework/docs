@@ -16,11 +16,11 @@ When it loads, the UI fetches `config.json` from its own address. Each key the f
 
 | Setting | Purpose | Type | Default | Example |
 |---|---|---|---|---|
-| `API_URL` | The address of the API, without `/api`. The UI calls it from the browser, so it must be reachable from your users' machines, and the API must allow the UI's address in `CCF_API_ALLOWED_ORIGINS`. Empty sends requests to the UI's own address. | `string` | `""` | `"API_URL": "https://ccf-api.example.com"` |
-| `DEMO_FEEDBACK_URL` | Public demo only. The address of the demo portal's feedback endpoint. When set, the UI shows a **Feedback** button that sends a message and the current page to it. Empty hides the button. | `string` | `""` | `"DEMO_FEEDBACK_URL": "https://demo.example.com/feedback"` |
-| `FILTER_COMPONENT_LINKING_ENABLED` | Shows the screens that link evidence filters to system components, the **Dashboards** drawer of a component and the **Components** field of the filter form. | `bool` | `false` | `"FILTER_COMPONENT_LINKING_ENABLED": true` |
-| `LOGIN_BANNER` | A notice shown above the sign-in form, which users can close. Once closed, it stays hidden in that browser until its text changes. Empty shows no banner. | `string` | `""` | `"LOGIN_BANNER": "Authorized use only."` |
-| `LOGIN_BANNER_SEVERITY` | The style of the sign-in banner. One of `info`, `warn`, `error` or `success`; any other value shows `info`. | `string` | `"info"` | `"LOGIN_BANNER_SEVERITY": "warn"` |
+| `API_URL` | The address of the API, without `/api`. The UI calls it from the browser, so it must be reachable from your users' machines, and the API must allow the UI's address in `CCF_API_ALLOWED_ORIGINS`. Empty sends requests to the UI's own address. | `string` | `""` | <CopyBlock code={"\"API_URL\": \"https://ccf-api.example.com\""} /> |
+| `DEMO_FEEDBACK_URL` | Public demo only. The address of the demo portal's feedback endpoint. When set, the UI shows a **Feedback** button that sends a message and the current page to it. Empty hides the button. | `string` | `""` | <CopyBlock code={"\"DEMO_FEEDBACK_URL\": \"https://demo.example.com/feedback\""} /> |
+| `FILTER_COMPONENT_LINKING_ENABLED` | Shows the screens that link evidence filters to system components, the **Dashboards** drawer of a component and the **Components** field of the filter form. | `bool` | `false` | <CopyBlock code={"\"FILTER_COMPONENT_LINKING_ENABLED\": true"} /> |
+| `LOGIN_BANNER` | A notice shown above the sign-in form, which users can close. Once closed, it stays hidden in that browser until its text changes. Empty shows no banner. | `string` | `""` | <CopyBlock code={"\"LOGIN_BANNER\": \"Authorized use only.\""} /> |
+| `LOGIN_BANNER_SEVERITY` | The style of the sign-in banner. One of `info`, `warn`, `error` or `success`; any other value shows `info`. | `string` | `"info"` | <CopyBlock code={"\"LOGIN_BANNER_SEVERITY\": \"warn\""} /> |
 
 ## Build-time variables
 
@@ -28,8 +28,8 @@ Vite builds these into the app when you run `npm run build`, so a change needs a
 
 | Setting | Purpose | Type | Default | Example |
 |---|---|---|---|---|
-| `VITE_API_URL` | Builds the UI with this API address. A UI built with it never fetches `config.json`, and uses the built-in defaults for the other runtime settings unless their own variables below are set. | `string` | none | `VITE_API_URL=http://localhost:8080` |
-| `VITE_DEMO_FEEDBACK_URL` | Overrides `DEMO_FEEDBACK_URL`. Set it to an empty string to build a UI without the feedback button, whatever `config.json` says. | `string` | none | `VITE_DEMO_FEEDBACK_URL=https://demo.example.com/feedback` |
-| `VITE_FILTER_COMPONENT_LINKING_ENABLED` | Overrides `FILTER_COMPONENT_LINKING_ENABLED`. Only `true` and `false` count; any other value leaves the runtime setting in charge. | `bool` | none | `VITE_FILTER_COMPONENT_LINKING_ENABLED=true` |
-| `VITE_LOGIN_BANNER` | Overrides `LOGIN_BANNER`. Set it to an empty string to build a UI without a banner, whatever `config.json` says. | `string` | none | `VITE_LOGIN_BANNER="Staging: data is reset every night."` |
-| `VITE_LOGIN_BANNER_SEVERITY` | Overrides `LOGIN_BANNER_SEVERITY` when it's one of `info`, `warn`, `error` or `success`. | `string` | none | `VITE_LOGIN_BANNER_SEVERITY=warn` |
+| `VITE_API_URL` | Builds the UI with this API address. A UI built with it never fetches `config.json`, and uses the built-in defaults for the other runtime settings unless their own variables below are set. | `string` | none | <CopyBlock code={"VITE_API_URL=http://localhost:8080"} /> |
+| `VITE_DEMO_FEEDBACK_URL` | Overrides `DEMO_FEEDBACK_URL`. Set it to an empty string to build a UI without the feedback button, whatever `config.json` says. | `string` | none | <CopyBlock code={"VITE_DEMO_FEEDBACK_URL=https://demo.example.com/feedback"} /> |
+| `VITE_FILTER_COMPONENT_LINKING_ENABLED` | Overrides `FILTER_COMPONENT_LINKING_ENABLED`. Only `true` and `false` count; any other value leaves the runtime setting in charge. | `bool` | none | <CopyBlock code={"VITE_FILTER_COMPONENT_LINKING_ENABLED=true"} /> |
+| `VITE_LOGIN_BANNER` | Overrides `LOGIN_BANNER`. Set it to an empty string to build a UI without a banner, whatever `config.json` says. | `string` | none | <CopyBlock code={"VITE_LOGIN_BANNER=\"Staging: data is reset every night.\""} /> |
+| `VITE_LOGIN_BANNER_SEVERITY` | Overrides `LOGIN_BANNER_SEVERITY` when it's one of `info`, `warn`, `error` or `success`. | `string` | none | <CopyBlock code={"VITE_LOGIN_BANNER_SEVERITY=warn"} /> |
