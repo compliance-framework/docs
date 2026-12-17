@@ -8,7 +8,7 @@ sidebar_position: 5
 
 Single sign-on (SSO) lets users sign in to CCF with an identity provider you already run, instead of a CCF password. This page is for **operators** who set it up. The API supports OpenID Connect (OIDC) and OAuth2 providers, and has built-in support for Google and GitHub.
 
-The details on this page come from API v0.22.6.
+The details on this page come from API v0.23.0.
 
 ## How it works
 

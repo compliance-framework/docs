@@ -7,7 +7,7 @@
 # listed here, when a key here isn't bound any more, or when a `default` here duplicates a
 # viper.SetDefault. Write `purpose` and `default` as Markdown; keep `{`, `}` and `<` inside code.
 #
-# Checked against compliance-framework/api v0.22.5.
+# Checked against compliance-framework/api v0.23.0.
 version: 1
 settings:
   agent_instance_oneshot_retention:
@@ -322,3 +322,58 @@ settings:
     type: duration
     default: "`168h`"
     example: "336h"
+  db_max_idle_conns:
+    purpose: The most idle database connections the pool keeps open for reuse. Between `0` and `CCF_DB_MAX_OPEN_CONNS`; the API refuses to start otherwise.
+    type: int
+    default: "`25`, or `CCF_DB_MAX_OPEN_CONNS` when that is lower"
+    example: "10"
+  db_max_open_conns:
+    purpose: The most database connections the pool opens. HTTP requests and the background workers share it. Must be greater than `0`; the API refuses to start otherwise.
+    type: int
+    default: "`50`"
+    example: "100"
+  effector_allow_insecure_webhooks:
+    purpose: Allows effectors to register `http` base URLs. Meant for local development; leave it off elsewhere.
+    type: bool
+    default: "`false`"
+    example: "true"
+  effector_backfill_workers:
+    purpose: How many backfills (a rule run against every subject) and component re-evaluations one API replica runs at once. Must be greater than `0`.
+    type: int
+    default: "`2`"
+    example: "4"
+  effector_cel_cost_limit:
+    purpose: The cost limit of one rule's CEL expression, checked when you save the rule and again while it runs.
+    type: int
+    default: "`100000`"
+    example: "50000"
+  effector_delivery_timeout:
+    purpose: How long one webhook delivery to an effector can take.
+    type: duration
+    default: "`10s`"
+    example: 30s
+  effector_delivery_workers:
+    purpose: How many effect deliveries, ticks and verifications one API replica runs at once. Must be greater than `0`.
+    type: int
+    default: "`10`"
+    example: "20"
+  effector_rules_workers:
+    purpose: How many evaluations of changed subjects and expiries one API replica runs at once. Must be greater than `0`.
+    type: int
+    default: "`20`"
+    example: "40"
+  effector_signing_key:
+    purpose: The path of the Ed25519 private key (PKCS#8 PEM) that signs deliveries to effectors. Effectors are off until you set it, and the API then records no domain events and runs no rules.
+    type: string
+    default: "none"
+    example: /etc/ccf/effector-signing.pem
+  effector_signing_key_next:
+    purpose: The path of the next Ed25519 private key during a signing key rotation. The API publishes its public key next to the current one.
+    type: string
+    default: "none"
+    example: /etc/ccf/effector-signing-next.pem
+  effector_update_debounce:
+    purpose: How long the API waits to coalesce an effect's `updated` deliveries into one delivery of the latest generation. Other transitions are delivered at once. `0` delivers every update at once; a negative value or a number without a unit stops the API from starting.
+    type: duration
+    default: "`2s`"
+    example: 500ms

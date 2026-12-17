@@ -72,6 +72,11 @@ The `cedar` driver has these roles. "Read everything" covers every resource, age
 
 Every role, `agent` included, can run Rego playback.
 
+Two permissions are limited to administrators:
+
+- **Rules.** Only `admin` creates, changes and deletes [effector rules](./effectors-rules.md#permissions). The other human roles can read rules and effects. Under the default `builtin` driver, every signed-in user can manage rules.
+- **Publishing filter badges.** Only `admin` holds `publish` on `filter`, which changes a saved filter's [public badge](./filter-badges.md). Under the `builtin` driver it needs the same admin check as other administration. An AuthZEN policy decision point must grant it explicitly.
+
 ## Assign roles
 
 The role assignment file maps users, groups and agents to one role each. Names are matched without case.
@@ -113,5 +118,6 @@ api authz export --format cedar
 ## Related
 
 - [Single sign-on](./single-sign-on.md)
+- [Effectors](./effectors.md) and [Evidence filter badges](./filter-badges.md), which add the `rule` resource and the `filter:publish` action.
 - [Configuration reference](./configuration.md): every `CCF_AUTHZ_*`, `CCF_JWT_*` and `CCF_SSO_CONFIG` setting.
 - [API overview](./index.md)

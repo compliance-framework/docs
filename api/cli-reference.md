@@ -6,7 +6,7 @@ sidebar_position: 6
 
 # CLI reference
 
-This page is for **operators**. The Continuous Compliance Framework (CCF) API ships as a single binary that's also its command line. The container image runs `api run`; every other command is a maintenance or administrative task you run from a shell. This page covers the API at [v0.22.5](https://github.com/compliance-framework/api/releases/tag/v0.22.5).
+This page is for **operators**. The Continuous Compliance Framework (CCF) API ships as a single binary that's also its command line. The container image runs `api run`; every other command is a maintenance or administrative task you run from a shell. This page covers the API at [v0.23.0](https://github.com/compliance-framework/api/releases/tag/v0.23.0).
 
 ## Invoking the CLI
 
@@ -155,7 +155,7 @@ api oscal import -f catalogs/ -f profiles/soc2-profile.json
 |---|---|---|---|
 | `-f`, `--file` | A file or directory to import. Repeat the flag for more than one. | `list` | required |
 
-Import is an upsert by document UUID: re-importing an updated file updates the stored document in place, adding new controls, requirements and statements. The update is additive — values removed from the file aren't deleted from the database. Each file is reported as `Created` or `Updated`; a file that fails is reported and the rest still import, and the command exits non-zero if any file failed.
+Import is an upsert by document UUID: re-importing an updated file updates the stored document in place, adding new controls, requirements and statements. The update is additive — values removed from the file aren't deleted from the database. With [effectors](./effectors.md) on, importing an SSP also records that its components changed, so rules over evidence re-evaluate. Each file is reported as `Created` or `Updated`; a file that fails is reported and the rest still import, and the command exits non-zero if any file failed.
 
 ### `api oscal export`
 
@@ -190,7 +190,7 @@ The command registers `dashboards_export.json` as the flag's default, but marks 
 
 ### `api dashboards import`
 
-Reads a JSON array in the format `api dashboards export` writes, and creates the dashboards and their control relations. A dashboard whose `id` already exists is updated. Each control is looked up by catalog and control ID; the import fails when a control doesn't exist in the database, so import the catalogs first.
+Reads a JSON array in the format `api dashboards export` writes, and creates the dashboards and their control relations. A dashboard whose `id` already exists is updated. Each control is looked up by catalog and control ID; the import fails when a control doesn't exist in the database, so import the catalogs first. Overwriting an existing dashboard never changes its [badge](./filter-badges.md) settings.
 
 ```sh
 api dashboards import --file dashboards_export.json
