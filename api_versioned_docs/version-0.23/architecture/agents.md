@@ -119,3 +119,11 @@ A single agent could:
 The Compliance agent is a versatile piece of software, capable of being used to collect information from an incredibly
 wide range of sources, and compiling them into OSCAL-ready assessment artifacts, to continuously and automatically
 gather evidence of regulatory compliance.
+
+## Related
+
+<CardGroup>
+  <Card title="API overview" href="../index.md">
+    API setup and reference pages for this version.
+  </Card>
+</CardGroup>

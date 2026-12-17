@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Workflows
 description: Define recurring compliance activities in the UI, run them for a system and complete the tasks they assign you.
 sidebar_position: 5

@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Evidence filter badges
 description: Publish a saved evidence filter as an SVG badge that shows its aggregate compliance state, and control who can publish.
 sidebar_position: 8

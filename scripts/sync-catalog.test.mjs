@@ -25,7 +25,7 @@ import {
   splitReadme,
   summarize,
 } from './catalog.mjs';
-import {checkCatalog, collect, githubSource, run} from './sync-catalog.mjs';
+import {checkCatalog, collect, githubSource, renderPinned, run} from './sync-catalog.mjs';
 import {PLUGIN_REF_DIR, PluginRefError, loadPluginRef, parsePluginRef, pluginRefValidator} from './plugin-ref.mjs';
 
 test('latestFinalRelease takes the highest plain semver tag of a non-draft, non-pre-release', () => {
@@ -245,6 +245,7 @@ test('renderPluginPage follows the plugin page skeleton', () => {
     title: 'X',
     description: 'Collects evidence about X resources.',
     sidebar_position: 1,
+    plugin_components: true,
     mdx: {format: 'md'},
   });
   // STYLE.md's order, with "How it works" first; the development section is dropped.
@@ -708,4 +709,99 @@ test('run --catalog-only writes only catalog.json, and nothing with --dry-run', 
   assert.equal((await runIn(dir, ['--catalog-only'])).code, 0);
   assert.deepEqual(snapshot(dir), {...before, [path.join('src', 'data', 'catalog.json')]: SITE_CATALOG});
   assert.equal((await runIn(dir, ['--check'])).code, 0, 'what --catalog-only writes passes --check');
+});
+
+
+test('plugin component transform compiles safe Markdown and introduces real components', async () => {
+  const {compile, run: evaluate} = await import('@mdx-js/mdx');
+  const runtime = await import('react/jsx-runtime');
+  const {default: gfm} = await import('remark-gfm');
+  const React = await import('react');
+  const {renderToStaticMarkup} = await import('react-dom/server');
+  const {default: components} = await import('../src/remark/pluginComponents.mjs');
+  const markdown = [
+    '# Plugin', '', 'Literal {arbitrary} <placeholder> and `inline {code}`.', '',
+    '<!-- arbitrary comment -->', '', '<Danger>{process.env.SECRET}</Danger>', '', '## Requirements', '', '### Credentials', '',
+    'Keep **required** access visible.', '', '## Configuration', '',
+    '~~~~json', '{"template": "<value>", "ticks": "```"}', '~~~~', '',
+    '## Policies', '', '| Field | Meaning |', '|---|---|', '| `x` | {literal} |', '',
+    'This page is for **operators**. [README at v1.2.3](https://github.com/o/plugin-x/blob/v1.2.3/README.md)',
+    '[v1.2.3](https://github.com/o/plugin-x/releases/tag/v1.2.3)',
+  ].join('\n');
+  const compilePage = async (enabled) => compile({value: markdown,
+    data: {frontMatter: {plugin_components: enabled}}},
+    {format: 'md', outputFormat: 'function-body', remarkPlugins: [gfm, components]});
+  const compiled = await compilePage(true);
+  const {default: Page} = await evaluate(String(compiled), {...runtime, baseUrl: import.meta.url});
+  const html = renderToStaticMarkup(React.createElement(Page, {components: {
+    CopyBlock: ({code}) => React.createElement('pre', {'data-copy': true}, code),
+    Note: ({children}) => React.createElement('aside', {}, children),
+    CardGroup: ({children}) => React.createElement('nav', {}, children),
+    Card: ({title, href}) => React.createElement('a', {href}, title),
+  }}));
+  assert.match(html, /Literal \{arbitrary\} &lt;placeholder&gt;/);
+  assert.match(html, /&lt;!-- arbitrary comment --&gt;/);
+  assert.match(html, /&lt;Danger&gt;\{process.env.SECRET\}&lt;\/Danger&gt;/);
+  assert.match(html, /<aside><p>Keep <strong>required<\/strong> access visible/);
+  assert.match(html, /<pre data-copy="true">/);
+  assert.match(html, /&quot;template&quot;: &quot;&lt;value&gt;&quot;/);
+  assert.match(html, /<table>/);
+  assert.match(html, /<h3>Credentials<\/h3>/);
+  assert.match(html, /<nav><a href="https:\/\/github.com/);
+  assert.doesNotMatch(html, /&lt;CopyBlock|&lt;Note/);
+  assert.doesNotMatch(String(await compilePage(false)), /_jsx\(CopyBlock/);
+});
+
+test('pinned rendering preserves distinct inputs, metadata and older files, and is repeatable', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pinned-catalog-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  fs.mkdirSync(path.join(dir, 'scripts'), {recursive: true});
+  fs.copyFileSync(new URL('./plugin-ref.schema.json', import.meta.url), path.join(dir, 'scripts/plugin-ref.schema.json'));
+  const instance = {id: 'plugin-x', kind: 'plugin', repo: 'o/plugin-x', path: 'plugins/x', label: 'X', policies: ['o/plugin-x-policies']};
+  const current = 'plugins/x/index.md';
+  const released = 'plugin-x_versioned_docs/version-1.2/index.md';
+  const older = 'plugin-x_versioned_docs/version-1.1/index.md';
+  const originals = {};
+  for (const [file, tag] of [[current, 'v1.2.3'], [released, 'v1.2.2'], [older, 'v1.1.0']]) {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), {recursive: true});
+    const page = renderPluginPage({instance, tag, readme: '# X\n\nPinned intro.\n', description: 'Frozen description',
+      bundles: [{repo: 'o/plugin-x-policies', version: 'v0.1.0', controls: ['CC6.1']}]})
+      .replace('plugin_components: true\n', '');
+    fs.writeFileSync(path.join(dir, file), page);
+    originals[file] = page;
+  }
+  fs.writeFileSync(path.join(dir, 'plugin-x_versions.json'), '["1.2", "1.1"]');
+  const reads = [];
+  const gh = {file: async (repo, tag, file) => {
+    reads.push([repo, tag, file]);
+    return '# X\n\nPinned intro.\n';
+  }};
+  const opts = {dir, gh, manifest: {instances: [instance]}, log: () => {}};
+  await renderPinned({...opts, dryRun: true});
+  assert.equal(fs.readFileSync(path.join(dir, current), 'utf8'), originals[current]);
+  await renderPinned(opts);
+  const once = [current, released].map(file => fs.readFileSync(path.join(dir, file), 'utf8'));
+  assert.ok(once.every(page => page.includes('plugin_components: true')));
+  assert.equal(once[0].replace('plugin_components: true\n', ''), originals[current]);
+  assert.equal(once[1].replace('plugin_components: true\n', ''), originals[released]);
+  await renderPinned(opts);
+  assert.deepEqual([current, released].map(file => fs.readFileSync(path.join(dir, file), 'utf8')), once);
+  assert.equal(fs.readFileSync(path.join(dir, older), 'utf8'), originals[older]);
+  assert.deepEqual(reads.map(([,tag]) => tag), Array(3).fill(['v1.2.3', 'v1.2.2']).flat());
+  await assert.rejects(renderPinned({...opts, gh: {file: async (_, tag) => tag === 'v1.2.3' ? '# X\n\nChanged first read.\n' : null}}), /pinned README unavailable/);
+  assert.deepEqual([current, released].map(file => fs.readFileSync(path.join(dir, file), 'utf8')), once);
+});
+
+
+test('reference presentation preserves rich lists and existing MDX, and promotes simple related links', async () => {
+  const {compile} = await import('@mdx-js/mdx');
+  const {default: components} = await import('../src/remark/pluginComponents.mjs');
+  const value = '# Guide\n\n<Warning>Keep this warning.</Warning>\n\n## Before you start\n\nRequired access.\n\n## Related\n\n- [Configuration](/docs/api/0.23/configuration)\n\nParagraph.\n\n- [API](/api): extended explanation\n';
+  const output = String(await compile({value, data: {frontMatter: {reference_components: true}}}, {remarkPlugins: [components]}));
+  assert.match(output, /_jsx\(Warning/);
+  assert.match(output, /_jsx\(Note/);
+  assert.match(output, /_jsx\(CardGroup/);
+  assert.match(output, /href: "\/docs\/api\/0.23\/configuration"/);
+  assert.match(output, /extended explanation/);
+  assert.match(output, /_jsxs?\(_components.ul/);
 });

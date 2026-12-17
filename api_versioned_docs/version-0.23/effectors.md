@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Effectors
 description: Let CCF act on evidence through effector agents. Enable the rule engine, register an agent's webhook, create rules and see what happened.
 sidebar_position: 5

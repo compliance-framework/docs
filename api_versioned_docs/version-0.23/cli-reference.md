@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: CLI reference
 description: Every command the api binary runs — the server, migrations, users, OSCAL and dashboard import and export, the authorization vocabulary, digests and seed data — with their flags.
 sidebar_position: 6

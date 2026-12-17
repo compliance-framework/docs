@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Evidence
 description: Search evidence by label in the UI, for one system or for all of them, look into one record, and save searches as evidence filters linked to controls.
 sidebar_position: 2

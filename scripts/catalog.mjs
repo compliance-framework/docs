@@ -414,7 +414,8 @@ export function summarize({readme, description}) {
 /**
  * The landing page of a plugin's instance (STYLE.md "Plugin page"), from its README at the
  * release tag and its policies catalog. The page is CommonMark (`mdx.format: md`): README text
- * such as `{` or `<value>` must not be read as JSX.
+ * such as `{` or `<value>` must not be read as JSX. The opt-in remark transform
+ * introduces shared components only after parsing that content as Markdown.
  *
  * @param {object} p
  * @param {{id: string, repo: string, label: string}} p.instance
@@ -426,6 +427,8 @@ export function summarize({readme, description}) {
  */
 export function renderPluginPage({instance, tag, readme, description, bundles, ref = null}) {
   const {repo, label} = instance;
+  // Preserve the docs' existing correction of this upstream spelling error.
+  readme = readme?.replace(/\bcompliiance\b/g, 'compliance') ?? null;
   const name = repo.split('/')[1];
   const parts = readme ? splitReadme(removeReplacedSections(readme.split('\n'), ref?.replaces).join('\n')) : {title: null, intro: [], sections: []};
   const buckets = Object.fromEntries(PAGE_SECTIONS.map(([key]) => [key, []]));
@@ -451,7 +454,7 @@ export function renderPluginPage({instance, tag, readme, description, bundles, r
   const out = [
     '---',
     yaml.dump(
-      {title: label, ...(summary ? {description: summary} : {}), sidebar_position: 1, mdx: {format: 'md'}},
+      {title: label, ...(summary ? {description: summary} : {}), sidebar_position: 1, plugin_components: true, mdx: {format: 'md'}},
       {lineWidth: -1},
     ).trimEnd(),
     '---',

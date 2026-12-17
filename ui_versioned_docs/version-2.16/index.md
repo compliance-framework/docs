@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: UI overview
 description: What the CCF UI does, how you deploy it and how you sign in.
 sidebar_position: 1

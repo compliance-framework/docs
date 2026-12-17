@@ -38,3 +38,11 @@ this information to the CCF policies to verify their contents are within complia
 CCF policies contain all the minute details which inform a final compliance report. Auditors often have hefty 
 requirements for the amount of information which needs to be included in a final report. CCF Policies allow you to add
 all of these details at the policy level, and never have to manually fill in reports again. 
+
+## Related
+
+<CardGroup>
+  <Card title="API overview" href="../index.md">
+    API setup and reference pages for this version.
+  </Card>
+</CardGroup>

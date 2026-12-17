@@ -17,3 +17,11 @@ sidebar_position: 90
 ### Breaking changes
 
 None.
+
+## Related
+
+<CardGroup>
+  <Card title="AWS Secrets Manager plugin reference" href="./index.md">
+    The plugin reference for this line.
+  </Card>
+</CardGroup>

@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Administration
 description: Manage users, groups, roles, agents, imports and system templates, and check notifications and AI suggestions, from the UI's Admin section.
 sidebar_position: 7

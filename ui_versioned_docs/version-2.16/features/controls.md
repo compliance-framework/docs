@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Controls and the Compliance Map
 description: Document how a system implements its controls in the UI, link evidence to them, and follow compliance from standards down to evidence.
 sidebar_position: 3

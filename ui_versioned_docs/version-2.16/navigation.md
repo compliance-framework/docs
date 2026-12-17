@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Navigation
 description: The entries of the UI's sidebar, what each one opens and the permission it needs.
 sidebar_position: 3
