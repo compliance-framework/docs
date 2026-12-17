@@ -16,10 +16,14 @@ Control definitions are the requirements your systems are measured against: OSCA
 
 ## Before you start
 
+<Info title="Prerequisites">
+
 - The recordings use UI `v2.15.2` and API `v0.22.5` in a temporary environment with fictional data.
 - To see them, you need `catalog:read`, `profile:read` and `control-link:read`.
 - To change them, a role that can change OSCAL documents, such as `contributor`.
 - To bring in published catalogs and profiles, such as NIST SP 800-53, import their OSCAL JSON under **Global** > **Integrations** > **Import**. See [Administration](./administration.md).
+
+</Info>
 
 ## Catalogs
 
@@ -44,17 +48,37 @@ A profile's **Compliance** tab shows the compliance of its controls, and its **J
 
 Select **Control Definitions** > **Control Links**, then **Create Control Link**:
 
-1. Choose the **Link scope**: one **Control**, or a whole **Catalog**.
-2. Choose the source: the concrete side, which implements or documents the target.
-3. Choose the **Relationship**. The form shows the direction it allows.
-4. Choose the **Target control**: the more abstract control.
+<Steps>
+<Step title="Choose the link scope">
 
-   ![Select Create Control Link, choose the source catalog and control, the Implements relationship, then the target catalog and control, and create the link.](/img/ui/2.15/create-control-link.gif)
+Choose the **Link scope**: one **Control**, or a whole **Catalog**.
+
+</Step>
+<Step title="Choose the source">
+
+Choose the source: the concrete side, which implements or documents the target.
+
+</Step>
+<Step title="Choose the relationship">
+
+Choose the **Relationship**. The form shows the direction it allows.
+
+</Step>
+<Step title="Choose the target">
+
+Choose the **Target control**: the more abstract control.
+
+![Select Create Control Link, choose the source catalog and control, the Implements relationship, then the target catalog and control, and create the link.](/img/ui/2.15/create-control-link.gif)
+
+</Step>
+</Steps>
 
 A catalog-level link links every control of the source catalog. **Re-sync** updates it when the source catalog's controls change.
 
 ## Related
 
-- [Systems](./systems.md)
-- [Controls and the Compliance Map](./controls.md)
-- [OSCAL](/oscal)
+<CardGroup>
+  <Card title="Systems" href="./systems.md" />
+  <Card title="Controls and the Compliance Map" href="./controls.md" />
+  <Card title="OSCAL" href="/oscal" />
+</CardGroup>

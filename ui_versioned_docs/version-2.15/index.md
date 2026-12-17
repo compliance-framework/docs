@@ -13,32 +13,39 @@ The Continuous Compliance Framework (CCF) UI is the web app where you work with 
 
 The UI is a static web app. Each release publishes the container image `ghcr.io/compliance-framework/ui`, for `linux/amd64` and `linux/arm64`, tagged with the release version, such as `2.15.2` and `2.15`. The image serves the app with nginx on port `80`.
 
-1. Write a `config.json` with the address of the API:
+<Steps>
+<Step title="Write the configuration">
 
-   ```json
-   {
-     "API_URL": "https://ccf-api.example.com"
-   }
-   ```
+Write a `config.json` with the address of the API:
 
-2. Run the image with the file mounted at `/app/config.json`:
+<CopyBlock title="config.json" language="json" code={"{\n  \"API_URL\": \"https://ccf-api.example.com\"\n}"} />
 
-   ```sh
-   docker run -p 8000:80 -v "$PWD/config.json:/app/config.json:ro" ghcr.io/compliance-framework/ui:2.15.2
-   ```
+</Step>
+<Step title="Run the image">
 
-3. Let the API accept calls from the UI's address: add it to the API's `CCF_API_ALLOWED_ORIGINS`, and set `CCF_WEB_BASE_URL` to it so links in emails point to the UI. See the [API configuration reference](/api/0.22/configuration).
+Run the image with the file mounted at `/app/config.json`:
+
+<CopyBlock title="Terminal" language="sh" code={"docker run -p 8000:80 -v \"$PWD/config.json:/app/config.json:ro\" ghcr.io/compliance-framework/ui:2.15.2"} />
+
+</Step>
+<Step title="Allow UI requests">
+
+Let the API accept calls from the UI's address: add it to the API's `CCF_API_ALLOWED_ORIGINS`, and set `CCF_WEB_BASE_URL` to it so links in emails point to the UI. See the [API configuration reference](/api/0.22/configuration).
+
+</Step>
+</Steps>
 
 The UI reads `config.json` each time it loads, and nginx serves it uncached, so a change applies when users reload the page. Every setting is in the [configuration reference](./configuration.md).
 
 To build the UI yourself, use Node.js 20:
 
-```sh
-git clone --branch v2.15.2 https://github.com/compliance-framework/ui.git
-cd ui
-npm install
-npm run build
-```
+<CopyBlock title="Terminal" language="sh" code={"git clone --branch v2.15.2 https://github.com/compliance-framework/ui.git"} />
+
+<CopyBlock title="Terminal" language="sh" code={"cd ui"} />
+
+<CopyBlock title="Terminal" language="sh" code={"npm install"} />
+
+<CopyBlock title="Terminal" language="sh" code={"npm run build"} />
 
 The app is written to `dist/`. Serve it from any web server that sends unknown paths to `index.html`, as the image's nginx configuration does.
 
@@ -71,6 +78,8 @@ To get notifications in Slack, link your Slack account in the **Slack** section.
 
 ## Related
 
-- [Configuration reference](./configuration.md)
-- [Navigation](./navigation.md)
-- [API overview](/api/0.22)
+<CardGroup>
+  <Card title="Configuration reference" href="./configuration.md" />
+  <Card title="Navigation" href="./navigation.md" />
+  <Card title="API overview" href="/api/0.22" />
+</CardGroup>

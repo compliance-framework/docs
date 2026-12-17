@@ -24,9 +24,13 @@ With service account credentials (`api.auth`), the agent also reports its config
 
 ## Before you start
 
+<Info title="Prerequisites">
+
 - A running API, and its address.
 - To authenticate the agent: an agent registered in the UI under **Admin** > **Agents**, with a service account key. The key's client ID and client secret go in `api.auth`.
 - Network access from the agent to the API, and to the OCI registries your plugins and policies come from.
+
+</Info>
 
 ## Install the agent
 
@@ -40,44 +44,41 @@ The agent is a single binary. Each release publishes three container images that
 
 To build the binary yourself, use Go 1.26.1 or later and the release tag:
 
-```sh
-git clone --branch v0.9.3 https://github.com/compliance-framework/agent.git
-cd agent
-go build -ldflags "-X main.version=v0.9.3" -o concom main.go
-```
+<CopyBlock title="Terminal" language="sh" code={"git clone --branch v0.9.3 https://github.com/compliance-framework/agent.git"} />
+
+<CopyBlock title="Terminal" language="sh" code={"cd agent"} />
+
+<CopyBlock title="Terminal" language="sh" code={"go build -ldflags \"-X main.version=v0.9.3\" -o concom main.go"} />
 
 The version you set with `-ldflags` is the one the agent reports to the API.
 
 ## Run the agent
 
+<Steps>
+<Step title="Write the configuration">
+
 Write a configuration file. This one runs one plugin every hour:
 
-```yaml
-daemon: true
-api:
-  url: https://ccf-api.example.com
-plugins:
-  apt-versions:
-    source: ghcr.io/compliance-framework/plugin-apt-versions:v0.7.0
-    policies:
-      - ghcr.io/compliance-framework/plugin-apt-versions-policies:v0.5.1
-    schedule: "0 * * * *"
-    labels:
-      environment: production
-```
+<CopyBlock title="Agent configuration" language="yaml" code={"daemon: true\napi:\n  url: https://ccf-api.example.com\nplugins:\n  apt-versions:\n    source: ghcr.io/compliance-framework/plugin-apt-versions:v0.7.0\n    policies:\n      - ghcr.io/compliance-framework/plugin-apt-versions-policies:v0.5.1\n    schedule: \"0 * * * *\"\n    labels:\n      environment: production"} />
+
+</Step>
+<Step title="Set the credentials">
 
 Put the service account key in the environment rather than in the file:
 
-```sh
-export CCF_API_AUTH_CLIENT_ID=123e4567-e89b-12d3-a456-426614174000
-export CCF_API_AUTH_CLIENT_SECRET='<the key client secret>'
-```
+<CopyBlock title="Terminal" language="sh" code={"export CCF_API_AUTH_CLIENT_ID=123e4567-e89b-12d3-a456-426614174000"} />
+
+<CopyBlock title="Terminal" language="sh" code={"export CCF_API_AUTH_CLIENT_SECRET='<the key client secret>'"} />
+
+</Step>
+<Step title="Start the agent">
 
 Then start the agent:
 
-```sh
-concom agent --config config.yaml
-```
+<CopyBlock title="Terminal" language="sh" code={"concom agent --config config.yaml"} />
+
+</Step>
+</Steps>
 
 Every setting is in the [configuration reference](./configuration.md).
 
@@ -105,14 +106,7 @@ Keep the state directory across restarts, or each restart registers a new agent 
 
 `submit-evidence` is for systems that already know their result, such as a CI pipeline. It needs at least one label: the evidence UUID comes from the labels, so the same labels update the same evidence stream.
 
-```sh
-concom submit-evidence "Pipeline ran successfully" \
-  --api-url https://ccf-api.example.com \
-  --status satisfied \
-  --label provider=gitlab \
-  --label evidence-kind=pipeline-artifact \
-  --link "Pipeline=https://gitlab.example.com/group/project/-/pipelines/123"
-```
+<CopyBlock title="Terminal" language="sh" code={"concom submit-evidence \"Pipeline ran successfully\" \\\n  --api-url https://ccf-api.example.com \\\n  --status satisfied \\\n  --label provider=gitlab \\\n  --label evidence-kind=pipeline-artifact \\\n  --link \"Pipeline=https://gitlab.example.com/group/project/-/pipelines/123\""} />
 
 It authenticates with `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`, like the agent.
 
@@ -131,6 +125,8 @@ It authenticates with `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`,
 
 ## Related
 
-- [Configuration reference](./configuration.md)
-- [Plugins](./plugins.md)
-- [Agent architecture](/api/0.22/architecture/agents)
+<CardGroup>
+  <Card title="Configuration reference" href="./configuration.md" />
+  <Card title="Plugins" href="./plugins.md" />
+  <Card title="Agent architecture" href="/api/0.22/architecture/agents" />
+</CardGroup>

@@ -10,9 +10,13 @@ The **Admin** group of the sidebar, and a few entries under **Integrations** and
 
 ## Before you start
 
+<Info title="Prerequisites">
+
 The recordings use UI `v2.15.2` and API `v0.22.5` in a temporary environment with fictional data.
 
 You need `admin:manage` for every entry described here except **Agents**, which needs `agent:read`. Registering agents and managing their keys also needs `admin:manage`.
+
+</Info>
 
 ## Users
 
@@ -43,9 +47,23 @@ Select **Global** > **Integrations** > **Agents** to see the agents registered w
 
 To connect a CCF Agent:
 
-1. Select **Register Agent** and give it a name.
-2. Open the agent and select **Create Service Account Key**. Give the key a **Key Name** and an expiry, or select **Never expires**.
-3. Copy the **Client Secret** before you close the dialog: it isn't shown again. Put the **Client ID** and the secret in the agent's `api.auth`, or in `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`. See the [agent configuration reference](/agent/0.9/configuration).
+<Steps>
+<Step title="Register the agent">
+
+Select **Register Agent** and give it a name.
+
+</Step>
+<Step title="Create a service account key">
+
+Open the agent and select **Create Service Account Key**. Give the key a **Key Name** and an expiry, or select **Never expires**.
+
+</Step>
+<Step title="Copy the credentials">
+
+Copy the **Client Secret** before you close the dialog: it isn't shown again. Put the **Client ID** and the secret in the agent's `api.auth`, or in `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`. See the [agent configuration reference](/agent/0.9/configuration).
+
+</Step>
+</Steps>
 
 **Revoke** stops a key from working. The agent's **Configuration** tab shows the configuration its instances report, and lets you save a configuration overlay for them, with its history of revisions, diffs and **Revert**. An instance only applies the overlay when its `remote_config.mode` is `apply_safe` or `apply_all`.
 
@@ -113,6 +131,8 @@ A template adds the entries it learns to each SSP's scope, with the origin **Tem
 
 ## Related
 
-- [Navigation](../navigation.md)
-- [Authentication and permissions](/api/0.22/authentication-and-permissions)
-- [Agent overview](/agent/0.9)
+<CardGroup>
+  <Card title="Navigation" href="../navigation.md" />
+  <Card title="Authentication and permissions" href="/api/0.22/authentication-and-permissions" />
+  <Card title="Agent overview" href="/agent/0.9" />
+</CardGroup>

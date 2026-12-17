@@ -14,15 +14,33 @@ Several pages of the UI work on one SSP at a time: the **active system**. You ch
 
 ## Before you start
 
+<Info title="Prerequisites">
+
 - The recordings use UI `v2.15.2` and API `v0.22.5` in a temporary environment with fictional data.
 - To see the list of SSPs, you need `ssp:read`. To create or change one, a role that can change OSCAL documents, such as `contributor`.
 - To follow compliance, the SSP needs a profile. See [Control definitions](./control-definitions.md).
 
+</Info>
+
 ## Create a system security plan
 
-1. Open the **Active System** menu and select **Manage systems…**, then **New System Security Plan**. **+ New system** in the same menu opens the same form.
-2. Fill in **Title** and **Version**. The **ID** is filled in with a new UUID; select **Regenerate UUID** for another.
-3. Select **Create System Security Plan**. The new SSP becomes the active system and opens in **Configure System**.
+<Steps>
+<Step title="Open the system form">
+
+Open the **Active System** menu and select **Manage systems…**, then **New System Security Plan**. **+ New system** in the same menu opens the same form.
+
+</Step>
+<Step title="Fill in the system details">
+
+Fill in **Title** and **Version**. The **ID** is filled in with a new UUID; select **Regenerate UUID** for another.
+
+</Step>
+<Step title="Create the system">
+
+Select **Create System Security Plan**. The new SSP becomes the active system and opens in **Configure System**.
+
+</Step>
+</Steps>
 
 ![Open Manage systems from the Active System menu, fill in the title of a new system security plan and create it.](/img/ui/2.15/create-system.gif)
 
@@ -78,7 +96,9 @@ A system with no entries has no evidence of its own: **This System** > **Evidenc
 
 ## Related
 
-- [Evidence](./evidence.md)
-- [Controls and the Compliance Map](./controls.md)
-- [Risks](./risks.md)
-- [Navigation](../navigation.md)
+<CardGroup>
+  <Card title="Evidence" href="./evidence.md" />
+  <Card title="Controls and the Compliance Map" href="./controls.md" />
+  <Card title="Risks" href="./risks.md" />
+  <Card title="Navigation" href="../navigation.md" />
+</CardGroup>

@@ -38,7 +38,11 @@ The agent supports protocol versions `1` and `2`. It picks a plugin's version in
 2. For an OCI source given as a tag, the `org.ccf.plugin.protocol.version` annotation of the image. An annotation that isn't `1` or `2` is ignored.
 3. Otherwise, `1`.
 
+<Warning title="Protocol compatibility">
+
 A plugin set to version 2 that doesn't implement `Init` fails its run. Publish the annotation with your plugin's image, so operators don't have to set `protocol_version`.
+
+</Warning>
 
 ## The `ApiHelper` service
 
@@ -76,6 +80,8 @@ When a plugin builds its evidence with the policy manager's `GenerateResults`, e
 
 ## Related
 
-- [Configuration reference](./configuration.md)
-- [Agent overview](./index.md)
-- [Plugins architecture](/api/0.22/architecture/plugins)
+<CardGroup>
+  <Card title="Configuration reference" href="./configuration.md" />
+  <Card title="Agent overview" href="./index.md" />
+  <Card title="Plugins architecture" href="/api/0.22/architecture/plugins" />
+</CardGroup>
