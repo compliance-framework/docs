@@ -3,7 +3,6 @@ sidebar_position: 2
 sidebar_label: Architecture
 ---
 
-import DocCardList from '@theme/DocCardList';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import ThemedImage from '@theme/ThemedImage';
 
@@ -90,4 +89,25 @@ CCF publishes a Golang SDK to make this integration as simple as possible.
 
 ## Main Components
 
-<DocCardList />
+<CardGroup>
+  <Card title="CCF Agent" href="./agents.md">
+
+Scheduling and orchestration.
+
+  </Card>
+  <Card title="CCF Plugins" href="./plugins.md">
+
+Data collection and policy execution.
+
+  </Card>
+  <Card title="CCF Policies" href="./policies.md">
+
+Compliance validation and metadata.
+
+  </Card>
+  <Card title="External integration" href="./external.md">
+
+Sending compliance information to the API.
+
+  </Card>
+</CardGroup>

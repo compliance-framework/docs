@@ -3,7 +3,6 @@ sidebar_position: 3
 sidebar_label: Policies
 ---
 
-import DocCardList from '@theme/DocCardList';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import ThemedImage from '@theme/ThemedImage';
 
@@ -37,4 +36,19 @@ this information to the CCF policies to verify their contents are within complia
 
 CCF policies contain all the minute details which inform a final compliance report. Auditors often have hefty 
 requirements for the amount of information which needs to be included in a final report. CCF Policies allow you to add
-all of these details at the policy level, and never have to manually fill in reports again. 
+all of these details at the policy level, and never have to manually fill in reports again.
+
+## Related
+
+<CardGroup>
+  <Card title="CCF Plugins" href="./plugins.md">
+
+Data collection and policy execution.
+
+  </Card>
+  <Card title="Architecture overview" href="./index.md">
+
+How the components fit together.
+
+  </Card>
+</CardGroup>

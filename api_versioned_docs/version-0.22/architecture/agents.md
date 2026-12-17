@@ -119,3 +119,18 @@ A single agent could:
 The Compliance agent is a versatile piece of software, capable of being used to collect information from an incredibly
 wide range of sources, and compiling them into OSCAL-ready assessment artifacts, to continuously and automatically
 gather evidence of regulatory compliance.
+
+## Related
+
+<CardGroup>
+  <Card title="CCF Plugins" href="./plugins.md">
+
+Data collection and policy execution.
+
+  </Card>
+  <Card title="Architecture overview" href="./index.md">
+
+How the components fit together.
+
+  </Card>
+</CardGroup>

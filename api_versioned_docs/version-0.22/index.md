@@ -23,30 +23,22 @@ The API needs a PostgreSQL database. Every route is under `/api`, for example `/
 
 The API ships as a single binary that's also its command line. The container image runs `/api run`, which starts the server on port `8080`.
 
-```sh
-api run
-```
+<CopyBlock title="Shell" language="sh" code={`api run`} />
 
 Configure it with environment variables, or a `.env` file in its working directory. At least set the database:
 
-```sh
-CCF_DB_DRIVER=postgres
-CCF_DB_CONNECTION="host=db user=ccf dbname=ccf port=5432 sslmode=require"
-```
+<CopyBlock title="Shell" language="sh" code={`CCF_DB_DRIVER=postgres
+CCF_DB_CONNECTION="host=db user=ccf dbname=ccf port=5432 sslmode=require"`} />
 
 Every setting is in the [configuration reference](./configuration.md).
 
 Before the first start, create the database schema and a first user:
 
-```sh
-api migrate up
-```
+<CopyBlock title="Shell" language="sh" code={`api migrate up`} />
 
-```sh
-api users add --email ada@example.com --first-name Ada --last-name Lovelace
-```
+<CopyBlock title="Shell" language="sh" code={`api users add --email ada@example.com --first-name Ada --last-name Lovelace`} />
 
-`api users add` requires the email, first name and last name as flags. Without `--password`, it generates a 12-character password and prints it in the `User created successfully` line.
+`api users add` requires `--email`, `--first-name` and `--last-name`. Without `--password`, it generates a 12-character password and prints it in the `User created successfully` line.
 
 ## Other commands
 
@@ -69,7 +61,9 @@ api users add --email ada@example.com --first-name Ada --last-name Lovelace
 
 ## Related
 
-- [Configuration reference](./configuration.md)
-- [Notifications](./notifications.md)
-- [Authentication and permissions](./authentication-and-permissions.md)
-- [Architecture](./architecture/index.md)
+<CardGroup>
+  <Card title="Configuration reference" href="./configuration.md" />
+  <Card title="Notifications" href="./notifications.md" />
+  <Card title="Authentication and permissions" href="./authentication-and-permissions.md" />
+  <Card title="Architecture" href="./architecture/index.md" />
+</CardGroup>

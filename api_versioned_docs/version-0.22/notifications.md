@@ -29,12 +29,10 @@ Provider configuration enables delivery. User subscriptions select the notificat
 
 Set these environment variables in the API process. Paths default to `email.yaml` and `slack.yaml` in its working directory.
 
-```sh
-export CCF_EMAIL_CONFIG=/etc/ccf/email.yaml
+<CopyBlock title="Shell" language="sh" code={`export CCF_EMAIL_CONFIG=/etc/ccf/email.yaml
 export CCF_SLACK_CONFIG=/etc/ccf/slack.yaml
 export CCF_WEB_BASE_URL=https://ccf.example.com
-export CCF_WORKER_ENABLED=true
-```
+export CCF_WORKER_ENABLED=true`} />
 
 `CCF_WEB_BASE_URL` is the UI address used in notification links and Slack's final browser redirect. Mount the files where the API can read them. Keep credentials in protected files or inject them from your secret manager.
 
@@ -42,8 +40,7 @@ export CCF_WORKER_ENABLED=true
 
 Create `/etc/ccf/email.yaml` with both the top-level and SMTP provider enabled:
 
-```yaml
-enabled: true
+<CopyBlock title="YAML" language="yaml" code={`enabled: true
 provider: smtp
 providers:
   smtp:
@@ -56,8 +53,7 @@ providers:
     from: notifications@example.com
     from_name: CCF notifications
     use_tls: true
-    use_ssl: false
-```
+    use_ssl: false`} />
 
 Replace the example host and sender. Inject `CCF_EMAIL_PROVIDERS_SMTP_USERNAME` and `CCF_EMAIL_PROVIDERS_SMTP_PASSWORD` if your server requires authentication. Keep the `username` and `password` keys in the YAML file so the configuration loader sees their environment overrides.
 
@@ -67,8 +63,7 @@ Replace the example host and sender. Inject `CCF_EMAIL_PROVIDERS_SMTP_USERNAME` 
 
 To use SES instead, replace the email file with:
 
-```yaml
-enabled: true
+<CopyBlock title="YAML" language="yaml" code={`enabled: true
 provider: ses
 providers:
   ses:
@@ -79,8 +74,7 @@ providers:
     secret_access_key: ""
     session_token: ""
     from: notifications@example.com
-    from_name: CCF notifications
-```
+    from_name: CCF notifications`} />
 
 Replace the Region and sender with your verified identity's values. Leave the credential fields empty to use the AWS SDK's default credential chain, including workload identity or standard AWS environment variables. Alternatively, inject `CCF_EMAIL_PROVIDERS_SES_ACCESS_KEY_ID`, `CCF_EMAIL_PROVIDERS_SES_SECRET_ACCESS_KEY` and, for temporary credentials, `CCF_EMAIL_PROVIDERS_SES_SESSION_TOKEN`. The YAML keys above must remain present for these overrides.
 
@@ -90,19 +84,15 @@ Replace the Region and sender with your verified identity's values. Leave the cr
 
 Create `/etc/ccf/slack.yaml`:
 
-```yaml
-enabled: true
-```
+<CopyBlock title="YAML" language="yaml" code={`enabled: true`} />
 
 Inject `CCF_SLACK_TOKEN` with the bot token. The loader accepts Slack settings from environment variables even when those keys are absent from YAML. An enabled Slack configuration requires a token.
 
 For personal Slack notifications, configure the app's OpenID Connect account-linking flow as well:
 
-```sh
-export CCF_SLACK_CLIENT_ID='<Slack app client ID>'
+<CopyBlock title="Shell" language="sh" code={`export CCF_SLACK_CLIENT_ID='<Slack app client ID>'
 export CCF_SLACK_CLIENT_SECRET='<Slack app client secret>'
-export CCF_SLACK_REDIRECT_URL=https://api.example.com/api/auth/slack/link/callback
-```
+export CCF_SLACK_REDIRECT_URL=https://api.example.com/api/auth/slack/link/callback`} />
 
 Register that exact callback URL with your Slack app. The linking flow requests `openid`, `profile` and `email` scopes. It associates an existing CCF account with a Slack identity; the bot token remains the credential used to send messages. Shared Slack channel destinations do not require personal account linking.
 
@@ -116,14 +106,10 @@ Restart the API with the configuration files and injected secrets in place.
 
 Set `API_URL` to your API origin without a trailing slash. Set `TOKEN` to a signed-in admin user's JWT through your shell or secret manager.
 
-```sh
-export API_URL=https://api.example.com
-```
+<CopyBlock title="Shell" language="sh" code={`export API_URL=https://api.example.com`} />
 
-```sh
-curl --fail-with-body "$API_URL/api/admin/notifications/providers" \
-  -H "Authorization: Bearer $TOKEN"
-```
+<CopyBlock title="Shell" language="sh" code={`curl --fail-with-body "$API_URL/api/admin/notifications/providers" \\
+  -H "Authorization: Bearer $TOKEN"`} />
 
 The response's `data` list includes `providerType`, `enabled` and provider metadata, with an `error` when metadata lookup fails. Check that your channel is enabled, then test delivery. Non-admin users can request `GET /api/notifications/providers` for only provider IDs and enabled status.
 
@@ -131,27 +117,27 @@ The response's `data` list includes `providerType`, `enabled` and provider metad
 
 Send a fixed test message to an address you control:
 
-```sh
-curl --fail-with-body -X POST "$API_URL/api/admin/notifications/test" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"providerType":"email","destinationTarget":"operator@example.com","mode":"enqueue"}'
-```
+<CopyBlock title="Shell" language="sh" code={`curl --fail-with-body -X POST "$API_URL/api/admin/notifications/test" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H 'Content-Type: application/json' \\
+  -d '{"providerType":"email","destinationTarget":"operator@example.com","mode":"enqueue"}'`} />
 
 For Slack, send the same request with `providerType` set to `slack` and `destinationTarget` set to a channel ID, such as the fictional `C0123456789`. Use an ID, rather than a channel's display name.
 
+<Info>
+
 A `202 Accepted` response means the message is queued. It does not confirm delivery. Inspect the returned `data.jobIds` with `GET /api/admin/notifications/jobs/{id}` and check the destination inbox or channel. The test does not require a subscription or create a permanent destination.
+
+</Info>
 
 ### Add a shared destination
 
 For example, send the evidence digest to a shared Slack channel:
 
-```sh
-curl --fail-with-body -X POST "$API_URL/api/admin/notifications/evidence_digest/destinations" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"providerType":"slack","destinationTarget":"C0123456789"}'
-```
+<CopyBlock title="Shell" language="sh" code={`curl --fail-with-body -X POST "$API_URL/api/admin/notifications/evidence_digest/destinations" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H 'Content-Type: application/json' \\
+  -d '{"providerType":"slack","destinationTarget":"C0123456789"}'`} />
 
 Use `providerType: email` and an email address for an email destination. List stored destinations with `GET /api/admin/notifications`. Remove a destination with `DELETE /api/admin/notifications/{notificationName}/destinations`, sending the same JSON body used to create it.
 
@@ -163,14 +149,16 @@ The evidence digest schedule defaults to `CCF_DIGEST_ENABLED=true` and `CCF_DIGE
 
 Use the subscribing user's JWT as `TOKEN`. Read `GET /api/users/me/subscriptions` before updating preferences. For example:
 
-```sh
-curl --fail-with-body -X PUT "$API_URL/api/users/me/subscriptions" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"notifications":{"evidenceDigest":["email","slack"],"taskAvailable":["email"],"taskDailyDigest":["email"],"riskNotifications":["email","slack"]}}'
-```
+<CopyBlock title="Shell" language="sh" code={`curl --fail-with-body -X PUT "$API_URL/api/users/me/subscriptions" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H 'Content-Type: application/json' \\
+  -d '{"notifications":{"evidenceDigest":["email","slack"],"taskAvailable":["email"],"taskDailyDigest":["email"],"riskNotifications":["email","slack"]}}'`} />
+
+<Warning>
 
 The `notifications` map replaces all your existing subscriptions. Include every preference you want to retain; an empty map clears them. The four keys shown above are the supported subscription groups. Email goes to your CCF account's email address. Slack delivery requires a linked Slack identity as well as the `slack` subscription.
+
+</Warning>
 
 ### Link a personal Slack account
 
@@ -216,6 +204,8 @@ All paths below include the `/api` prefix. Admin routes require `manage` on `adm
 
 ## Related
 
-- [Notification routes and request handling at v0.22.5](https://github.com/compliance-framework/api/blob/v0.22.5/internal/api/handler/notifications.go)
-- [Email configuration schema at v0.22.5](https://github.com/compliance-framework/api/blob/v0.22.5/internal/config/email.go)
-- [Slack configuration schema at v0.22.5](https://github.com/compliance-framework/api/blob/v0.22.5/internal/config/slack.go)
+<CardGroup>
+  <Card title="Notification routes and request handling at v0.22.5" href="https://github.com/compliance-framework/api/blob/v0.22.5/internal/api/handler/notifications.go" />
+  <Card title="Email configuration schema at v0.22.5" href="https://github.com/compliance-framework/api/blob/v0.22.5/internal/config/email.go" />
+  <Card title="Slack configuration schema at v0.22.5" href="https://github.com/compliance-framework/api/blob/v0.22.5/internal/config/slack.go" />
+</CardGroup>
