@@ -57,5 +57,7 @@ The pages without a permission still only show what the API lets you read.
 
 ## Related
 
-- [UI overview](./index.md)
-- [Authentication and permissions](/api/0.22/authentication-and-permissions)
+<CardGroup>
+  <Card title="UI overview" href="./index.md" />
+  <Card title="Authentication and permissions" href="/api/0.22/authentication-and-permissions" />
+</CardGroup>

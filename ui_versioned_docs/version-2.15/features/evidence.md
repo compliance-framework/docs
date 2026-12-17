@@ -16,10 +16,14 @@ You find evidence by searching its labels, on one of two pages: **Evidence** und
 
 ## Before you start
 
+<Info title="Prerequisites">
+
 - The recordings use UI `v2.15.2` and API `v0.22.5` in a temporary environment with fictional data.
 - To search all evidence, you need `evidence:read`. To search the active system's evidence, `ssp:read`. To see evidence filters, `filter:read`.
 - For **This System** > **Evidence**, an active system whose scope has at least one entry. See [Define the scope of a system](./systems.md#define-the-scope-of-a-system).
 - To create filters, a role that can change filters, such as `contributor`.
+
+</Info>
 
 ## Search evidence
 
@@ -38,16 +42,27 @@ Both **Evidence** pages work the same way. They differ in which evidence they se
 
 ### Run a search
 
-1. Open one of the **Evidence** pages. The two charts at the top show **Compliance over time**, the satisfied and unsatisfied results over time, and **Agent health**, the number of agents sending heartbeats over time.
-2. Type a query in the search box and select **Search**. A query compares labels with `=` or `!=`, joined with `AND` or `OR`. Group with parentheses to mix them:
+<Steps>
+<Step title="Open evidence">
 
-   ```text
-   environment=production AND (_plugin=apt-versions OR _plugin=local-ssh)
-   ```
+Open one of the **Evidence** pages. The two charts at the top show **Compliance over time**, the satisfied and unsatisfied results over time, and **Agent health**, the number of agents sending heartbeats over time.
 
-   Without `AND` or `OR` between them, conditions are joined with `AND`. Mixing `AND` and `OR` at the same level without parentheses is an error.
+</Step>
+<Step title="Search by labels">
 
-3. Optionally, narrow the results to one subject with **Subject: any** next to the search box. It's only there when the API supports subjects.
+Type a query in the search box and select **Search**. A query compares labels with `=` or `!=`, joined with `AND` or `OR`. Group with parentheses to mix them:
+
+<CopyBlock title="Evidence query" language="text" code={"environment=production AND (_plugin=apt-versions OR _plugin=local-ssh)"} />
+
+Without `AND` or `OR` between them, conditions are joined with `AND`. Mixing `AND` and `OR` at the same level without parentheses is an error.
+
+</Step>
+<Step title="Choose a subject">
+
+Optionally, narrow the results to one subject with **Subject: any** next to the search box. It's only there when the API supports subjects.
+
+</Step>
+</Steps>
 
 ![Search evidence by label, then select a subject to narrow the results.](/img/ui/2.15/search-evidence.gif)
 
@@ -109,12 +124,38 @@ Open **History** to see **Compliance over time**, **Agent health**, and earlier 
 
 To save a search as a filter:
 
-1. On **Evidence**, run the search, then select **Save**.
-2. In **New Evidence Filter**, give it a **Name**. **Result Filter** holds your query.
-3. Choose its **Scope**: **Global**, or one SSP. When you save from **This System** > **Evidence**, the form selects that SSP.
-4. For an SSP that has scope entries, leave **Follow this SSP's scope** selected, as it is by default, if the filter should only find evidence in that scope. If the UI can't read the SSP's scope, it says so and offers **Retry**; you can't submit the form until the scope is read.
-5. Select the **Controls** it's evidence for. When `FILTER_COMPONENT_LINKING_ENABLED` is on, you can link it to **Components** instead (see the [configuration reference](../configuration.md)).
-6. Submit the form. The UI goes back to the **Evidence** page you started from, with the filter's query.
+<Steps>
+<Step title="Save the search">
+
+On **Evidence**, run the search, then select **Save**.
+
+</Step>
+<Step title="Name the filter">
+
+In **New Evidence Filter**, give it a **Name**. **Result Filter** holds your query.
+
+</Step>
+<Step title="Choose the scope">
+
+Choose its **Scope**: **Global**, or one SSP. When you save from **This System** > **Evidence**, the form selects that SSP.
+
+</Step>
+<Step title="Follow the system scope">
+
+For an SSP that has scope entries, leave **Follow this SSP's scope** selected, as it is by default, if the filter should only find evidence in that scope. If the UI can't read the SSP's scope, it says so and offers **Retry**; you can't submit the form until the scope is read.
+
+</Step>
+<Step title="Link controls or components">
+
+Select the **Controls** it's evidence for. When `FILTER_COMPONENT_LINKING_ENABLED` is on, you can link it to **Components** instead (see the [configuration reference](../configuration.md)).
+
+</Step>
+<Step title="Submit the filter">
+
+Submit the form. The UI goes back to the **Evidence** page you started from, with the filter's query.
+
+</Step>
+</Steps>
 
 ![Save a label search as a named evidence filter and link it to a control.](/img/ui/2.15/save-evidence-filter.gif)
 
@@ -130,7 +171,9 @@ You can also link filters to a control from the **Implementation** page; see [Co
 
 ## Related
 
-- [Systems](./systems.md)
-- [Controls and the Compliance Map](./controls.md)
-- [Risks](./risks.md)
-- [Agent overview](/agent/0.9)
+<CardGroup>
+  <Card title="Systems" href="./systems.md" />
+  <Card title="Controls and the Compliance Map" href="./controls.md" />
+  <Card title="Risks" href="./risks.md" />
+  <Card title="Agent overview" href="/agent/0.9" />
+</CardGroup>

@@ -16,24 +16,44 @@ An accepted risk has a review deadline. At each review you either extend the acc
 
 ## Before you start
 
+<Info title="Prerequisites">
+
 - The recordings use UI `v2.15.2` and API `v0.22.5` in a temporary environment with fictional data.
 - To see risks, you need `risk:read`. To create and change them, a role such as `contributor` or `auditor`.
 - To see the risks of every SSP under **Global** > **Analysis** > **Risks**, you need `admin:manage`.
 
+</Info>
+
 ## Use the risk register
 
-1. Select **This System** > **Risks** for the active system, or the **Risks** tab of an SSP, then the **Register** tab. The cards at the top count **Active Risks**, **Open Risks**, **Accepted Risks** and **Overdue Reviews**.
-2. Narrow the list with **Search**, **Status**, **Likelihood**, **Impact**, **Owner**, **Review Deadline**, **Control ID** and **Evidence ID**, and order it with **Sort**. **Reset Filters** clears them.
+<Steps>
+<Step title="Open the register">
 
-   ![On the Register tab, search the risks, filter them by status and likelihood, then select Reset Filters.](/img/ui/2.15/filter-risk-register.gif)
+Select **This System** > **Risks** for the active system, or the **Risks** tab of an SSP, then the **Register** tab. The cards at the top count **Active Risks**, **Open Risks**, **Accepted Risks** and **Overdue Reviews**.
 
-3. Select **Create Risk** to add one. Fill in the title, description, statement, status, likelihood and impact, then select **Create**.
+</Step>
+<Step title="Filter the risks">
 
-   ![Select Create Risk, fill in the form and select Create to add the risk to the register.](/img/ui/2.15/create-risk.gif)
+Narrow the list with **Search**, **Status**, **Likelihood**, **Impact**, **Owner**, **Review Deadline**, **Control ID** and **Evidence ID**, and order it with **Sort**. **Reset Filters** clears them.
 
-4. Under **Global** > **Analysis** > **Risks**, select risks to change them together: **Bulk Status**, **Bulk Owner**, or **Export CSV**.
+![On the Register tab, search the risks, filter them by status and likelihood, then select Reset Filters.](/img/ui/2.15/filter-risk-register.gif)
 
-   ![Select two risks, set their status with Bulk Status, then select them again and choose Export CSV.](/img/ui/2.15/bulk-update-export-risks.gif)
+</Step>
+<Step title="Create a risk">
+
+Select **Create Risk** to add one. Fill in the title, description, statement, status, likelihood and impact, then select **Create**.
+
+![Select Create Risk, fill in the form and select Create to add the risk to the register.](/img/ui/2.15/create-risk.gif)
+
+</Step>
+<Step title="Update risks together">
+
+Under **Global** > **Analysis** > **Risks**, select risks to change them together: **Bulk Status**, **Bulk Owner**, or **Export CSV**.
+
+![Select two risks, set their status with Bulk Status, then select them again and choose Export CSV.](/img/ui/2.15/bulk-update-export-risks.gif)
+
+</Step>
+</Steps>
 
 Select **Open** on a risk for its page. There you:
 
@@ -48,6 +68,8 @@ To create a risk from a piece of evidence, open the evidence and select **Create
 
 ## Related
 
-- [Systems](./systems.md)
-- [Evidence](./evidence.md)
-- [Administration](./administration.md)
+<CardGroup>
+  <Card title="Systems" href="./systems.md" />
+  <Card title="Evidence" href="./evidence.md" />
+  <Card title="Administration" href="./administration.md" />
+</CardGroup>

@@ -14,16 +14,38 @@ The controls of a system come from the profile attached to its system security p
 
 ## Before you start
 
+<Info title="Prerequisites">
+
 - The recordings use UI `v2.15.2` and API `v0.22.5` in a temporary environment with fictional data.
 - An active system whose SSP has a profile attached. See [Systems](./systems.md).
 - To change implementations, a role that can change OSCAL documents, such as `contributor`.
 
+</Info>
+
 ## Document an implementation
 
-1. Select **This System** > **Implementation**. Expand the profile to see its controls, by group.
-2. Select a control and one of its statements. If the statement has no implementation yet, select **Create Statement**.
-3. For each component that implements it, set the **Implementation Status** and describe how. To add a component the SSP doesn't have yet, create it from the same panel.
-4. Under **Linked Evidence Filters**, link the evidence filters that show the control works. **View Evidence** opens a filter's search, and **Unlink** removes it.
+<Steps>
+<Step title="Open the implementation">
+
+Select **This System** > **Implementation**. Expand the profile to see its controls, by group.
+
+</Step>
+<Step title="Select a statement">
+
+Select a control and one of its statements. If the statement has no implementation yet, select **Create Statement**.
+
+</Step>
+<Step title="Describe the implementation">
+
+For each component that implements it, set the **Implementation Status** and describe how. To add a component the SSP doesn't have yet, create it from the same panel.
+
+</Step>
+<Step title="Link evidence">
+
+Under **Linked Evidence Filters**, link the evidence filters that show the control works. **View Evidence** opens a filter's search, and **Unlink** removes it.
+
+</Step>
+</Steps>
 
 ![Open Implementation, expand the profile and a group, then open the implementation of a control to read how each component implements it.](/img/ui/2.15/document-implementation.gif)
 
@@ -53,6 +75,8 @@ Narrow the map with the bar at the top: an **SSP**, a **Component** and the **Ty
 
 ## Related
 
-- [Systems](./systems.md)
-- [Evidence](./evidence.md)
-- [Control definitions](./control-definitions.md)
+<CardGroup>
+  <Card title="Systems" href="./systems.md" />
+  <Card title="Evidence" href="./evidence.md" />
+  <Card title="Control definitions" href="./control-definitions.md" />
+</CardGroup>
