@@ -36,9 +36,9 @@ Before the first start, create the database schema and a first user:
 
 <CopyBlock title="Shell" language="sh" code={`api migrate up`} />
 
-<CopyBlock title="Shell" language="sh" code={`api users add`} />
+<CopyBlock title="Shell" language="sh" code={`api users add --email ada@example.com --first-name Ada --last-name Lovelace`} />
 
-`api users add` asks for the user's email, name and password.
+`api users add` requires `--email`, `--first-name` and `--last-name`. When you omit `--password`, it generates and prints a password.
 
 ## Other commands
 
