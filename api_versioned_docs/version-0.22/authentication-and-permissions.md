@@ -38,7 +38,11 @@ Every request goes through the authorization engine you pick with `CCF_AUTHZ_DRI
 | `cedar` | Each user, group and agent gets a role from the role assignment file, and the bundled role policies decide. Anyone without a role is denied everything. |
 | `authzen` | Every decision goes to your own policy decision point, which implements the AuthZen API, at `CCF_AUTHZ_ENDPOINT`. |
 
+<Warning>
+
 When the decision point can't be reached, `CCF_AUTHZ_FAIL_MODE` decides: `closed` (the default) denies the request, `open` allows it.
+
+</Warning>
 
 ## Before you start
 
@@ -47,13 +51,21 @@ When the decision point can't be reached, `CCF_AUTHZ_FAIL_MODE` decides: `closed
 
 ## Enable roles
 
-1. Write a role assignment file (see [Assign roles](#assign-roles)).
-2. Set the driver and the file's path, then restart the API:
+<Steps>
+  <Step title="Write the role assignment file">
 
-   ```sh
-   CCF_AUTHZ_DRIVER=cedar
-   CCF_AUTHZ_ROLE_ASSIGNMENTS=/etc/ccf/authz-roles.yaml
-   ```
+See [Assign roles](#assign-roles).
+
+  </Step>
+  <Step title="Enable the driver">
+
+Set the driver and the file's path, then restart the API:
+
+<CopyBlock title="Shell" language="sh" code={`CCF_AUTHZ_DRIVER=cedar
+CCF_AUTHZ_ROLE_ASSIGNMENTS=/etc/ccf/authz-roles.yaml`} />
+
+  </Step>
+</Steps>
 
 `CCF_AUTHZ_ROLE_ASSIGNMENTS` defaults to `authz-roles.yaml` in the API's working directory. Without the file, only agents are authorized. An unknown role name in the file stops the API at startup.
 
@@ -76,8 +88,7 @@ Every role, `agent` included, can run Rego playback.
 
 The role assignment file maps users, groups and agents to one role each. Names are matched without case.
 
-```yaml
-# Users, by the email they sign in with.
+<CopyBlock title="YAML" language="yaml" code={`# Users, by the email they sign in with.
 users:
   alice@example.com: admin
   bob@example.com: viewer
@@ -91,8 +102,7 @@ groups:
 agents: agent
 
 # The role of requests without a token. Leave it out to deny them (recommended).
-# anonymous: viewer
-```
+# anonymous: viewer`} />
 
 A user's roles are their own role plus the role of each group they belong to: a group listed under `groups` grants its role to every member. Native CCF groups are resolved from the user's memberships, and SSO groups map to native ones.
 
@@ -100,9 +110,7 @@ A user's roles are their own role plus the role of each group they belong to: a 
 
 To go beyond the bundled roles without changing CCF, put your own Cedar policy files (`*.cedar`) in a directory and set `CCF_AUTHZ_CEDAR_POLICY_DIR` to it. The `cedar` driver adds them to the bundled role policies. A `forbid` policy overrides any `permit`, so your files can both grant more and take away. The entities are in the `CCF::` namespace, for example `CCF::User`, `CCF::Role` and `CCF::Action::"read"`. To get the schema, run:
 
-```sh
-api authz export --format cedar
-```
+<CopyBlock title="Shell" language="sh" code={`api authz export --format cedar`} />
 
 ## Troubleshooting
 
@@ -112,6 +120,12 @@ api authz export --format cedar
 
 ## Related
 
-- [Single sign-on](./single-sign-on.md)
-- [Configuration reference](./configuration.md): every `CCF_AUTHZ_*`, `CCF_JWT_*` and `CCF_SSO_CONFIG` setting.
-- [API overview](./index.md)
+<CardGroup>
+  <Card title="Single sign-on" href="./single-sign-on.md" />
+  <Card title="Configuration reference" href="./configuration.md">
+
+every `CCF_AUTHZ_*`, `CCF_JWT_*` and `CCF_SSO_CONFIG` setting.
+
+  </Card>
+  <Card title="API overview" href="./index.md" />
+</CardGroup>

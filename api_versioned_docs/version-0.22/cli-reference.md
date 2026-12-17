@@ -12,9 +12,7 @@ This page is for **operators**. The Continuous Compliance Framework (CCF) API sh
 
 The binary is named `api`. Run it on the API host, or inside the API container:
 
-```sh
-api <command> [subcommand] [flags]
-```
+<CopyBlock title="Shell" language="sh" code={`api <command> [subcommand] [flags]`} />
 
 `api help` lists every command.
 
@@ -50,9 +48,7 @@ Starts the API server. It needs a PostgreSQL database; configure it with `CCF_DB
 3. Starts the background worker, the metrics server when `CCF_METRICS_ENABLED` is `true` (the default), and the `pprof` server when `CCF_PPROF_ENABLED` is `true`.
 4. Listens for API requests on `CCF_APP_PORT` (default `:8080`).
 
-```sh
-api run
-```
+<CopyBlock title="Shell" language="sh" code={`api run`} />
 
 `api run` takes no flags.
 
@@ -72,13 +68,9 @@ Manages the database schema.
 
 Creates the RSA key pair the API uses to sign JWTs, and prints what it did:
 
-```sh
-api bootstrap --bit-size 4096
-```
+<CopyBlock title="Shell" language="sh" code={`api bootstrap --bit-size 4096`} />
 
-```text
-JWT bootstrap complete (action=generated, private=private.pem, public=public.pem)
-```
+<CopyBlock title="Output" language="text" code={`JWT bootstrap complete (action=generated, private=private.pem, public=public.pem)`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -97,9 +89,7 @@ Manages users who sign in with a password. Single sign-on users don't need one. 
 
 Adds a user. `--email`, `--first-name` and `--last-name` are required. When you don't pass `--password`, the command generates a random 12-character one and prints it in the `User created successfully` line — copy it before the user signs in.
 
-```sh
-api users add --email ada@example.com --first-name Ada --last-name Lovelace
-```
+<CopyBlock title="Shell" language="sh" code={`api users add --email ada@example.com --first-name Ada --last-name Lovelace`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -112,9 +102,7 @@ api users add --email ada@example.com --first-name Ada --last-name Lovelace
 
 Updates an existing user, looked up by email.
 
-```sh
-api users update --email ada@example.com --generate-password
-```
+<CopyBlock title="Shell" language="sh" code={`api users update --email ada@example.com --generate-password`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -130,9 +118,7 @@ Set at least one of `--first-name`, `--last-name`, `--password` or `--generate-p
 
 Renders the embedded authorization manifest — its subjects, resources, actions, attributes and default roles — for external policy decision points and GitOps pipelines. It exports the vocabulary that operator policies are written against, not the operator policies themselves. For what the vocabulary is, see [Authentication and permissions](./authentication-and-permissions.md).
 
-```sh
-api authz export --format cedar --output ccf.cedar
-```
+<CopyBlock title="Shell" language="sh" code={`api authz export --format cedar --output ccf.cedar`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -147,9 +133,7 @@ Moves OSCAL documents between the database and JSON files.
 
 Imports OSCAL documents from files or directories: catalogs, profiles, system security plans (SSPs), component definitions, assessment plans, assessment results and plans of action and milestones (POA&M). Pass `-f` once per file or directory; directories are read recursively, skipping hidden files.
 
-```sh
-api oscal import -f catalogs/ -f profiles/soc2-profile.json
-```
+<CopyBlock title="Shell" language="sh" code={`api oscal import -f catalogs/ -f profiles/soc2-profile.json`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -161,9 +145,7 @@ Import is an upsert by document UUID: re-importing an updated file updates the s
 
 Exports every object of one type from the database to a JSON file.
 
-```sh
-api oscal export --type ssp
-```
+<CopyBlock title="Shell" language="sh" code={`api oscal export --type ssp`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -178,9 +160,7 @@ Moves dashboard filters between the database and a JSON file, for example to pro
 
 Exports every dashboard — its name, SSP, evidence filter and controls — as a JSON array.
 
-```sh
-api dashboards export --output dashboards_export.json
-```
+<CopyBlock title="Shell" language="sh" code={`api dashboards export --output dashboards_export.json`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -192,9 +172,7 @@ The command registers `dashboards_export.json` as the flag's default, but marks 
 
 Reads a JSON array in the format `api dashboards export` writes, and creates the dashboards and their control relations. A dashboard whose `id` already exists is updated. Each control is looked up by catalog and control ID; the import fails when a control doesn't exist in the database, so import the catalogs first.
 
-```sh
-api dashboards import --file dashboards_export.json
-```
+<CopyBlock title="Shell" language="sh" code={`api dashboards import --file dashboards_export.json`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -204,9 +182,7 @@ api dashboards import --file dashboards_export.json
 
 Tests the global evidence digest, the summary CCF sends to subscribed users on the schedule in `CCF_DIGEST_SCHEDULE`.
 
-```sh
-api digest preview
-```
+<CopyBlock title="Shell" language="sh" code={`api digest preview`} />
 
 | Command | What it does |
 |---|---|
@@ -224,9 +200,7 @@ When `CCF_ENVIRONMENT` is `production`, `api digest test` asks you to type `yes`
 
 Runs the open-risk digest now, sending notifications to subscribed users directly instead of waiting for the worker's schedule.
 
-```sh
-api riskdigest test --window weekly
-```
+<CopyBlock title="Shell" language="sh" code={`api riskdigest test --window weekly`} />
 
 | Flag | Purpose | Type | Default |
 |---|---|---|---|
@@ -236,7 +210,11 @@ When `CCF_ENVIRONMENT` is `production`, the command asks you to type `yes` befor
 
 ## `api seed`
 
+<Warning>
+
 Loads demo data directly into the database, for development and demos. Don't run these against production.
+
+</Warning>
 
 | Command | What it seeds |
 |---|---|
@@ -245,9 +223,7 @@ Loads demo data directly into the database, for development and demos. Don't run
 | `api seed workflows` | Workflow definitions from a JSON file. |
 | `api seed lineage` | A demo Policy catalog, a demo Procedure catalog and control links for the Compliance Lineage demo. |
 
-```sh
-api seed evidence --amount 50 --beats 10
-```
+<CopyBlock title="Shell" language="sh" code={`api seed evidence --amount 50 --beats 10`} />
 
 | Command | Flag | Purpose | Type | Default |
 |---|---|---|---|---|
@@ -261,8 +237,10 @@ api seed evidence --amount 50 --beats 10
 
 ## Related
 
-- [API overview](./index.md)
-- [Configuration reference](./configuration.md)
-- [Authentication and permissions](./authentication-and-permissions.md)
-- [Single sign-on](./single-sign-on.md)
-- [Notifications](./notifications.md)
+<CardGroup>
+  <Card title="API overview" href="./index.md" />
+  <Card title="Configuration reference" href="./configuration.md" />
+  <Card title="Authentication and permissions" href="./authentication-and-permissions.md" />
+  <Card title="Single sign-on" href="./single-sign-on.md" />
+  <Card title="Notifications" href="./notifications.md" />
+</CardGroup>

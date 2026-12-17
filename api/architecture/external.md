@@ -3,7 +3,6 @@ sidebar_position: 4
 sidebar_label: External Integration
 ---
 
-import DocCardList from '@theme/DocCardList';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import ThemedImage from '@theme/ThemedImage';
 
@@ -22,4 +21,19 @@ compliance results.
 
 ## Swagger
 
-Our API is documented by an OPENAPI spec for external integrations. This can be viewed at `/swagger/index.html`. 
+Our API is documented by an OPENAPI spec for external integrations. This can be viewed at `/swagger/index.html`.
+
+## Related
+
+<CardGroup>
+  <Card title="Authentication and permissions" href="../authentication-and-permissions.md">
+
+Access to the API.
+
+  </Card>
+  <Card title="Architecture overview" href="./index.md">
+
+How the components fit together.
+
+  </Card>
+</CardGroup>

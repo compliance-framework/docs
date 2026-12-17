@@ -43,44 +43,56 @@ OAuth providers (`protocol: oauth`) don't use `PKCE` and still need a `client_se
 
 ## Enable it
 
-1. Write `sso.yaml`. This example enables Google:
-
-   ```yaml
-   enabled: true
-   base_url: https://ccf.example.com
-   callback_url: https://ccf.example.com/api/auth/sso/callback
-
-   providers:
-     google:
-       name: google
-       display_name: Google
-       provider: google
-       protocol: oidc
-       client_id: <your client ID>
-       client_secret: <your client secret>
-       issuer_url: https://accounts.google.com
-       scopes: [openid, email, profile]
-       enabled: true
-       required_login_groups:
-         - ccf-authorized-users
-       required_admin_groups:
-         - ccf-admins
-       group_mapping:
-         "hd:example.com":
-           - ccf-authorized-users
-         "email:admin@example.com":
-           - ccf-admins
-   ```
-
-2. Point the API at the file and restart it:
-
-   ```sh
-   CCF_SSO_CONFIG=/etc/ccf/sso.yaml
-   ```
-
-3. Open the UI's sign-in page. Each enabled provider has a button.
+<Warning>
 
 The file holds client secrets, so keep it readable by the API's user only.
+
+</Warning>
+
+<Steps>
+  <Step title="Write the provider configuration">
+
+Write `sso.yaml`. This example enables Google:
+
+<CopyBlock title="YAML" language="yaml" code={`enabled: true
+base_url: https://ccf.example.com
+callback_url: https://ccf.example.com/api/auth/sso/callback
+
+providers:
+  google:
+    name: google
+    display_name: Google
+    provider: google
+    protocol: oidc
+    client_id: <your client ID>
+    client_secret: <your client secret>
+    issuer_url: https://accounts.google.com
+    scopes: [openid, email, profile]
+    enabled: true
+    required_login_groups:
+      - ccf-authorized-users
+    required_admin_groups:
+      - ccf-admins
+    group_mapping:
+      "hd:example.com":
+        - ccf-authorized-users
+      "email:admin@example.com":
+        - ccf-admins`} />
+
+  </Step>
+  <Step title="Restart the API">
+
+Point the API at the file and restart it:
+
+<CopyBlock title="Shell" language="sh" code={`CCF_SSO_CONFIG=/etc/ccf/sso.yaml`} />
+
+  </Step>
+  <Step title="Check the sign-in page">
+
+Open the UI's sign-in page. Each enabled provider has a button.
+
+  </Step>
+</Steps>
 
 ### Top-level settings
 
@@ -129,13 +141,11 @@ Use `provider: google` and `protocol: oidc`, with `issuer_url: https://accounts.
 
 Use `provider: github` and `protocol: oauth`, with these endpoints:
 
-```yaml
-auth_url: https://github.com/login/oauth/authorize
+<CopyBlock title="YAML" language="yaml" code={`auth_url: https://github.com/login/oauth/authorize
 token_url: https://github.com/login/oauth/access_token
 user_info_url: https://api.github.com/user
 email_url: https://api.github.com/user/emails
-scopes: [read:user, user:email, read:org]
-```
+scopes: [read:user, user:email, read:org]`} />
 
 The `read:org` scope lets the API read the user's organizations and teams.
 
@@ -143,8 +153,7 @@ The `read:org` scope lets the API read the user's organizations and teams.
 
 For any other OIDC provider, such as Keycloak, Okta or Microsoft Entra ID, use `provider: generic` and `protocol: oidc`, with its `issuer_url`. Add the scope that makes the provider send groups, often `groups`.
 
-```yaml
-providers:
+<CopyBlock title="YAML" language="yaml" code={`providers:
   corporate:
     name: corporate
     display_name: Corporate SSO
@@ -157,8 +166,7 @@ providers:
     enabled: true
     group_mapping:
       "groups:ccf-admins":
-        - ccf-admins
-```
+        - ccf-admins`} />
 
 For a plain OAuth2 provider, use `provider: generic` and `protocol: oauth`, and set `auth_url`, `token_url` and `user_info_url`.
 
@@ -166,8 +174,7 @@ For a plain OAuth2 provider, use `provider: generic` and `protocol: oauth`, and 
 
 Some OIDC providers issue clients with no secret, such as a Dex static client set to `public: true`. Set `public_client: true` on the provider to sign in with one; `PKCE` alone then protects the code exchange, and the provider must not set `client_secret`. The API sends the `client_id`, with no client authentication, in the token request body.
 
-```yaml
-providers:
+<CopyBlock title="YAML" language="yaml" code={`providers:
   dex:
     name: dex
     display_name: Dex
@@ -177,8 +184,7 @@ providers:
     public_client: true
     issuer_url: https://dex.example.com
     scopes: [openid, email, profile]
-    enabled: true
-```
+    enabled: true`} />
 
 `public_client` applies to `protocol: oidc` only. Setting it on a `protocol: oauth` provider, or together with `client_secret`, makes the file invalid.
 
@@ -201,7 +207,11 @@ Providers report groups as keys of the form `<claim>:<value>`. The API builds th
 - removes the user from SSO-granted groups the provider no longer reports, and
 - leaves memberships an admin added by hand alone.
 
+<Warning>
+
 One key maps to one CCF group. If a key lists several names, only the last one applies. To give a group to several kinds of users, list the group under each key.
+
+</Warning>
 
 `required_login_groups` and `required_admin_groups` name the CCF groups from `group_mapping`, not the provider's own group names.
 
@@ -230,5 +240,11 @@ With the `builtin` authorization driver, an SSO user is an admin when they belon
 
 ## Related
 
-- [Authentication and permissions](./authentication-and-permissions.md)
-- [Configuration reference](./configuration.md): `CCF_SSO_CONFIG`.
+<CardGroup>
+  <Card title="Authentication and permissions" href="./authentication-and-permissions.md" />
+  <Card title="Configuration reference" href="./configuration.md">
+
+`CCF_SSO_CONFIG`.
+
+  </Card>
+</CardGroup>
