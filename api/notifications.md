@@ -6,7 +6,7 @@ sidebar_position: 4
 
 # Notifications
 
-As an operator, you can send Continuous Compliance Framework (CCF) notifications through email or Slack. This guide covers the API at [v0.22.5](https://github.com/compliance-framework/api/releases/tag/v0.22.5).
+As an operator, you can send Continuous Compliance Framework (CCF) notifications through email or Slack. This guide covers the API at [v0.23.0](https://github.com/compliance-framework/api/releases/tag/v0.23.0).
 
 ## How it works
 
@@ -205,7 +205,7 @@ All paths below include the `/api` prefix. Admin routes require `manage` on `adm
 ## Related
 
 <CardGroup>
-  <Card title="Notification routes and request handling at v0.22.5" href="https://github.com/compliance-framework/api/blob/v0.22.5/internal/api/handler/notifications.go" />
-  <Card title="Email configuration schema at v0.22.5" href="https://github.com/compliance-framework/api/blob/v0.22.5/internal/config/email.go" />
-  <Card title="Slack configuration schema at v0.22.5" href="https://github.com/compliance-framework/api/blob/v0.22.5/internal/config/slack.go" />
+  <Card title="Notification routes and request handling at v0.23.0" href="https://github.com/compliance-framework/api/blob/v0.23.0/internal/api/handler/notifications.go" />
+  <Card title="Email configuration schema at v0.23.0" href="https://github.com/compliance-framework/api/blob/v0.23.0/internal/config/email.go" />
+  <Card title="Slack configuration schema at v0.23.0" href="https://github.com/compliance-framework/api/blob/v0.23.0/internal/config/slack.go" />
 </CardGroup>
