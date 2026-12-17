@@ -38,7 +38,7 @@ Before the first start, create the database schema and a first user:
 
 <CopyBlock title="Shell" language="sh" code={`api users add --email ada@example.com --first-name Ada --last-name Lovelace`} />
 
-`api users add` requires `--email`, `--first-name` and `--last-name`. When you omit `--password`, it generates and prints a password.
+`api users add` requires `--email`, `--first-name` and `--last-name`. Without `--password`, it generates a 12-character password and prints it in the `User created successfully` line.
 
 ## Other commands
 
