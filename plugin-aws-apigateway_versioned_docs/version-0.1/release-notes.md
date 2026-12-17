@@ -22,6 +22,6 @@ None.
 
 <CardGroup>
   <Card title="AWS API Gateway plugin reference" href="./index.md">
-    Requirements, configuration, policy input and subject templates for this line.
+    The plugin reference for this line.
   </Card>
 </CardGroup>

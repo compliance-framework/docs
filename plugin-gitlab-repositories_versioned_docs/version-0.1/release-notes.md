@@ -23,6 +23,6 @@ None.
 
 <CardGroup>
   <Card title="GitLab Repositories plugin reference" href="./index.md">
-    Requirements, configuration, policy input and subject templates for this line.
+    The plugin reference for this line.
   </Card>
 </CardGroup>
