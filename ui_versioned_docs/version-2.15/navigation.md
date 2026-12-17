@@ -13,7 +13,7 @@ The sidebar has two groups, so you can tell what a page is about:
 - **This System** holds the pages that work on one system security plan (SSP): the **active system**. Under the group's heading, the sidebar shows the active system's name, or **No system selected**. Choose the active system with the **Active System** menu at the top of the page; the pages under **This System** then show that system's data and reload when you switch. Until you choose one, they ask you to select a system, or to create the first one.
 - **Global** holds the pages that are shared across every system.
 
-The sidebar hides an entry you don't have the permission for, and a group whose entries are all hidden. The **Evidence Filters** page and the **Admin** pages also check the permission when you open their address directly, and send you back to the start page, **Evidence** under **Global**. Permissions are written `resource:action`, the way the API's `/api/me/permissions` endpoint names them. For the roles that grant them, see [Authentication and permissions](/api/authentication-and-permissions).
+The sidebar hides an entry you don't have the permission for, and a group whose entries are all hidden. The **Evidence Filters** page and the **Admin** pages also check the permission when you open their address directly, and send you back to the start page, **Evidence** under **Global**. Permissions are written `resource:action`, the way the API's `/api/me/permissions` endpoint names them. For the roles that grant them, see [Authentication and permissions](/api/0.22/authentication-and-permissions).
 
 This documentation's sidebar follows the same grouping: the pages under **This System** and **Global** below match the UI's groups. A page that covers entries in both groups, such as **Evidence**, appears under one group with a link to its section under the other.
 
@@ -58,4 +58,4 @@ The pages without a permission still only show what the API lets you read.
 ## Related
 
 - [UI overview](./index.md)
-- [Authentication and permissions](/api/authentication-and-permissions)
+- [Authentication and permissions](/api/0.22/authentication-and-permissions)

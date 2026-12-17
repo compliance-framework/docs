@@ -133,4 +133,4 @@ It authenticates with `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`,
 
 - [Configuration reference](./configuration.md)
 - [Plugins](./plugins.md)
-- [Agent architecture](/api/architecture/agents)
+- [Agent architecture](/api/0.22/architecture/agents)

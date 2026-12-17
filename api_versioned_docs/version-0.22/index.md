@@ -40,10 +40,13 @@ Before the first start, create the database schema and a first user:
 
 ```sh
 api migrate up
-api users add
 ```
 
-`api users add` asks for the user's email, name and password.
+```sh
+api users add --email ada@example.com --first-name Ada --last-name Lovelace
+```
+
+`api users add` requires the email, first name and last name as flags. Without `--password`, it generates a 12-character password and prints it in the `User created successfully` line.
 
 ## Other commands
 

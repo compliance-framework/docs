@@ -107,7 +107,7 @@ api authz export --format cedar
 ## Troubleshooting
 
 - **Every request gets `401 Unauthorized` after a restart:** the API generated a new key pair. Set `CCF_JWT_PRIVATE_KEY` and `CCF_JWT_PUBLIC_KEY` so the keys survive restarts.
-- **Every user is denied with the `cedar` driver:** check that the role assignment file exists at `CCF_AUTHZ_ROLE_ASSIGNMENTS` and assigns each user a role. Group assignments don't apply yet.
+- **Every user is denied with the `cedar` driver:** check that the role assignment file exists at `CCF_AUTHZ_ROLE_ASSIGNMENTS` and assigns a role to the user or to a group they belong to.
 - **The sign-in cookie isn't kept over plain HTTP:** the cookie is `Secure` unless `CCF_ENVIRONMENT` is `local` or `development`.
 
 ## Related

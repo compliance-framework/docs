@@ -8,7 +8,7 @@ sidebar_position: 3
 
 This page is for **compliance and GRC users** and **operators**. It lists the entries of the UI's sidebar in the order the UI shows them.
 
-The sidebar hides an entry you don't have the permission for, and a group whose entries are all hidden. The **Evidence Filters** page and the **Admin** pages also check the permission when you open their address directly, and send you back to the start page, **Evidence**. Permissions are written `resource:action`, the way the API's `/api/me/permissions` endpoint names them. For the roles that grant them, see [Authentication and permissions](/api/authentication-and-permissions).
+The sidebar hides an entry you don't have the permission for, and a group whose entries are all hidden. The **Evidence Filters** page and the **Admin** pages also check the permission when you open their address directly, and send you back to the start page, **Evidence**. Permissions are written `resource:action`, the way the API's `/api/me/permissions` endpoint names them. For the roles that grant them, see [Authentication and permissions](/api/0.22/authentication-and-permissions).
 
 To collapse the sidebar to abbreviations, select **Toggle Sidebar** on its edge. Hover over an abbreviation to see the entry's name.
 
@@ -39,4 +39,4 @@ The pages without a permission still only show what the API lets you read.
 ## Related
 
 - [UI overview](./index.md)
-- [Authentication and permissions](/api/authentication-and-permissions)
+- [Authentication and permissions](/api/0.22/authentication-and-permissions)

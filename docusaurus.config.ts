@@ -7,6 +7,8 @@ import {loadInstances} from './scripts/instances.mjs';
 import {referenceSpecs} from './scripts/openapi.mjs';
 import openapiReferencePlugin, {type ReferenceSpec} from './src/plugins/openapi-reference';
 
+import releasedAliasesPlugin from './src/plugins/released-aliases';
+
 import {collectCardLinks, restoreCardLinks} from './src/remark/cardLinks.mjs';
 
 const organizationName = 'compliance-framework';
@@ -147,6 +149,7 @@ const config: Config = {
       };
     },
     ...built.map(docsPlugin),
+    (context) => releasedAliasesPlugin(context, {instances: built}),
     (context) => openapiReferencePlugin(context, {specs: referenceSpecsToBuild}),
     ['@docusaurus/plugin-client-redirects', {redirects: movedPages}],
   ],
