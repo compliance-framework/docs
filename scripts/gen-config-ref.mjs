@@ -362,8 +362,19 @@ function checkMarkdown(where, text) {
   return text.replace(/\|/g, '\\|');
 }
 
+// JSON string expressions avoid MDX interpolation and template-literal substitutions.
+// Escape table delimiters before Markdown splits a row, including inside JSX props.
+function expression(text) {
+  return JSON.stringify(text).replace(/\|/g, '\\u007c');
+}
+
 function code(text) {
+  if (/[`\r\n]/.test(text)) return `<code>{${expression(text)}}</code>`;
   return '`' + text.replace(/\|/g, '\\|') + '`';
+}
+
+function copyExample(text) {
+  return `<CopyBlock code={${expression(text)}} />`;
 }
 
 /**
@@ -418,7 +429,7 @@ export function buildRows({
       let purpose = checkMarkdown(`${key}.purpose`, s.purpose.trim());
       if (previous && !previous.has(key)) purpose += ` *(new in ${line})*`;
       const def = entry.default !== undefined ? code(entry.default) : checkMarkdown(`${key}.default`, s.default);
-      return {name: shown, cells: [code(shown), purpose, code(s.type), def, code(example(shown, s.example))]};
+      return {name: shown, cells: [code(shown), purpose, code(s.type), def, copyExample(example(shown, s.example))]};
     })
     .sort((a, b) => sortName(a.name).localeCompare(sortName(b.name)));
 }
