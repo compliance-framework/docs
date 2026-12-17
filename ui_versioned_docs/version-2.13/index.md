@@ -27,7 +27,7 @@ The UI is a static web app. Each release publishes the container image `ghcr.io/
    docker run -p 8000:80 -v "$PWD/config.json:/app/config.json:ro" ghcr.io/compliance-framework/ui:2.13.0
    ```
 
-3. Let the API accept calls from the UI's address: add it to the API's `CCF_API_ALLOWED_ORIGINS`, and set `CCF_WEB_BASE_URL` to it so links in emails point to the UI. See the [API configuration reference](/api/configuration).
+3. Let the API accept calls from the UI's address: add it to the API's `CCF_API_ALLOWED_ORIGINS`, and set `CCF_WEB_BASE_URL` to it so links in emails point to the UI. See the [API configuration reference](/api/0.22/configuration).
 
 The UI reads `config.json` each time it loads, and nginx serves it uncached, so a change applies when users reload the page. Every setting is in the [configuration reference](./configuration.md).
 
@@ -57,7 +57,7 @@ To sign out, select **Logout** at the bottom of the sidebar or in the profile me
 - The **header** has the **Active System** menu, where you choose the system security plan (SSP) that the pages under **This System** in the sidebar work on.
 - The **profile menu** at the top right opens **My Tasks**, with the number of workflow tasks waiting for you, **Preferences** and **Logout**.
 
-What you can see and change depends on your roles in the API. See [Authentication and permissions](/api/authentication-and-permissions).
+What you can see and change depends on your roles in the API. See [Authentication and permissions](/api/0.22/authentication-and-permissions).
 
 ## Preferences
 
@@ -73,4 +73,4 @@ To get notifications in Slack, link your Slack account in the **Slack** section.
 
 - [Configuration reference](./configuration.md)
 - [Navigation](./navigation.md)
-- [API overview](/api)
+- [API overview](/api/0.22)

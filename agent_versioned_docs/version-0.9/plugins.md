@@ -78,4 +78,4 @@ When a plugin builds its evidence with the policy manager's `GenerateResults`, e
 
 - [Configuration reference](./configuration.md)
 - [Agent overview](./index.md)
-- [Plugins architecture](/api/architecture/plugins)
+- [Plugins architecture](/api/0.22/architecture/plugins)

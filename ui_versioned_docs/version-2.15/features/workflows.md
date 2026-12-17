@@ -19,7 +19,7 @@ Workflows are recurring compliance activities with steps that people complete, s
 - The recordings use UI `v2.15.2` and API `v0.22.5` in a temporary environment with fictional data.
 - To see definitions and instances, you need `workflow-definition:read` and `workflow-instance:read`.
 - To create an instance, an active system. See [Systems](./systems.md).
-- For scheduled runs, the API's workflow scheduler must be on: see `CCF_WORKFLOW_CONFIG` in the [API configuration reference](/api/configuration).
+- For scheduled runs, the API's workflow scheduler must be on: see `CCF_WORKFLOW_CONFIG` in the [API configuration reference](/api/0.22/configuration).
 
 ## Create a workflow definition
 

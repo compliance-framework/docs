@@ -34,7 +34,7 @@ Every request goes through the authorization engine you pick with `CCF_AUTHZ_DRI
 
 | Driver | What it allows |
 |---|---|
-| `builtin` (default) | Every signed-in user can do everything except administration and agent management, which need admin access. Users who sign in with a password always have admin access. SSO users have it when they belong to one of their provider's `required_admin_groups`, or when the provider lists none. Agents may only register, send evidence and heartbeats, and sync their configuration. |
+| `builtin` (default) | Every signed-in user can do everything except administration and agent management, which need admin access. Users who sign in with a password always have admin access. SSO users have it when they belong to every group in their provider's `required_admin_groups`, or when the provider lists none. Agents may only register, send evidence and heartbeats, and sync their configuration. |
 | `cedar` | Each user, group and agent gets a role from the role assignment file, and the bundled role policies decide. Anyone without a role is denied everything. |
 | `authzen` | Every decision goes to your own policy decision point, which implements the AuthZen API, at `CCF_AUTHZ_ENDPOINT`. |
 
@@ -94,7 +94,7 @@ agents: agent
 # anonymous: viewer
 ```
 
-A user's roles are their own role plus the role of each of their groups. In 0.21 users don't carry their groups yet, so the `groups` section has no effect: assign roles to users directly.
+A user's roles are their own role plus the role of each group they belong to: a group listed under `groups` grants its role to every member. Native CCF groups are resolved from the user's memberships, and SSO groups map to native ones.
 
 ## Write your own policies
 
@@ -107,7 +107,7 @@ api authz export --format cedar
 ## Troubleshooting
 
 - **Every request gets `401 Unauthorized` after a restart:** the API generated a new key pair. Set `CCF_JWT_PRIVATE_KEY` and `CCF_JWT_PUBLIC_KEY` so the keys survive restarts.
-- **Every user is denied with the `cedar` driver:** check that the role assignment file exists at `CCF_AUTHZ_ROLE_ASSIGNMENTS` and assigns each user a role. Group assignments don't apply yet.
+- **Every user is denied with the `cedar` driver:** check that the role assignment file exists at `CCF_AUTHZ_ROLE_ASSIGNMENTS` and assigns a role to the user or to a group they belong to.
 - **The sign-in cookie isn't kept over plain HTTP:** the cookie is `Secure` unless `CCF_ENVIRONMENT` is `local` or `development`.
 
 ## Related
