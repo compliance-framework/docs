@@ -90,7 +90,7 @@ The agent reports each generation as `in-progress`, `waiting`, `applied`, `faile
 | Change | What happens to effects |
 |---|---|
 | Name or description | Nothing. |
-| Trigger (`when`, `for`) | The rule is re-evaluated and effects are diffed by action and target. Unchanged effects keep their state and generation. Subjects still inside `for` restart their timing. |
+| Trigger (`when`, `for`) | The rule is re-evaluated and effects are diffed by action and target. Unchanged effects keep their state and generation. Subjects still inside `for` are dropped and re-added if they still match, keeping the time they started matching. The `for` window continues from that time. |
 | An action's target, `delay`, `repeat` or `max-repeats` | That action is re-evaluated. Raising the repeats resumes finished effects that have repeats left. |
 | An action's `params` | Active and finished effects are delivered again as `redelivered`. |
 | An action's agent or effector action | Its effects are cleared on the old agent (`removed`) and evaluated from scratch on the new one. |
