@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: API overview
 description: What the Continuous Compliance Framework API does, how it's built and how you run it.
 sidebar_position: 1

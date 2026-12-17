@@ -9,6 +9,8 @@ import openapiReferencePlugin, {type ReferenceSpec} from './src/plugins/openapi-
 
 import releasedAliasesPlugin from './src/plugins/released-aliases';
 
+import pluginComponents from './src/remark/pluginComponents.mjs';
+
 import {collectCardLinks, restoreCardLinks} from './src/remark/cardLinks.mjs';
 
 const organizationName = 'compliance-framework';
@@ -60,7 +62,7 @@ function docsPlugin(inst: Instance): [string, DocsOptions] {
     {
       id: inst.id,
       beforeDefaultRemarkPlugins: [collectCardLinks],
-      remarkPlugins: [restoreCardLinks],
+      remarkPlugins: [restoreCardLinks, pluginComponents],
       path: inst.path,
       routeBasePath: inst.route,
       // Written by scripts/gen-sidebars.mjs unless the instance commits a curated one.
@@ -162,7 +164,7 @@ const config: Config = {
         docs: {
           routeBasePath: '/',
           beforeDefaultRemarkPlugins: [collectCardLinks],
-          remarkPlugins: [restoreCardLinks],
+          remarkPlugins: [restoreCardLinks, pluginComponents],
           sidebarPath: require.resolve('./sidebars.js'),
         },
         theme: {

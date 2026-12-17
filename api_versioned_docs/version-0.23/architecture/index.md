@@ -91,3 +91,11 @@ CCF publishes a Golang SDK to make this integration as simple as possible.
 ## Main Components
 
 <DocCardList />
+
+## Related
+
+<CardGroup>
+  <Card title="API overview" href="../index.md">
+    API setup and reference pages for this version.
+  </Card>
+</CardGroup>

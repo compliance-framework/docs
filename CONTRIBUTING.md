@@ -138,3 +138,29 @@ Two other labels also stop the merge:
 - `factory:stop`: the factory takes no further action on this pull request at all.
 
 The factory only acts on these labels. It doesn't read comments for instructions such as "please wait".
+
+### Re-render a presentation rollout at pinned plugin versions
+
+For a presentation-only migration, keep each page's own recorded README tag and
+policy bundle rows instead of selecting new releases:
+
+```sh
+node scripts/sync-catalog.mjs --pinned --dry-run
+node scripts/sync-catalog.mjs --pinned
+```
+
+This mode reads each plugin's current index and newest released index separately.
+It preserves their front matter, source tags and documented bundle versions and
+controls, using `scripts/plugin-ref/<id>.yaml` for policy input and subject templates.
+It does not update the Catalog, discover instances or cut versions. An unreadable
+pinned README aborts before any page is written. Repeating it produces identical
+output. Do not combine `--pinned` with `--catalog-only` or `--check`.
+
+Generated pages retain `mdx.format: md` and opt in with `plugin_components: true`.
+The remark transform in `src/remark/pluginComponents.mjs` introduces shared
+components after Markdown parsing: code fences become `CopyBlock`, requirements
+stay visible in callouts and source navigation uses cards. README braces,
+placeholders and comments remain literal content, never JavaScript. Tables and
+headings retain their structure. Handwritten product pages can opt in to snippet,
+prerequisite and simple related-link presentation with `reference_components: true`;
+their existing MDX components continue to work.

@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Authentication and permissions
 description: How users and agents sign in to the API, and how the API decides what each of them can do.
 sidebar_position: 3

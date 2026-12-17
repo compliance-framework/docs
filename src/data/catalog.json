@@ -287,7 +287,7 @@
       "label": "GitHub Repositories",
       "repo": "compliance-framework/plugin-github-repositories",
       "route": "catalog/github-repositories",
-      "version": "v0.12.1",
+      "version": "v0.12.2",
       "line": "0.12",
       "description": "Github Repository Plugin for the CCF Agent",
       "policies": [

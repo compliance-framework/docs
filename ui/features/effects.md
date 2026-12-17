@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Effects
 description: Create effects, preview their targets, and inspect delivery and application status.
 ---

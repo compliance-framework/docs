@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Agents
 description: Inspect agent effector registrations and review safe remote configuration changes.
 ---

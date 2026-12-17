@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Plugins
 description: The contract between the CCF Agent and the plugins it runs.
 sidebar_position: 3

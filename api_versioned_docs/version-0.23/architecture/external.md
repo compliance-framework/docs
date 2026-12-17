@@ -23,3 +23,11 @@ compliance results.
 ## Swagger
 
 Our API is documented by an OPENAPI spec for external integrations. This can be viewed at `/swagger/index.html`. 
+
+## Related
+
+<CardGroup>
+  <Card title="API overview" href="../index.md">
+    API setup and reference pages for this version.
+  </Card>
+</CardGroup>

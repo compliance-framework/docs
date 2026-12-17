@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Systems
 description: Create system security plans in the UI, choose the active one and follow its compliance.
 sidebar_position: 1

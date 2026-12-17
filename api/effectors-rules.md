@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Rules, targets and effects
 description: The fields of an effector rule, how targets and expressions work, the effect lifecycle and delivery transitions, limits, permissions and routes.
 sidebar_position: 6

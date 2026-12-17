@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Saved-filter badges
 description: Publish, embed and revoke a saved evidence filter's public compliance badge.
 ---

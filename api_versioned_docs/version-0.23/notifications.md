@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Notifications
 description: Configure SMTP, Amazon SES and Slack notifications, recipients and delivery diagnostics.
 sidebar_position: 4

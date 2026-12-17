@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Risks
 description: Track the risks of a system in the UI, from intake to mitigation, acceptance or closure.
 sidebar_position: 4

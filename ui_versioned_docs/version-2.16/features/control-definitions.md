@@ -1,4 +1,5 @@
 ---
+reference_components: true
 title: Control definitions
 description: Manage control catalogs, profiles and the links between controls in the UI.
 sidebar_position: 6
