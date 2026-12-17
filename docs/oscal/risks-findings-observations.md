@@ -22,9 +22,24 @@ Continuing with our example, a risk might point out that the server's vulnerabil
 
 ### Together:
 
+<Info title="How they connect">
+
 In this sequence:
 
 - Observations provide the factual basis.
 - Findings offer an evaluative judgment based on those facts.
 - Risks project forward to estimate the potential consequences and impacts of those findings.
 - After an assessment, the risks identified based on findings and observations are typically used to prioritize remediation efforts. The most critical or high-impact risks might be addressed first, followed by less severe ones. This process helps organizations manage their security postures effectively and allocate resources where they are most needed.
+
+</Info>
+
+## Related
+
+<CardGroup>
+  <Card title="OSCAL developer notes" href="./index.md">
+    Return to the OSCAL overview.
+  </Card>
+  <Card title="Glossary" href="../glossary.md">
+    Look up the assessment terms and their sources.
+  </Card>
+</CardGroup>

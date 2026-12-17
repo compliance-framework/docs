@@ -94,3 +94,20 @@ verify regulatory compliance, and manage the full GRC lifecycle.
 - Comprehensive compliance reports
 - Automation of reporting and auditing processes
 - Export of compliance data and reports in PDF and OSCAL format
+
+## Related
+
+<CardGroup>
+  <Card title="Concepts" href="../concepts.md">
+    Learn the concepts behind compliance assessments in CCF.
+  </Card>
+  <Card title="Plugin catalog" href="/catalog">
+    Browse released CCF Plugins and their policy bundles.
+  </Card>
+  <Card title="OSCAL developer notes" href="../oscal/index.md">
+    Read about the assessment vocabulary.
+  </Card>
+  <Card title="Glossary" href="../glossary.md">
+    Look up the terms used throughout the documentation.
+  </Card>
+</CardGroup>

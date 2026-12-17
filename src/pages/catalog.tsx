@@ -6,6 +6,7 @@ import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import catalog from '@site/src/data/catalog.json';
+import Card, {CardGroup} from '@site/src/components/tutorials/Cards';
 
 type Plugin = {
   id: string;
@@ -58,46 +59,39 @@ export default function Catalog(): ReactNode {
           bundles that work with it. Open a plugin for its configuration, the evidence it collects and its policies
           catalog, in each of its version lines.
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Plugin</th>
-              <th>Latest version</th>
-              <th>Policy bundles</th>
-              <th>Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            {plugins.map((p) => (
-              <tr key={p.id}>
-                <td>
-                  <Link to={`/${p.route}`}>{p.label}</Link>
-                  <br />
-                  <code>{repoName(p.repo)}</code>
-                </td>
-                <td>
-                  <Link href={`https://github.com/${p.repo}/releases/tag/${p.version}`}>
-                    <code>{p.version}</code>
-                  </Link>
-                </td>
-                <td>
-                  {p.policies.length === 0
-                    ? 'None mapped yet'
-                    : p.policies.map((b, i) => (
-                        <React.Fragment key={b.repo}>
-                          {i > 0 && <br />}
-                          <Link href={`https://github.com/${b.repo}`}>
-                            <code>{repoName(b.repo)}</code>
-                          </Link>{' '}
-                          <code>{b.version}</code>
-                        </React.Fragment>
-                      ))}
-                </td>
-                <td>{p.description}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <CardGroup>
+          {plugins.map((p) => (
+            <Card key={p.id} title={p.label} className="min-w-0 break-words">
+              <p>
+                <Link to={`/${p.route}`}>{p.label} documentation</Link>
+                <br />
+                <code>{repoName(p.repo)}</code>
+              </p>
+              <p>{p.description}</p>
+              <p>
+                Latest version:{' '}
+                <Link href={`https://github.com/${p.repo}/releases/tag/${p.version}`}>
+                  <code>{p.version}</code>
+                </Link>
+              </p>
+              <p>Policy bundles:</p>
+              {p.policies.length === 0 ? (
+                <p>None mapped yet</p>
+              ) : (
+                <ul>
+                  {p.policies.map((b) => (
+                    <li key={b.repo}>
+                      <Link href={`https://github.com/${b.repo}`}>
+                        <code>{repoName(b.repo)}</code>
+                      </Link>{' '}
+                      <code>{b.version}</code>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ))}
+        </CardGroup>
           </main>
         </div>
       </div>

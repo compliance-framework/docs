@@ -8,7 +8,11 @@ description: The terms CCF docs use, with the meaning they have in CCF. Each ter
 
 ## Compliance Framework Glossary
 
+<Note title="About these definitions">
+
 These definitions help users onboard. They aren't a final definition for the industry. Where a term comes from OSCAL or NIST, the definition links to the source. If a term's meaning is disputed in an issue, this page is the arbiter, or is updated to fix it.
+
+</Note>
 
 Each term has one entry. A synonym points to the entry that defines it.
 
