@@ -7,7 +7,7 @@ sidebar_label: Overview
 
 # Agent overview
 
-The Continuous Compliance Framework (CCF) Agent runs CCF Plugins, which collect data about a system and check it against CCF Policies, and sends the resulting evidence to the API. This page is for **operators** who install and run the agent.
+The Continuous Compliance Framework (CCF) Agent runs collector CCF Plugins, which collect data about a system and check it against CCF Policies, and sends the resulting evidence to the API. This page is for **operators** who install and run the agent.
 
 ## How it works
 
@@ -22,10 +22,12 @@ The agent runs in one of two modes:
 
 With service account credentials (`api.auth`), the agent also reports its configuration to the API, and can apply a configuration overlay that an administrator saves in the UI. See `remote_config` in the [configuration reference](./configuration.md).
 
+Agent 0.10 also runs [effector plugins](./effectors.md), which act on effects delivered by API 0.23. They require daemon mode and a locally configured listener; collectors keep their existing execution model.
+
 ## Before you start
 
 - A running API, and its address.
-- To authenticate the agent: an agent registered in the UI under **Admin** > **Agents**, with a service account key. The key's client ID and client secret go in `api.auth`.
+- To authenticate the agent: a registered agent with a service account key; see [API 0.23 agent authentication](/api/0.23/authentication-and-permissions). The key's client ID and client secret go in `api.auth`.
 - Network access from the agent to the API, and to the OCI registries your plugins and policies come from.
 
 ## Install the agent
@@ -38,13 +40,13 @@ The agent is a single binary. Each release publishes three container images that
 | `ghcr.io/compliance-framework/agent-ci` | CI jobs. It's a Debian image with a shell, so a job can run `/app/concom` among its other steps. |
 | `ghcr.io/compliance-framework/agent-custodian` | The agent on top of the Cloud Custodian image, for plugins that need Cloud Custodian. Its entrypoint is `/app/concom`, and its default command is `agent -c /app/config.yml`. |
 
-To build the binary yourself, use Go 1.26.1 or later and the release tag:
+To build the binary yourself, use Go 1.27.0 or later (the release selects toolchain `go1.27.5`) and the release tag:
 
-```sh
-git clone --branch v0.9.3 https://github.com/compliance-framework/agent.git
-cd agent
-go build -ldflags "-X main.version=v0.9.3" -o concom main.go
-```
+<CopyBlock language="sh" code={"git clone --branch v0.10.0 https://github.com/compliance-framework/agent.git"} />
+
+<CopyBlock language="sh" code={"cd agent"} />
+
+<CopyBlock language="sh" code={"go build -ldflags \"-X main.version=v0.10.0\" -o concom main.go"} />
 
 The version you set with `-ldflags` is the one the agent reports to the API.
 
@@ -52,32 +54,17 @@ The version you set with `-ldflags` is the one the agent reports to the API.
 
 Write a configuration file. This one runs one plugin every hour:
 
-```yaml
-daemon: true
-api:
-  url: https://ccf-api.example.com
-plugins:
-  apt-versions:
-    source: ghcr.io/compliance-framework/plugin-apt-versions:v0.7.0
-    policies:
-      - ghcr.io/compliance-framework/plugin-apt-versions-policies:v0.5.1
-    schedule: "0 * * * *"
-    labels:
-      environment: production
-```
+<CopyBlock language="yaml" code={"daemon: true\napi:\n  url: https://ccf-api.example.com\nplugins:\n  apt-versions:\n    source: ghcr.io/compliance-framework/plugin-apt-versions:v0.7.0\n    policies:\n      - ghcr.io/compliance-framework/plugin-apt-versions-policies:v0.5.1\n    schedule: \"0 * * * *\"\n    labels:\n      environment: production"} />
 
 Put the service account key in the environment rather than in the file:
 
-```sh
-export CCF_API_AUTH_CLIENT_ID=123e4567-e89b-12d3-a456-426614174000
-export CCF_API_AUTH_CLIENT_SECRET='<the key client secret>'
-```
+<CopyBlock language="sh" code={"export CCF_API_AUTH_CLIENT_ID=123e4567-e89b-12d3-a456-426614174000"} />
+
+<CopyBlock language="sh" code={"export CCF_API_AUTH_CLIENT_SECRET='<the key client secret>'"} />
 
 Then start the agent:
 
-```sh
-concom agent --config config.yaml
-```
+<CopyBlock language="sh" code={"concom agent --config config.yaml"} />
 
 Every setting is in the [configuration reference](./configuration.md).
 
@@ -97,6 +84,7 @@ Keep the state directory across restarts, or each restart registers a new agent 
 
 | Command | What it does |
 |---|---|
+| `concom validate --config config.yaml` | Validates the file and enabled effector plugins without contacting the API. See [validation](./effectors.md#use-it). |
 | `concom agent` | Runs the agent. See the [configuration reference](./configuration.md) for its flags. |
 | `concom submit-evidence` | Sends one evidence record to the API without running plugins or policies. See below. |
 | `concom download-plugin --source <OCI tag>` | Downloads plugins into `.compliance-framework/plugins` without running them. You can repeat `--source`. |
@@ -105,14 +93,7 @@ Keep the state directory across restarts, or each restart registers a new agent 
 
 `submit-evidence` is for systems that already know their result, such as a CI pipeline. It needs at least one label: the evidence UUID comes from the labels, so the same labels update the same evidence stream.
 
-```sh
-concom submit-evidence "Pipeline ran successfully" \
-  --api-url https://ccf-api.example.com \
-  --status satisfied \
-  --label provider=gitlab \
-  --label evidence-kind=pipeline-artifact \
-  --link "Pipeline=https://gitlab.example.com/group/project/-/pipelines/123"
-```
+<CopyBlock language="sh" code={"concom submit-evidence \"Pipeline ran successfully\" \\\n  --api-url https://ccf-api.example.com \\\n  --status satisfied \\\n  --label provider=gitlab \\\n  --label evidence-kind=pipeline-artifact \\\n  --link \"Pipeline=https://gitlab.example.com/group/project/-/pipelines/123\""} />
 
 It authenticates with `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`, like the agent.
 
@@ -133,4 +114,8 @@ It authenticates with `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`,
 
 - [Configuration reference](./configuration.md)
 - [Plugins](./plugins.md)
-- [Agent architecture](/api/architecture/agents)
+- [Agent architecture](/api/0.23/architecture/agents)
+
+- [Effector plugins](./effectors.md)
+- [Upgrade to 0.10](./upgrade-to-0.10.md)
+- [Agent 0.10 release notes](./release-notes.md)
