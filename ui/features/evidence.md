@@ -128,9 +128,11 @@ When a system has a scope, the label pickers for a filter of that SSP offer only
 
 You can also link filters to a control from the **Implementation** page; see [Controls and the Compliance Map](./controls.md). When the API has AI set up, it can suggest filters for a system's controls: review them under **Evidence filter suggestions**, then **Accept** or **Reject** each one. Without AI, the page says **AI is not configured**.
 
+Saved evidence filters can also publish a public compliance badge. See [Saved-filter badges](./filter-badges.md) for publication permissions, embedding and revocation.
+
 ## Related
 
 - [Systems](./systems.md)
 - [Controls and the Compliance Map](./controls.md)
 - [Risks](./risks.md)
-- [Agent overview](/agent)
+- [Agent overview](/agent/0.10)

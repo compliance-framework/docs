@@ -7,11 +7,11 @@ sidebar_label: Overview
 
 # UI overview
 
-The Continuous Compliance Framework (CCF) UI is the web app where you work with your compliance data: systems, evidence, controls, risks and workflows. It runs in the browser and reads and writes everything through the API. This page is for **operators** who deploy the UI, and for **compliance and GRC users** who sign in to it.
+The Continuous Compliance Framework (CCF) UI is the web app where you work with your compliance data: systems, evidence, controls, risks, workflows and effects. It runs in the browser and reads and writes everything through the API. This page is for **operators** who deploy the UI, and for **compliance and GRC users** who sign in to it.
 
 ## Deploy the UI
 
-The UI is a static web app. Each release publishes the container image `ghcr.io/compliance-framework/ui`, for `linux/amd64` and `linux/arm64`, tagged with the release version, such as `2.15.2` and `2.15`. The image serves the app with nginx on port `80`.
+The UI is a static web app. Each release publishes the container image `ghcr.io/compliance-framework/ui`, for `linux/amd64` and `linux/arm64`, tagged with the release version, such as `2.16.0` and `2.16`. The image serves the app with nginx on port `80`.
 
 1. Write a `config.json` with the address of the API:
 
@@ -24,17 +24,17 @@ The UI is a static web app. Each release publishes the container image `ghcr.io/
 2. Run the image with the file mounted at `/app/config.json`:
 
    ```sh
-   docker run -p 8000:80 -v "$PWD/config.json:/app/config.json:ro" ghcr.io/compliance-framework/ui:2.15.2
+   docker run -p 8000:80 -v "$PWD/config.json:/app/config.json:ro" ghcr.io/compliance-framework/ui:2.16.0
    ```
 
-3. Let the API accept calls from the UI's address: add it to the API's `CCF_API_ALLOWED_ORIGINS`, and set `CCF_WEB_BASE_URL` to it so links in emails point to the UI. See the [API configuration reference](/api/configuration).
+3. Let the API accept calls from the UI's address: add it to the API's `CCF_API_ALLOWED_ORIGINS`, and set `CCF_WEB_BASE_URL` to it so links in emails point to the UI. See the [API configuration reference](/api/0.23/configuration).
 
 The UI reads `config.json` each time it loads, and nginx serves it uncached, so a change applies when users reload the page. Every setting is in the [configuration reference](./configuration.md).
 
-To build the UI yourself, use Node.js 20:
+To build the UI yourself, use Node.js 22:
 
 ```sh
-git clone --branch v2.15.2 https://github.com/compliance-framework/ui.git
+git clone --branch v2.16.0 https://github.com/compliance-framework/ui.git
 cd ui
 npm install
 npm run build
@@ -83,11 +83,11 @@ To sign out, select **Logout** at the bottom of the sidebar or in the profile me
 
 ## Find your way around
 
-- The **sidebar** on the left leads to every area of the UI. You only see the entries your permissions allow. See [Navigation](./navigation.md).
+- The **sidebar** on the left leads to every area of the UI. You only see the entries your permissions allow. See [Navigation](./navigation.md). **Integrations** includes [Effects](./features/effects.md) and [Agents](./features/agents.md).
 - The **header** has the **Active System** menu, where you choose the system security plan (SSP) that the pages under **This System** in the sidebar work on.
 - The **profile menu** at the top right opens **My Tasks**, with the number of workflow tasks waiting for you, **Preferences** and **Logout**.
 
-What you can see and change depends on your roles in the API. See [Authentication and permissions](/api/authentication-and-permissions).
+What you can see and change depends on your roles in the API. See [Authentication and permissions](/api/0.23/authentication-and-permissions).
 
 ## Preferences
 
@@ -103,4 +103,6 @@ To get notifications in Slack, link your Slack account in the **Slack** section.
 
 - [Configuration reference](./configuration.md)
 - [Navigation](./navigation.md)
-- [API overview](/api)
+- [Saved-filter badges](./features/filter-badges.md)
+- [Upgrade to 2.16](./upgrade-to-2.16.md)
+- [API overview](/api/0.23)

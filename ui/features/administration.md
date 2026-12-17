@@ -35,9 +35,11 @@ Select **Admin** > **Groups**, then **Create Group** with a **Name** and **Descr
 
 ![Select Create Group, name the group and save it, open it, select Add Member, search for a user and add them.](/img/ui/2.15/create-group-add-member.gif)
 
-For what each role can do, see [Authentication and permissions](/api/authentication-and-permissions).
+For what each role can do, see [Authentication and permissions](/api/0.23/authentication-and-permissions).
 
 ## Agents
+
+For effector registrations, delivery readiness and overlay-safe action edits, see [Agents](./agents.md).
 
 Select **Global** > **Integrations** > **Agents** to see the agents registered with the API: their **Status**, **Active Key Count** and **Last Authenticated** time.
 
@@ -45,7 +47,7 @@ To connect a CCF Agent:
 
 1. Select **Register Agent** and give it a name.
 2. Open the agent and select **Create Service Account Key**. Give the key a **Key Name** and an expiry, or select **Never expires**.
-3. Copy the **Client Secret** before you close the dialog: it isn't shown again. Put the **Client ID** and the secret in the agent's `api.auth`, or in `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`. See the [agent configuration reference](/agent/configuration).
+3. Copy the **Client Secret** before you close the dialog: it isn't shown again. Put the **Client ID** and the secret in the agent's `api.auth`, or in `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`. See the [agent configuration reference](/agent/0.10/configuration).
 
 **Revoke** stops a key from working. The agent's **Configuration** tab shows the configuration its instances report, and lets you save a configuration overlay for them, with its history of revisions, diffs and **Revert**. An instance only applies the overlay when its `remote_config.mode` is `apply_safe` or `apply_all`.
 
@@ -114,5 +116,5 @@ A template adds the entries it learns to each SSP's scope, with the origin **Tem
 ## Related
 
 - [Navigation](../navigation.md)
-- [Authentication and permissions](/api/authentication-and-permissions)
-- [Agent overview](/agent)
+- [Authentication and permissions](/api/0.23/authentication-and-permissions)
+- [Agent overview](/agent/0.10)
