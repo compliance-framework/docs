@@ -6,7 +6,9 @@ sidebar_position: 3
 
 # Plugins
 
-This page is for **developers** who write Continuous Compliance Framework (CCF) Plugins. It sums up the contract between the agent and a plugin: how the agent starts a plugin, what it calls, and what the plugin can send back. The Go types are in the agent's [`runner`](https://github.com/compliance-framework/agent/tree/v0.9.3/runner) package, and the messages in its [`runner/proto`](https://github.com/compliance-framework/agent/tree/v0.9.3/runner/proto) folder.
+This page is for **developers** who write Continuous Compliance Framework (CCF) Plugins. It sums up the contract between the agent and a plugin: how the agent starts a plugin, what it calls, and what the plugin can send back. The Go types are in the agent's [`runner`](https://github.com/compliance-framework/agent/tree/v0.10.0/runner) package, and the messages in its [`runner/proto`](https://github.com/compliance-framework/agent/tree/v0.10.0/runner/proto) folder.
+
+This page covers collector plugins. [Effector plugins](./effectors.md) use the separate `effector` service and stay running between calls.
 
 ## How the agent runs a plugin
 
@@ -78,4 +80,4 @@ When a plugin builds its evidence with the policy manager's `GenerateResults`, e
 
 - [Configuration reference](./configuration.md)
 - [Agent overview](./index.md)
-- [Plugins architecture](/api/architecture/plugins)
+- [Plugins architecture](/api/0.23/architecture/plugins)
