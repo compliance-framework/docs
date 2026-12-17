@@ -25,4 +25,11 @@ dashboards for continuous monitoring of controls.
 The Central API compiles all the ingested results into a complete OSCAL document, which is used to continuously 
 report compliance information to auditory bodies.
 
-[Introduction](./introduction)
+<CardGroup>
+  <Card title="Introduction" href="./introduction/index.md">
+    Explore the Continuous Compliance Framework and its features.
+  </Card>
+  <Card title="Concepts" href="./concepts.md">
+    Learn how systems, controls, catalogs, evidence and filters connect.
+  </Card>
+</CardGroup>

@@ -26,7 +26,11 @@ The Continuous Compliance Framework (CCF) measures your **systems** against **co
 4. A filter finds the evidence that belongs to a control.
 5. The API reports the system's compliance from what the filters find.
 
+<Note title="Vocabulary">
+
 The sections below define each concept. The [glossary](./glossary.md) covers the wider vocabulary.
+
+</Note>
 
 ## System
 
@@ -57,3 +61,14 @@ See [Evidence](/ui/features/evidence) and the [architecture](/api/architecture/a
 A filter is a saved search over evidence labels, for example `environment=production AND _plugin=apt-versions`. You link it to the controls it's evidence for. Evidence that matches the filter counts toward those controls, so new evidence is picked up with no further work. A filter can follow the scope of a system, so it only finds evidence that belongs to it.
 
 See [Evidence filters](/ui/features/evidence#evidence-filters).
+
+## Related
+
+<CardGroup>
+  <Card title="Glossary" href="./glossary.md">
+    Look up the wider compliance and architecture vocabulary.
+  </Card>
+  <Card title="OSCAL developer notes" href="./oscal/index.md">
+    Explore observations, findings and risks.
+  </Card>
+</CardGroup>
