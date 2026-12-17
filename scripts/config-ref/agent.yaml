@@ -13,7 +13,7 @@
 # have code defaults). Write `purpose` and `default` as Markdown; keep `{`, `}` and `<` inside
 # code. An example is shown as written: the value for a file key, the whole flag for a flag.
 #
-# Checked against compliance-framework/agent v0.9.6 (api v0.22.2).
+# Checked against compliance-framework/agent v0.10.0 (api v0.23.0).
 version: 1
 settings:
   daemon:
@@ -42,7 +42,7 @@ settings:
     default: none
     example: "<the key's client secret>"
   remote_config.mode:
-    purpose: What the agent does with the configuration overlay an administrator saves in the API. `off` doesn't report or fetch anything; `report` reports the agent's configuration but never applies an overlay; `apply_safe` applies an overlay when every change in it is safe; `apply_all` also applies unsafe changes. Without `api.auth` the mode is always `off`. Set it locally only (file, environment or flag); an overlay can't change it.
+    purpose: What the agent does with the configuration overlay an administrator saves in the API. `off` doesn't report or fetch anything; `report` reports the agent's configuration but never applies an overlay; `apply_safe` applies an overlay when every change in it is safe; `apply_all` also applies unsafe changes; forbidden changes, including a locked `effector` block or widened effector authority, are still rejected. Without `api.auth` the mode is always `off`. Set it locally only (file, environment or flag); an overlay can't change it.
     type: string
     default: "`report` with `api.auth`, otherwise `off`"
     example: apply_safe
@@ -92,7 +92,7 @@ settings:
     default: none
     example: "[\"ghcr.io/compliance-framework/plugin-apt-versions-policies:v0.5.1\"]"
   plugins.<name>.config:
-    purpose: The plugin's own settings, passed to it as strings. A value can use `${env:NAME}` to read the environment variable `NAME` when the agent loads its configuration, either as the whole value or inside a longer one.
+    purpose: The plugin's own settings, passed to it as strings. A value can use `${env:NAME}` to read the environment variable `NAME` when the agent loads its configuration, either as the whole value or inside a longer one. An unset variable in an enabled effector plugin is an error; collector plugins keep the literal with a warning.
     type: map
     default: none
     example: "{token: \"${env:GITHUB_TOKEN}\"}"
@@ -126,6 +126,146 @@ settings:
     type: duration
     default: "`1h`"
     example: 30m
+  effector.listen:
+    purpose: "The webhook listener address. Set locally; an overlay cannot change it. See [Effector plugins](./effectors.md)."
+    type: "string"
+    default: "*required* when an effector plugin is enabled"
+    example: "127.0.0.1:8443"
+  effector.public_url:
+    purpose: "The externally reachable base URL, matching the URL configured for the agent in the API. Set locally."
+    type: "string"
+    default: "*required* when an effector plugin is enabled"
+    example: "https://agent.example.test"
+  effector.tls.cert:
+    purpose: "Certificate file for listener TLS. Omit the TLS block when a proxy terminates TLS."
+    type: "string"
+    default: "*required* when `effector.tls` is set"
+    example: "/tls/tls.crt"
+  effector.tls.key:
+    purpose: "Private key file for listener TLS."
+    type: "string"
+    default: "*required* when `effector.tls` is set"
+    example: "/tls/tls.key"
+  effector.stale_after:
+    purpose: "Positive Go duration without successful API contact before the agent is stale. Effects remain in place."
+    type: "duration"
+    default: "`15m`"
+    example: "30m"
+  effector.defaults.on_stale:
+    purpose: "Default behavior on stale API contact. Only `keep` is supported."
+    type: "string"
+    default: "`keep`"
+    example: "keep"
+  effector.defaults.reconcile_interval:
+    purpose: "Default Go duration between reconciliations; at least `1m`."
+    type: "duration"
+    default: "`10m`"
+    example: "5m"
+  effector.defaults.targets_refresh:
+    purpose: "Target refresh Go duration, reserved in 0.10: target publishing is not implemented."
+    type: "duration"
+    default: "`15m`"
+    example: "15m"
+  remote_config.overridable_action_config_flags:
+    purpose: "Action config keys an overlay may change safely, as `<plugin>:<action>:<key>` globs matched segment by segment. Separate from `overridable_config_flags`. New environment references still require `apply_all`; API credential references are forbidden."
+    type: "list"
+    default: "`[]`"
+    example: "[\"slack:notify-platform:mention\"]"
+  plugins.<name>.type:
+    purpose: "Selects `collector` (also an empty string) or `effector`. Effector plugins require actions and cannot set schedules or policies."
+    type: "string"
+    default: "`collector`"
+    example: "effector"
+  plugins.<name>.apply_timeout:
+    purpose: "Positive Go duration bounding an effector Apply or Clear call."
+    type: "duration"
+    default: "`60s`"
+    example: "30s"
+  plugins.<name>.reconcile_timeout:
+    purpose: "Positive Go duration bounding an effector Reconcile call."
+    type: "duration"
+    default: "`10m`"
+    example: "5m"
+  plugins.<name>.reconcile_interval:
+    purpose: "Go duration between effector reconciliations; at least `1m`. Overrides the top-level default."
+    type: "duration"
+    default: "`effector.defaults.reconcile_interval`"
+    example: "5m"
+  plugins.<name>.targets_refresh:
+    purpose: "Target refresh Go duration override, reserved in 0.10: target publishing is not implemented."
+    type: "duration"
+    default: "`effector.defaults.targets_refresh`"
+    example: "15m"
+  plugins.<name>.on_stale:
+    purpose: "Overrides the effector default stale behavior. Only `keep` is supported."
+    type: "string"
+    default: "`effector.defaults.on_stale`"
+    example: "keep"
+  plugins.<name>.max_concurrency:
+    purpose: "Maximum concurrent calls across effects for this effector plugin. `0` selects the default; negative values are invalid."
+    type: "int"
+    default: "`4`"
+    example: "2"
+  plugins.<name>.actions.<name>.description:
+    purpose: "Description of an effector action. Action names must be unique across the agent and match `^[a-z0-9][a-z0-9-]{0,62}$`."
+    type: "string"
+    default: "none"
+    example: "Notify the fictional platform team"
+  plugins.<name>.actions.<name>.effect:
+    purpose: "Effect declared by the plugin manifest, matching `^[a-z][a-z0-9-]{0,62}$`."
+    type: "string"
+    default: "*required*"
+    example: "notify"
+  plugins.<name>.actions.<name>.targets.include:
+    purpose: "Nonempty target allowlist of `scheme:glob` patterns. `*` and `?` do not cross `/`; `**` does. The scheme must be declared by the plugin."
+    type: "list"
+    default: "*required*"
+    example: "[\"slack-channel:#platform-*\"]"
+  plugins.<name>.actions.<name>.targets.exclude:
+    purpose: "Target patterns excluded even when an include matches."
+    type: "list"
+    default: "`[]`"
+    example: "[\"slack-channel:#platform-exec\"]"
+  plugins.<name>.actions.<name>.rule_kinds:
+    purpose: "Narrows supported rule kinds to `state`, `event`, or both."
+    type: "list"
+    default: "all kinds the plugin supports for the effect"
+    example: "[\"state\"]"
+  plugins.<name>.actions.<name>.on_clear:
+    purpose: "Behavior when an effect clears: `revert`, `resolve` or `none`."
+    type: "string"
+    default: "the plugin capability's default"
+    example: "resolve"
+  plugins.<name>.actions.<name>.on_stale:
+    purpose: "Overrides the plugin stale behavior for this action. Only `keep` is supported."
+    type: "string"
+    default: "the plugin setting, then `effector.defaults.on_stale`"
+    example: "keep"
+  plugins.<name>.actions.<name>.targets_refresh:
+    purpose: "Target refresh Go duration override, reserved in 0.10: target publishing is not implemented."
+    type: "duration"
+    default: "the plugin setting, then `effector.defaults.targets_refresh`"
+    example: "15m"
+  plugins.<name>.actions.<name>.publish_targets:
+    purpose: "Reserved target publishing switch. Publishing targets is not implemented in 0.10; leave it disabled."
+    type: "bool"
+    default: "`false`"
+    example: "false"
+  plugins.<name>.actions.<name>.config:
+    purpose: "Action-specific configuration passed on every call. `${env:NAME}` resolves at any depth; unset variables fail validation."
+    type: "object"
+    default: "none"
+    example: "{mention: [platform-oncall]}"
+  plugins.<name>.actions.<name>.params.defaults:
+    purpose: "Operator defaults overriding the effect parameter schema defaults. Must validate against the plugin schema; rule parameters override these unless locked."
+    type: "object"
+    default: "none"
+    example: "{layout: short}"
+  plugins.<name>.actions.<name>.params.locked:
+    purpose: "Dotted parameter paths that rules cannot set, or `*` for every parameter. The agent validates paths against the plugin schema."
+    type: "list"
+    default: "`[]`"
+    example: "[\"layout\", \"on.repeated.text\"]"
 environment:
   CCF_API_AUTH_CLIENT_ID:
     purpose: Sets `api.auth.client_id`, even when the file doesn't. The `submit-evidence` command reads it too.

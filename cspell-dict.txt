@@ -372,5 +372,7 @@ copyblock
 ONESHOT
 dbname
 sslmode
+
 concom
+oncall
 ldflags

@@ -39,9 +39,11 @@ Select **Admin** > **Groups**, then **Create Group** with a **Name** and **Descr
 
 ![Select Create Group, name the group and save it, open it, select Add Member, search for a user and add them.](/img/ui/2.15/create-group-add-member.gif)
 
-For what each role can do, see [Authentication and permissions](/api/authentication-and-permissions).
+For what each role can do, see [Authentication and permissions](/api/0.23/authentication-and-permissions).
 
 ## Agents
+
+For effector registrations, delivery readiness and overlay-safe action edits, see [Agents](./agents.md).
 
 Select **Global** > **Integrations** > **Agents** to see the agents registered with the API: their **Status**, **Active Key Count** and **Last Authenticated** time.
 
@@ -60,7 +62,7 @@ Open the agent and select **Create Service Account Key**. Give the key a **Key N
 </Step>
 <Step title="Copy the credentials">
 
-Copy the **Client Secret** before you close the dialog: it isn't shown again. Put the **Client ID** and the secret in the agent's `api.auth`, or in `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`. See the [agent configuration reference](/agent/configuration).
+Copy the **Client Secret** before you close the dialog: it isn't shown again. Put the **Client ID** and the secret in the agent's `api.auth`, or in `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`. See the [agent configuration reference](/agent/0.10/configuration).
 
 </Step>
 </Steps>
@@ -133,6 +135,6 @@ A template adds the entries it learns to each SSP's scope, with the origin **Tem
 
 <CardGroup>
   <Card title="Navigation" href="../navigation.md" />
-  <Card title="Authentication and permissions" href="/api/authentication-and-permissions" />
-  <Card title="Agent overview" href="/agent" />
+  <Card title="Authentication and permissions" href="/api/0.23/authentication-and-permissions" />
+  <Card title="Agent overview" href="/agent/0.10" />
 </CardGroup>

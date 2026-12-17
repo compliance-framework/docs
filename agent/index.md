@@ -7,7 +7,7 @@ sidebar_label: Overview
 
 # Agent overview
 
-The Continuous Compliance Framework (CCF) Agent runs CCF Plugins, which collect data about a system and check it against CCF Policies, and sends the resulting evidence to the API. This page is for **operators** who install and run the agent.
+The Continuous Compliance Framework (CCF) Agent runs collector CCF Plugins, which collect data about a system and check it against CCF Policies, and sends the resulting evidence to the API. This page is for **operators** who install and run the agent.
 
 ## How it works
 
@@ -22,12 +22,14 @@ The agent runs in one of two modes:
 
 With service account credentials (`api.auth`), the agent also reports its configuration to the API, and can apply a configuration overlay that an administrator saves in the UI. See `remote_config` in the [configuration reference](./configuration.md).
 
+Agent 0.10 also runs [effector plugins](./effectors.md), which act on effects delivered by API 0.23. They require daemon mode and a locally configured listener; collectors keep their existing execution model.
+
 ## Before you start
 
 <Info title="Prerequisites">
 
 - A running API, and its address.
-- To authenticate the agent: an agent registered in the UI under **Admin** > **Agents**, with a service account key. The key's client ID and client secret go in `api.auth`.
+- To authenticate the agent: a registered agent with a service account key; see [API 0.23 agent authentication](/api/0.23/authentication-and-permissions). The key's client ID and client secret go in `api.auth`.
 - Network access from the agent to the API, and to the OCI registries your plugins and policies come from.
 
 </Info>
@@ -42,13 +44,13 @@ The agent is a single binary. Each release publishes three container images that
 | `ghcr.io/compliance-framework/agent-ci` | CI jobs. It's a Debian image with a shell, so a job can run `/app/concom` among its other steps. |
 | `ghcr.io/compliance-framework/agent-custodian` | The agent on top of the Cloud Custodian image, for plugins that need Cloud Custodian. Its entrypoint is `/app/concom`, and its default command is `agent -c /app/config.yml`. |
 
-To build the binary yourself, use Go 1.26.1 or later and the release tag:
+To build the binary yourself, use Go 1.27.0 or later (the release selects toolchain `go1.27.5`) and the release tag:
 
-<CopyBlock title="Terminal" language="sh" code={"git clone --branch v0.9.3 https://github.com/compliance-framework/agent.git"} />
+<CopyBlock title="Terminal" language="sh" code={"git clone --branch v0.10.0 https://github.com/compliance-framework/agent.git"} />
 
 <CopyBlock title="Terminal" language="sh" code={"cd agent"} />
 
-<CopyBlock title="Terminal" language="sh" code={"go build -ldflags \"-X main.version=v0.9.3\" -o concom main.go"} />
+<CopyBlock title="Terminal" language="sh" code={"go build -ldflags \"-X main.version=v0.10.0\" -o concom main.go"} />
 
 The version you set with `-ldflags` is the one the agent reports to the API.
 
@@ -98,6 +100,7 @@ Keep the state directory across restarts, or each restart registers a new agent 
 
 | Command | What it does |
 |---|---|
+| `concom validate --config config.yaml` | Validates the file and enabled effector plugins without contacting the API. See [validation](./effectors.md#use-it). |
 | `concom agent` | Runs the agent. See the [configuration reference](./configuration.md) for its flags. |
 | `concom submit-evidence` | Sends one evidence record to the API without running plugins or policies. See below. |
 | `concom download-plugin --source <OCI tag>` | Downloads plugins into `.compliance-framework/plugins` without running them. You can repeat `--source`. |
@@ -128,5 +131,8 @@ It authenticates with `CCF_API_AUTH_CLIENT_ID` and `CCF_API_AUTH_CLIENT_SECRET`,
 <CardGroup>
   <Card title="Configuration reference" href="./configuration.md" />
   <Card title="Plugins" href="./plugins.md" />
-  <Card title="Agent architecture" href="/api/architecture/agents" />
+  <Card title="Agent architecture" href="/api/0.23/architecture/agents" />
+  <Card title="Effector plugins" href="./effectors.md" />
+  <Card title="Upgrade to 0.10" href="./upgrade-to-0.10.md" />
+  <Card title="Agent 0.10 release notes" href="./release-notes.md" />
 </CardGroup>
