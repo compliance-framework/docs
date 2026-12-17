@@ -3,7 +3,6 @@ sidebar_position: 3
 sidebar_label: Plugins
 ---
 
-import DocCardList from '@theme/DocCardList';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import ThemedImage from '@theme/ThemedImage';
 
@@ -56,3 +55,18 @@ values are within limits or bounds of the specific policies for the organisation
 
 Lastly, the plugin is responsible for executing the policies for each of its relevant data points, gathering
 the results, and converting these into OSCAL-compliant results which are then passed to the agent to persist to the API.
+
+## Related
+
+<CardGroup>
+  <Card title="CCF Policies" href="./policies.md">
+
+Compliance validation and metadata.
+
+  </Card>
+  <Card title="CCF Agent" href="./agents.md">
+
+Scheduling and orchestration.
+
+  </Card>
+</CardGroup>
