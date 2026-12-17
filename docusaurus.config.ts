@@ -7,6 +7,8 @@ import {loadInstances} from './scripts/instances.mjs';
 import {referenceSpecs} from './scripts/openapi.mjs';
 import openapiReferencePlugin, {type ReferenceSpec} from './src/plugins/openapi-reference';
 
+import {collectCardLinks, restoreCardLinks} from './src/remark/cardLinks.mjs';
+
 const organizationName = 'compliance-framework';
 
 // The GitHub Pages project the site is served from: `docs` by default, `mock-docs` in the
@@ -55,6 +57,8 @@ function docsPlugin(inst: Instance): [string, DocsOptions] {
     '@docusaurus/plugin-content-docs',
     {
       id: inst.id,
+      beforeDefaultRemarkPlugins: [collectCardLinks],
+      remarkPlugins: [restoreCardLinks],
       path: inst.path,
       routeBasePath: inst.route,
       // Written by scripts/gen-sidebars.mjs unless the instance commits a curated one.
@@ -154,6 +158,8 @@ const config: Config = {
         // The default instance: the general CCF pages in docs/, unversioned.
         docs: {
           routeBasePath: '/',
+          beforeDefaultRemarkPlugins: [collectCardLinks],
+          remarkPlugins: [restoreCardLinks],
           sidebarPath: require.resolve('./sidebars.js'),
         },
         theme: {
