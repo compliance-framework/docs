@@ -40,19 +40,35 @@ function includedVersions(inst: Instance): string[] {
   return withCurrent ? ['current', ...lines] : lines;
 }
 
-// The plugins' sidebars list every plugin of the catalog, so a reader moves between plugins from
-// the left menu. This runs for every built version, so the lists never freeze at a version cut.
-function pluginSidebarItems(inst: Instance): DocsOptions['sidebarItemsGenerator'] {
-  const plugins = built.filter((other) => other.kind === 'plugin').sort((a, b) => a.label.localeCompare(b.label));
+// Catalog sidebars share two groups across every built version. Keep the active instance's
+// own docs inside its group so duplicate plugin/effector labels stay distinguishable.
+function isCatalogInstance(inst: Instance): boolean {
+  return inst.kind === 'plugin' || inst.kind === 'effector';
+}
+
+function catalogSidebarItems(inst: Instance): DocsOptions['sidebarItemsGenerator'] {
   return async ({defaultSidebarItemsGenerator, ...args}) => {
     const own = await defaultSidebarItemsGenerator({...args});
-    return plugins.map((plugin) =>
-      plugin.id === inst.id
-        ? own.length === 1 && own[0].type === 'doc'
-          ? {...own[0], label: plugin.label}
-          : {type: 'category' as const, label: plugin.label, collapsed: false, items: own}
-        : {type: 'link' as const, label: plugin.label, href: `/${plugin.route}`},
-    );
+    return [
+      {kind: 'plugin', label: 'Plugins'},
+      {kind: 'effector', label: 'Effectors'},
+    ].flatMap(({kind, label}) => {
+      const entries = built.filter((other) => other.kind === kind).sort((a, b) => a.label.localeCompare(b.label));
+      if (entries.length === 0) return [];
+      return [{
+        type: 'category' as const,
+        label,
+        link: null,
+        collapsed: false,
+        items: entries.map((entry) =>
+          entry.id === inst.id
+            ? own.length === 1 && own[0].type === 'doc'
+              ? {...own[0], label: entry.label}
+              : {type: 'category' as const, label: entry.label, collapsed: false, items: own}
+            : {type: 'link' as const, label: entry.label, href: `/${entry.route}`},
+        ),
+      }];
+    });
   };
 }
 
@@ -71,7 +87,7 @@ function docsPlugin(inst: Instance): [string, DocsOptions] {
       onlyIncludeVersions: includedVersions(inst),
       lastVersion: inst.lines[0] ?? 'current',
       editUrl: `https://github.com/${organizationName}/${projectName}/edit/main/`,
-      ...(inst.kind === 'plugin' ? {sidebarItemsGenerator: pluginSidebarItems(inst)} : {}),
+      ...(isCatalogInstance(inst) ? {sidebarItemsGenerator: catalogSidebarItems(inst)} : {}),
     },
   ];
 }
@@ -104,17 +120,16 @@ const instanceNavbarItems: NavbarItem[] = built
     {type: 'docsVersionDropdown', docsPluginId: inst.id, position: 'right'},
   ]);
 
-// The catalog links to the plugin instances, so it shows once one of them is built. It stays
-// highlighted on the plugin pages, which live under /catalog/<plugin>.
-const catalogNavbarItems: NavbarItem[] = built.some((inst) => inst.kind === 'plugin')
+// Show the catalog when any plugin or effector is built; highlight all /catalog pages.
+const catalogNavbarItems: NavbarItem[] = built.some(isCatalogInstance)
   ? [{to: '/catalog', label: 'Catalog', activeBasePath: 'catalog'}]
   : [];
 
-// Plugins get a version dropdown but no navbar link (the catalog links to them). Like the
+// Plugins and effectors get a version dropdown but no navbar link. Like the
 // products' dropdowns, each one only shows on its own instance's pages, so the navbar never
 // carries more than one.
-const pluginNavbarItems: NavbarItem[] = built
-  .filter((inst) => inst.kind === 'plugin' && !inst.navbar)
+const catalogVersionDropdownItems: NavbarItem[] = built
+  .filter((inst) => isCatalogInstance(inst) && !inst.navbar)
   .map((inst): NavbarItem => ({type: 'docsVersionDropdown', docsPluginId: inst.id, position: 'right'}));
 
 const config: Config = {
@@ -190,7 +205,7 @@ const config: Config = {
         // Stays highlighted on every page of its sidebar, i.e. every /tutorials page.
         {type: 'docSidebar', sidebarId: 'tutorialsSidebar', label: 'Tutorials'},
         ...catalogNavbarItems,
-        ...pluginNavbarItems,
+        ...catalogVersionDropdownItems,
         {
           href: 'https://github.com/compliance-framework',
           label: 'GitHub',
