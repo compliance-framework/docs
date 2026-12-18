@@ -838,7 +838,7 @@ test('reference presentation preserves rich lists and existing MDX, and promotes
   assert.match(output, /_jsxs?\(_components.ul/);
 });
 
-test('effector instances use a separate namespace from every committed instance', () => {
+test('effector instances use a separate namespace from other committed instances', () => {
   assert.equal(isEffectorRepo('effector-webhook'), true);
   assert.equal(isEffectorRepo('plugin-webhook'), false);
   const inst = newEffectorInstance('compliance-framework', 'effector-github-settings');
@@ -847,7 +847,10 @@ test('effector instances use a separate namespace from every committed instance'
     path: 'effectors/github-settings', route: 'catalog/effectors/github-settings', label: 'GitHub Settings',
   });
   const existing = loadManifest(new URL('..', import.meta.url).pathname).instances;
-  for (const key of ['id', 'path', 'route']) assert.ok(existing.every((i) => i[key] !== inst[key]), key);
+  const registered = existing.find((i) => i.repo === inst.repo);
+  if (registered) assert.deepEqual(registered, {...inst, navbar: false});
+  const others = existing.filter((i) => i.repo !== inst.repo);
+  for (const key of ['id', 'path', 'route']) assert.ok(others.every((i) => i[key] !== inst[key]), key);
   assert.equal(inst.policies, undefined);
 });
 

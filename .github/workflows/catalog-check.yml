@@ -1,8 +1,8 @@
 name: Catalog check
 
 # Fails when src/data/catalog.json isn't what `node scripts/sync-catalog.mjs --catalog-only` writes
-# from the plugins' and policy bundles' releases on GitHub. It runs only when a change touches the
-# plugin docs, the instances, the catalog data or the scripts that write it, so pull requests about
+# from the plugins', effectors' and policy bundles' releases on GitHub. It runs only when a change touches the
+# plugin and effector docs, the instances, the catalog data or the scripts that write it, so pull requests about
 # anything else never wait on GitHub's live release state. Keep the two `paths` lists the same.
 on:
   push:
@@ -11,6 +11,9 @@ on:
       - 'plugins/**'
       - 'plugin-*_versioned_docs/**'
       - 'plugin-*_versions.json'
+      - 'effectors/**'
+      - 'effector-*_versioned_docs/**'
+      - 'effector-*_versions.json'
       - 'instances.yaml'
       - 'src/data/catalog.json'
       - 'scripts/catalog.mjs'
@@ -23,6 +26,9 @@ on:
       - 'plugins/**'
       - 'plugin-*_versioned_docs/**'
       - 'plugin-*_versions.json'
+      - 'effectors/**'
+      - 'effector-*_versioned_docs/**'
+      - 'effector-*_versions.json'
       - 'instances.yaml'
       - 'src/data/catalog.json'
       - 'scripts/catalog.mjs'
