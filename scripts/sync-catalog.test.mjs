@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import yaml from 'js-yaml';
+import {loadManifest} from './instances.mjs';
 import {
   absolutizeLinks,
   appendInstances,
@@ -27,6 +28,34 @@ import {
 } from './catalog.mjs';
 import {checkCatalog, collect, githubSource, renderPinned, run} from './sync-catalog.mjs';
 import {PLUGIN_REF_DIR, PluginRefError, loadPluginRef, parsePluginRef, pluginRefValidator} from './plugin-ref.mjs';
+
+test('instances accept effectors with unlimited versions and restrict policies to plugins', () => {
+  const root = new URL('..', import.meta.url).pathname;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'effector-instances-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'scripts'));
+    fs.copyFileSync(path.join(root, 'scripts/instances.schema.json'), path.join(dir, 'scripts/instances.schema.json'));
+    const manifest = structuredClone(loadManifest(root));
+    const inst = {id: 'effector-example', kind: 'effector', repo: 'o/effector-example', path: 'effectors/example', route: 'catalog/example', label: 'Example'};
+    manifest.instances.push(inst);
+    const write = () => fs.writeFileSync(path.join(dir, 'instances.yaml'), yaml.dump(manifest));
+    write();
+    assert.equal(loadManifest(dir).instances.at(-1).kind, 'effector');
+    assert.equal(loadManifest(dir).build?.onlyIncludeVersions?.effector, undefined);
+    for (const kind of ['effector', 'product']) {
+      inst.kind = kind;
+      inst.policies = [];
+      write();
+      assert.throws(() => loadManifest(dir), /policies is only allowed on plugin instances/);
+    }
+    inst.kind = 'plugin';
+    inst.policies = ['o/example-policies'];
+    write();
+    assert.deepEqual(loadManifest(dir).instances.at(-1).policies, ['o/example-policies']);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+});
 
 test('latestFinalRelease takes the highest plain semver tag of a non-draft, non-pre-release', () => {
   const cases = [
