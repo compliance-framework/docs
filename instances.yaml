@@ -240,5 +240,23 @@ instances:
     label: Local SSH
     policies:
       - compliance-framework/plugin-local-ssh-policies  # prose hint: its README says "for use in Compliance Framework Local SSH Plugin"
+  - id: effector-github-settings
+    kind: effector
+    repo: compliance-framework/effector-github-settings
+    path: effectors/github-settings
+    route: catalog/effectors/github-settings
+    label: GitHub Settings
+  - id: effector-slack-notify
+    kind: effector
+    repo: compliance-framework/effector-slack-notify
+    path: effectors/slack-notify
+    route: catalog/effectors/slack-notify
+    label: Slack Notify
+  - id: effector-webhook
+    kind: effector
+    repo: compliance-framework/effector-webhook
+    path: effectors/webhook
+    route: catalog/effectors/webhook
+    label: Webhook
 build:
   onlyIncludeVersions: { product: 6, plugin: 3 }
