@@ -571,14 +571,8 @@ export function renderEffectorPage({instance, tag, readme, description}) {
   const add = (key, body) => buckets[key].push(...trimBlank(absolutizeLinks(body, repo, tag)), '');
   for (const section of parts.sections) {
     const key = effectorSection(section.heading);
-    if (key === 'drop') {
-      // Build prose can contain operator compatibility requirements; omit contributor steps.
-      const paragraphs = section.lines.join('\n').split(/\n\s*\n/);
-      for (const paragraph of paragraphs) {
-        if (/^It builds against (agent|API) /i.test(paragraph.trim())) add('requirements', [paragraph.split(/For local work/)[0].trim()]);
-      }
-      continue;
-    }
+    // Build prose is not verified compatibility guidance for the selected release.
+    if (key === 'drop') continue;
     const heading = EFFECTOR_SECTIONS.find(([k]) => k === key)[1];
     const same = section.heading.toLowerCase() === heading.toLowerCase();
     let body = section.lines;
