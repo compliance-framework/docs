@@ -178,6 +178,59 @@ The landing page of a plugin's own versioned instance:
 
 `scripts/sync-catalog.mjs` generates this page from the plugin's README at its release. `## Policy input` and `## Subject templates` come from the plugin's reference file, `scripts/plugin-ref/<instance id>.yaml`, not from the README; a plugin without one has neither section. README sections that fit none of these go under a `## How it works` section before **Requirements**, and its links under a `## Related` section at the end, as in the feature guide.
 
+### Effector page
+
+The landing page of an effector's own versioned instance, for operators configuring
+its actions and rule authors choosing targets and parameters:
+
+```md
+# <Effector name>
+
+<What it does to a target when a rule matches, in one or two sentences.>
+
+## Requirements
+<!-- Compatible agent and API versions, credentials, target-system permissions and network access. Keep safety warnings visible before configuration. -->
+## Agent configuration
+<!-- Configuration reference tables (see above) for plugin config and operator-only action config, sorted by setting, then a complete agent configuration example. Include remote configuration restrictions here. -->
+## Actions and targets
+<!-- Supported effects and rule kinds, default clear behavior, target schemes and value formats, target resolution and allowed target patterns. Include fixed and expression-based target examples where supported. -->
+## Rule parameters
+<!-- A configuration reference table for rule-settable parameters, then an example. Explain operator defaults and locks, validation, conditional fields and template syntax where supported. -->
+## Behavior
+<!-- What happens on each supported transition, clearing and reconciliation; results, links and stored refs; retries, deduplication and failure handling. Put payload and signature details in subsections where applicable. -->
+## Related
+<!-- Links to the source and release, and the released API and agent guides for setup, rules and operations. -->
+```
+
+Keep these sections in order and drop empty ones. Use the configuration reference
+columns **Setting, Purpose, Type, Default, Example** for both operator settings and
+rule parameters. Keep credentials and operator-only action config separate from
+parameters a rule author can set. The collector sections **Evidence collected**,
+**Policy input**, **Subject templates** and **Policies** do not apply.
+
+Use the README at the effector's release as the input, with this mapping. This is
+the page contract for catalog generation; it does not add effector support to
+`scripts/sync-catalog.mjs` by itself.
+
+| README section or content | Effector page destination |
+|---|---|
+| Title and introduction | Title and opening description; move version requirements and safety warnings to **Requirements**. |
+| Configuration; Agent configuration; Agent config example; Example agent config | **Agent configuration**: settings tables before the complete example. Move bot scopes, token permissions and other prerequisites to **Requirements**. |
+| Remote configuration | **Agent configuration**, after the example, with restrictions visible. |
+| Manifest | **Actions and targets**, including capabilities, supported rule kinds and target schemes. Move target examples out of agent config examples into this section when they describe rule expressions. |
+| Rule parameters, including subsections nested under Configuration | **Rule parameters**, including templates, defaults, locks and rule examples. |
+| Behaviour; Delivery and results | **Behavior**, including transition tables, reconciliation, result statuses, links and refs. |
+| Payload (schema v1); Headers and signature | Subsections of **Behavior**, preserving payload examples, signing and receiver deduplication requirements. |
+| Links in the introduction or elsewhere | **Related** when they are general references; keep links needed to explain a setting or behavior beside that explanation. |
+| Build; Release; Development | Omit contributor build, test and publishing procedures. Keep operator requirements in **Requirements** and released artifact references in **Agent configuration** or **Related**. |
+
+This skeleton draws on `effector-slack-notify`, `effector-github-settings` and
+`effector-webhook` at `v0.1.0`, alongside the API instance's `0.23` guides
+(`effectors.md`, `effectors-rules.md` and `effectors-operations.md`). Link to those
+shared guides for API setup, rule lifecycle and delivery operations rather than
+copying them into each effector page. Check compatibility at the documented
+releases: a plugin capability does not mean every API release supports it.
+
 ### Policies catalog
 
 A table on each plugin page, one row per policy bundle that works with the plugin (the values here are only an example):

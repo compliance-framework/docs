@@ -14,17 +14,18 @@ export const SCHEMA = 'scripts/instances.schema.json';
  * One entry of instances.yaml (see scripts/instances.schema.json).
  * @typedef {object} Instance
  * @property {string} id
- * @property {'product' | 'plugin'} kind
+ * @property {'product' | 'plugin' | 'effector'} kind
  * @property {string} repo
  * @property {string} path
  * @property {string} route
  * @property {string} label
  * @property {boolean} [navbar]
  * @property {{source: string}} [openapi]
- * @property {string[]} [policies]
+ * @property {string[]} [policies] Policy bundles; only allowed for plugin instances.
  */
 
 /**
+ * Effectors have no version limit: only product and plugin limits are configurable.
  * @typedef {object} Manifest
  * @property {1} version
  * @property {Instance[]} instances

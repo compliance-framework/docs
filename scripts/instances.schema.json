@@ -20,7 +20,7 @@
       "additionalProperties": false,
       "properties": {
         "onlyIncludeVersions": {
-          "description": "How many of the newest released minor lines each kind builds; older lines are archived. Without it, every line is built.",
+          "description": "How many of the newest released minor lines each kind builds; older lines are archived. Without it, every line is built. Effectors always build every line; only product and plugin limits are configurable.",
           "type": "object",
           "additionalProperties": false,
           "required": ["product", "plugin"],
@@ -55,7 +55,7 @@
         },
         "kind": {
           "type": "string",
-          "enum": ["product", "plugin"]
+          "enum": ["product", "plugin", "effector"]
         },
         "repo": { "$ref": "#/definitions/repo" },
         "path": {
@@ -97,7 +97,7 @@
           "items": { "$ref": "#/definitions/repo" }
         }
       },
-      "if": { "properties": { "kind": { "const": "product" } } },
+      "if": { "properties": { "kind": { "enum": ["product", "effector"] } } },
       "then": { "properties": { "policies": false } }
     }
   }
