@@ -1,4 +1,4 @@
-// The pure half of scripts/sync-catalog.mjs: release selection, the plugin page, the policies
+// The pure half of scripts/sync-catalog.mjs: release selection, reference pages, the policies
 // catalog table, the catalog data and the instances.yaml entries. No network, no files.
 import path from 'node:path';
 import yaml from 'js-yaml';
@@ -38,6 +38,11 @@ function compareVersions(a, b) {
 /** Whether an org repository is a plugin (`plugin-*`, not a `*-policies` bundle). */
 export function isPluginRepo(name) {
   return name.startsWith('plugin-') && !name.endsWith('-policies');
+}
+
+/** Whether an org repository is an effector. */
+export function isEffectorRepo(name) {
+  return name.startsWith('effector-');
 }
 
 /** Whether an org repository is a policy bundle (`plugin-*-policies`). */
@@ -87,6 +92,19 @@ export function newPluginInstance(org, repoName) {
     path: `plugins/${slug}`,
     route: `catalog/${slug}`,
     label,
+  };
+}
+
+/** Effector instances have their own file and route namespace, even when labels match plugins. */
+export function newEffectorInstance(org, repoName) {
+  const slug = repoName.replace(/^effector-/, '');
+  return {
+    ...newPluginInstance(org, `plugin-${slug}`),
+    id: repoName,
+    kind: 'effector',
+    repo: `${org}/${repoName}`,
+    path: `effectors/${slug}`,
+    route: `catalog/effectors/${slug}`,
   };
 }
 
@@ -491,16 +509,149 @@ export function renderPluginPage({instance, tag, readme, description, bundles, r
   return `${trimBlank(out).join('\n')}\n`;
 }
 
+// ---- README → effector page (STYLE.md "Effector page") ----------------------------------------
+
+const EFFECTOR_SECTIONS = [
+  ['requirements', 'Requirements'],
+  ['configuration', 'Agent configuration'],
+  ['actions', 'Actions and targets'],
+  ['parameters', 'Rule parameters'],
+  ['behavior', 'Behavior'],
+  ['related', 'Related'],
+];
+
+function effectorSection(heading) {
+  if (/^(evidence collected|policy input|subject templates|policies)$/i.test(heading)) return 'drop';
+  if (/^(build|releas|develop|contribut|test|licen)/i.test(heading)) return 'drop';
+  if (/rule param/i.test(heading)) return 'parameters';
+  if (/require|prerequisite|permission|token permission|bot scope|safety/i.test(heading)) return 'requirements';
+  if (/config/i.test(heading)) return 'configuration';
+  if (/manifest|action|target/i.test(heading)) return 'actions';
+  if (/related|reference|see also/i.test(heading)) return 'related';
+  return 'behavior';
+}
+
+/** Normalize upstream settings tables without guessing missing types, defaults or examples. */
+function effectorSettings(lines) {
+  const cells = (line) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
+  const outside = mapOutsideFences(lines, () => true);
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (outside[i] !== true || !/^\|\s*(Key|Path|Action config key)\s*\|/i.test(lines[i])) {
+      out.push(lines[i]);
+      continue;
+    }
+    const headers = cells(lines[i]).map((c) => c.toLowerCase());
+    const rows = [];
+    i += 2;
+    while (i < lines.length && /^\|/.test(lines[i])) rows.push(cells(lines[i++]));
+    i--;
+    out.push('| Setting | Purpose | Type | Default | Example |', '|---|---|---|---|---|');
+    rows.sort((a, b) => a[0].localeCompare(b[0], 'en'));
+    for (const row of rows) {
+      const get = (name) => row[headers.indexOf(name)];
+      const required = get('required');
+      const defaultValue = get('default') ?? (required === 'yes' ? '*required*' : /^no \((.*)\)$/.exec(required ?? '')?.[1]) ?? '—';
+      out.push(`| ${row[0]} | ${get('meaning') ?? get('purpose') ?? '—'} | ${get('type') ?? '—'} | ${defaultValue} | ${get('example') ?? '—'} |`);
+    }
+  }
+  return out;
+}
+
+/** Render only release README content, without collector reference files or policy bundles. */
+export function renderEffectorPage({instance, tag, readme, description}) {
+  const {repo, label} = instance;
+  const buckets = Object.fromEntries(EFFECTOR_SECTIONS.map(([key]) => [key, []]));
+  // Promote nested README sections before splitting, keeping fenced examples intact.
+  const lines = mapOutsideFences((readme ?? '').split('\n'), (line) =>
+    line.replace(/^### (.*)$/, (original, heading) =>
+      /rule param|config|require|permission|scope|manifest|target/i.test(heading) ? `## ${heading}` : original)
+      .replace(/^Bot scopes:$/, '## Bot scopes'));
+  const parts = splitReadme(lines.join('\n'));
+  const add = (key, body) => buckets[key].push(...trimBlank(absolutizeLinks(body, repo, tag)), '');
+  for (const section of parts.sections) {
+    const key = effectorSection(section.heading);
+    if (key === 'drop') {
+      // Build prose can contain operator compatibility requirements; omit contributor steps.
+      const paragraphs = section.lines.join('\n').split(/\n\s*\n/);
+      for (const paragraph of paragraphs) {
+        if (/^It builds against (agent|API) /i.test(paragraph.trim())) add('requirements', [paragraph.split(/For local work/)[0].trim()]);
+      }
+      continue;
+    }
+    const heading = EFFECTOR_SECTIONS.find(([k]) => k === key)[1];
+    const same = section.heading.toLowerCase() === heading.toLowerCase();
+    let body = section.lines;
+    if (key === 'configuration') {
+      // Rule expressions following a complete agent example describe targets, not agent config.
+      const targetStart = body.findIndex((line) => /^A rule (on evidence|action .*builds the target)/.test(line));
+      if (targetStart !== -1) {
+        const rule = body.slice(targetStart);
+        const paramsStart = rule.findIndex((line) => /^and sets, for example:/.test(line));
+        add('actions', paramsStart === -1 ? rule : rule.slice(0, paramsStart));
+        if (paramsStart !== -1) add('parameters', rule.slice(paramsStart + 1));
+        body = body.slice(0, targetStart);
+      }
+      // Keep settings before the complete agent example (webhook's README puts them after).
+      const fenceStart = body.findIndex((line) => /^```yaml/.test(line));
+      if (fenceStart !== -1) {
+        const fenceEnd = body.findIndex((line, i) => i > fenceStart && /^```$/.test(line));
+        if (fenceEnd !== -1 && body.slice(fenceEnd + 1).some((line) => /^\|/.test(line))) body = [...body.slice(0, fenceStart), ...body.slice(fenceEnd + 1), '', ...body.slice(fenceStart, fenceEnd + 1)];
+      }
+    }
+    body = key === 'configuration' || key === 'parameters' ? effectorSettings(body) : body;
+    // Keep original section anchors available after moving/renaming headings.
+    add(key, [...(same ? [] : [`### ${section.heading}`, '']), ...body]);
+  }
+  // Safety callouts in the introduction must precede configuration.
+  const intro = [];
+  let warning = false;
+  for (const line of introLines(parts.intro)) {
+    if (/^> \[!/.test(line)) warning = true;
+    if (warning && !/^>/.test(line)) warning = false;
+    (warning ? buckets.requirements : intro).push(line);
+  }
+  const opening = intro.join('\n').split(/\n\s*\n/);
+  intro.length = 0;
+  for (const paragraph of opening) {
+    if (/^It implements/.test(paragraph.trim())) add('related', paragraph.split('\n'));
+    else if (/needs an\s+effector-capable agent/.test(paragraph)) {
+      const [overview, requirement] = paragraph.split(/; needs /);
+      intro.push(overview + '.', '');
+      add('requirements', ['Requires ' + requirement]);
+    } else intro.push(...paragraph.split('\n'), '');
+  }
+  if (buckets.requirements.length) buckets.requirements.push('');
+  const releaseUrl = `${GITHUB}/${repo}/releases/tag/${tag}`;
+  const summary = summarize({readme, description});
+  const out = [
+    '---',
+    yaml.dump({title: label, ...(summary ? {description: summary} : {}), sidebar_position: 1, mdx: {format: 'md'}}, {lineWidth: -1}).trimEnd(),
+    '---', '',
+    `<!-- Generated by scripts/sync-catalog.mjs from ${repo} ${tag}. Don't edit it by hand: run the script again. -->`, '',
+    `# ${label}`, '',
+    ...(trimBlank(intro).length ? absolutizeLinks(trimBlank(intro), repo, tag) : summary ? [summary] : []), '',
+    `This page is for **operators** configuring this effector with the CCF Agent and **rule authors** choosing targets and parameters. It documents [${tag}](${releaseUrl}) and is generated from ${readme ? `the effector's [README at ${tag}](${GITHUB}/${repo}/blob/${tag}/README.md)` : 'the release, which has no README'}.`, '',
+  ];
+  for (const [key, heading] of EFFECTOR_SECTIONS) {
+    if (buckets[key].length) out.push(`## ${heading}`, '', ...buckets[key]);
+  }
+  return `${trimBlank(out).join('\n')}\n`;
+}
+
 // ---- catalog data -----------------------------------------------------------------------------
 
 /**
- * src/data/catalog.json: one entry per plugin with a released line, sorted by label. The catalog
+ * src/data/catalog.json: separate plugin and effector groups, each sorted by label. The catalog
  * landing page (src/pages/catalog.tsx) renders it.
  * @param {{instance: {id: string, repo: string, label: string, route: string}, tag: string, line: string, readme: string | null, description: string | null, bundles: {repo: string, version: string}[]}[]} plugins
  */
-export function catalogData(plugins) {
+export function catalogData(plugins, effectors = []) {
   return {
     $comment: "Generated by scripts/sync-catalog.mjs. Don't edit it by hand: run the script again.",
+    effectors: [...effectors]
+      .sort((a, b) => a.instance.label.localeCompare(b.instance.label, 'en'))
+      .map((p) => ({id: p.instance.id, label: p.instance.label, repo: p.instance.repo, route: p.instance.route, version: p.tag, line: p.line, description: summarize(p)})),
     plugins: [...plugins]
       .sort((a, b) => a.instance.label.localeCompare(b.instance.label, 'en'))
       .map((p) => ({
@@ -516,9 +667,9 @@ export function catalogData(plugins) {
   };
 }
 
-/** The text of src/data/catalog.json for `plugins`, as the script writes it. */
-export function catalogText(plugins) {
-  return `${JSON.stringify(catalogData(plugins), null, 2)}\n`;
+/** The text of src/data/catalog.json for both groups, as the script writes it. */
+export function catalogText(plugins, effectors = []) {
+  return `${JSON.stringify(catalogData(plugins, effectors), null, 2)}\n`;
 }
 
 /**
@@ -527,7 +678,7 @@ export function catalogText(plugins) {
  * has, `~` a changed value (`"before" -> "after"`).
  */
 export function diffCatalog(before, after) {
-  const byId = (data) => new Map((data?.plugins ?? []).map((p) => [p.id, p]));
+  const byId = (data) => new Map([...(data?.plugins ?? []), ...(data?.effectors ?? [])].map((p) => [p.id, p]));
   const was = byId(before);
   const now = byId(after);
   const show = (v) => JSON.stringify(v);
