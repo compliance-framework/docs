@@ -2,12 +2,12 @@
 reference_components: true
 title: Rules, targets and effects
 description: The fields of an effector rule, how targets and expressions work, the effect lifecycle and delivery transitions, limits, permissions and routes.
-sidebar_position: 6
+sidebar_position: 2
 ---
 
 # Rules, targets and effects
 
-This page is for **GRC administrators** of the Continuous Compliance Framework (CCF) who write rules and **developers** who call the rule routes. It covers the API at [v0.23.0](https://github.com/compliance-framework/api/releases/tag/v0.23.0). To turn effectors on first, see [Effectors](./effectors.md).
+This page is for **GRC administrators** of the Continuous Compliance Framework (CCF) who write rules and **developers** who call the rule routes. It covers the API at [v0.23.0](https://github.com/compliance-framework/api/releases/tag/v0.23.0). To turn effectors on first, see [Effectors](./index.md).
 
 ## How it works
 
@@ -119,7 +119,7 @@ Rules have their own authorization resource, `rule`, with the actions `read`, `c
 
 Saving a rule also needs a type-level `read` on the source's authorization resource, `evidence` for the `evidence` source, checked against the user who makes each change. Rules have no owner and run as the system, so this check keeps a rule from matching more than its last editor could read.
 
-With the default `builtin` driver, every signed-in user can read and manage rules. With the `cedar` driver, only `admin` manages rules and every other human role only reads them. See [Authentication and permissions](./authentication-and-permissions.md).
+With the default `builtin` driver, every signed-in user can read and manage rules. With the `cedar` driver, only `admin` manages rules and every other human role only reads them. See [Authentication and permissions](../authentication-and-permissions.md).
 
 ## Routes
 
@@ -143,6 +143,6 @@ The **API reference** in the sidebar lists every field of these routes.
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Effectors" icon="🎯" href="./effectors.md" />
-  <Card title="Operate effectors" icon="🛠️" href="./effectors-operations.md" />
+  <Card title="Effectors" icon="🎯" href="./index.md" />
+  <Card title="Operate effectors" icon="🛠️" href="./operations.md" />
 </CardGroup>

@@ -225,10 +225,11 @@ the page contract for catalog generation; it does not add effector support to
 | Build; Release; Development | Omit contributor build, test and publishing procedures. Keep operator requirements in **Requirements** and released artifact references in **Agent configuration** or **Related**. |
 
 This skeleton draws on `effector-slack-notify`, `effector-github-settings` and
-`effector-webhook` at `v0.1.0`, alongside the API instance's `0.23` guides
-(`effectors.md`, `effectors-rules.md` and `effectors-operations.md`). Link to those
-shared guides for API setup, rule lifecycle and delivery operations rather than
-copying them into each effector page. Check compatibility at the documented
+`effector-webhook` at `v0.1.0`, alongside the API instance's effector guides (current sources:
+`api/effectors/index.md`, `api/effectors/rules.md` and
+`api/effectors/operations.md`). Link to the released shared guides for API setup,
+rule lifecycle and delivery operations rather than copying them into each effector
+page. Check compatibility at the documented
 releases: a plugin capability does not mean every API release supports it.
 
 ### Policies catalog

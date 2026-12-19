@@ -26,7 +26,7 @@ Nothing is rewritten in existing evidence or documents. `api migrate down` also 
 
 Every new setting is optional.
 
-- **Effectors** stay off until you set `CCF_EFFECTOR_SIGNING_KEY`. Until then the API records no domain events and runs no rules. See [Effectors](./effectors.md) to turn them on.
+- **Effectors** stay off until you set `CCF_EFFECTOR_SIGNING_KEY`. Until then the API records no domain events and runs no rules. See [Effectors](./effectors/index.md) to turn them on.
 - **The database pool** now reads `CCF_DB_MAX_OPEN_CONNS` and `CCF_DB_MAX_IDLE_CONNS`. Their defaults, `50` and `25`, are the sizes the API used before.
 
 The [configuration reference](./configuration.md) lists them, marked new in 0.23.
@@ -35,5 +35,5 @@ The [configuration reference](./configuration.md) lists them, marked new in 0.23
 
 1. Check that the API starts and the log shows no migration error.
 2. Request `GET /api/filters` with a token. Each filter has a `badge` object with `"enabled": false`.
-3. If you turned effectors on, request `GET /api/rules/sources`. It lists the `evidence` source. Then follow [Effectors](./effectors.md#enable-it) to set an agent's webhook URL.
+3. If you turned effectors on, request `GET /api/rules/sources`. It lists the `evidence` source. Then follow [Effectors](./effectors/index.md#enable-it) to set an agent's webhook URL.
 4. Grant `filter:publish` and the `rule` permissions to whoever needs them if you use the `cedar` driver or an AuthZEN policy decision point. See [Authentication and permissions](./authentication-and-permissions.md).

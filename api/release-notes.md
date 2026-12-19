@@ -9,7 +9,7 @@ sidebar_position: 90
 
 ### Highlights
 
-- **Effectors.** Rules watch evidence and tell effector agents to act when it changes: notify someone, block a change or remediate. See [Effectors](./effectors.md).
+- **Effectors.** Rules watch evidence and tell effector agents to act when it changes: notify someone, block a change or remediate. See [Effectors](./effectors/index.md).
 - **Evidence filter badges.** An admin can publish a saved evidence filter as an SVG badge for a README. See [Evidence filter badges](./filter-badges.md).
 
 ### Added

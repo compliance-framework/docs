@@ -15,7 +15,7 @@ The Continuous Compliance Framework (CCF) API is the central service of CCF. It 
 - **Takes in evidence:** CCF Agents, and any other system with a token, send evidence and heartbeats to the API.
 - **Tracks risks and POA&M items** for each SSP, and runs workflows.
 - **Builds dashboards** from evidence filters, with optional AI-generated filter suggestions.
-- **Acts on evidence** through [effectors](./effectors.md): rules that tell effector agents to notify, block or remediate, and [filter badges](./filter-badges.md) that publish a saved filter's state.
+- **Acts on evidence** through [effectors](./effectors/index.md): rules that tell effector agents to notify, block or remediate, and [filter badges](./filter-badges.md) that publish a saved filter's state.
 - **Authenticates and authorizes** users and agents. See [Authentication and permissions](./authentication-and-permissions.md).
 
 The API needs a PostgreSQL database. Every route is under `/api`, for example `/api/oscal/catalogs`. The full list of endpoints is the **API reference** in the sidebar.
