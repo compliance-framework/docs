@@ -172,7 +172,17 @@ const config: Config = {
     ...built.map(docsPlugin),
     (context) => releasedAliasesPlugin(context, {instances: built}),
     (context) => openapiReferencePlugin(context, {specs: referenceSpecsToBuild}),
-    ['@docusaurus/plugin-client-redirects', {redirects: movedPages}],
+    ['@docusaurus/plugin-client-redirects', {
+      redirects: movedPages,
+      // Only redirect where the nested guide exists: current now, released lines after a cut.
+      // Older released lines keep their original pages and explicit version aliases.
+      createRedirects(to: string) {
+        if (/\/api\/(?:[^/]+\/)?effectors\/(rules|operations)$/.test(to)) {
+          return [to.replace(/\/effectors\/(rules|operations)$/, '/effectors-$1')];
+        }
+        return undefined;
+      },
+    }],
   ],
 
   presets: [

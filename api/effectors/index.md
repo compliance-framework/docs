@@ -2,7 +2,7 @@
 reference_components: true
 title: Effectors
 description: Let CCF act on evidence through effector agents. Enable the rule engine, register an agent's webhook, create rules and see what happened.
-sidebar_position: 5
+sidebar_position: 1
 ---
 
 # Effectors
@@ -25,14 +25,14 @@ flowchart LR
 
 At v0.23.0 you can write **state rules** over the `evidence` source. A state rule asks "is this true right now?" for each evidence stream, and its effects turn on while the condition holds and off when it stops. Other sources and event rules aren't available. `GET /api/rules/sources` lists what a release supports.
 
-- [Rules, targets and effects](./effectors-rules.md) covers the rule fields, targets, the effect lifecycle and the permissions.
-- [Operate effectors](./effectors-operations.md) covers delivery, signing keys, sizing, retention and troubleshooting.
+- [Rules, targets and effects](./rules.md) covers the rule fields, targets, the effect lifecycle and the permissions.
+- [Operate effectors](./operations.md) covers delivery, signing keys, sizing, retention and troubleshooting.
 
 ## Before you start
 
 - Run the API with a migrated PostgreSQL database and the background worker on (`CCF_WORKER_ENABLED=true`, the default). The rule engine runs on the worker.
 - Have a CCF Agent with effector plugins and a base URL the API can reach over `https`. Setting up the agent's `effector` configuration and plugins is covered by the agent's documentation, not here.
-- Sign in as an admin to set an agent's webhook URL. Creating rules also needs the `rule` permissions and read access to evidence. See [Permissions](./effectors-rules.md#permissions).
+- Sign in as an admin to set an agent's webhook URL. Creating rules also needs the `rule` permissions and read access to evidence. See [Permissions](./rules.md#permissions).
 
 ## Enable it
 
@@ -48,7 +48,7 @@ At v0.23.0 you can write **state rules** over the `evidence` source. A state rul
    export CCF_EFFECTOR_SIGNING_KEY=/etc/ccf/effector-signing.pem
    ```
 
-   Without this setting effectors are off: the API records no domain events and runs no rules, and rule writes answer `503`. Use `CCF_EFFECTOR_SIGNING_KEY_NEXT` to rotate the key, as described in [Operate effectors](./effectors-operations.md#rotate-the-signing-key). Every other `CCF_EFFECTOR_*` setting is optional; see the [configuration reference](./configuration.md).
+   Without this setting effectors are off: the API records no domain events and runs no rules, and rule writes answer `503`. Use `CCF_EFFECTOR_SIGNING_KEY_NEXT` to rotate the key, as described in [Operate effectors](./operations.md#rotate-the-signing-key). Every other `CCF_EFFECTOR_*` setting is optional; see the [configuration reference](../configuration.md).
 
 3. Set the agent's webhook URL. The API delivers to `{base-url}/v1/webhook`. The URL must use `https` unless you set `CCF_EFFECTOR_ALLOW_INSECURE_WEBHOOKS=true`, which is meant for local development.
 
@@ -111,13 +111,13 @@ A new enabled rule is evaluated against every current subject in the background.
 | Saving a rule answers `403` | You need `read` on evidence as well as the `rule` permissions. |
 | A rule action is `degraded` | No fresh agent instance registers the action, or its parameters no longer match the registered schema. |
 
-For delivery problems, see [Operate effectors](./effectors-operations.md#troubleshooting).
+For delivery problems, see [Operate effectors](./operations.md#troubleshooting).
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Rules, targets and effects" icon="📐" href="./effectors-rules.md" />
-  <Card title="Operate effectors" icon="🛠️" href="./effectors-operations.md" />
-  <Card title="Configuration reference" icon="⚙️" href="./configuration.md" />
-  <Card title="Authentication and permissions" icon="🔐" href="./authentication-and-permissions.md" />
+  <Card title="Rules, targets and effects" icon="📐" href="./rules.md" />
+  <Card title="Operate effectors" icon="🛠️" href="./operations.md" />
+  <Card title="Configuration reference" icon="⚙️" href="../configuration.md" />
+  <Card title="Authentication and permissions" icon="🔐" href="../authentication-and-permissions.md" />
 </CardGroup>

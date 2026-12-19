@@ -1,12 +1,12 @@
 ---
 title: Operate effectors
 description: How the API delivers effects, signs them and rotates the key, how to size the rule engine, what it keeps and how to troubleshoot deliveries.
-sidebar_position: 7
+sidebar_position: 3
 ---
 
 # Operate effectors
 
-This page is for **operators** who run the Continuous Compliance Framework (CCF) API with effectors on. It covers the API at [v0.23.0](https://github.com/compliance-framework/api/releases/tag/v0.23.0). To turn effectors on, see [Effectors](./effectors.md).
+This page is for **operators** who run the Continuous Compliance Framework (CCF) API with effectors on. It covers the API at [v0.23.0](https://github.com/compliance-framework/api/releases/tag/v0.23.0). To turn effectors on, see [Effectors](./index.md).
 
 ## How it works
 
@@ -84,8 +84,8 @@ The effect views show the last 24 hours. They are for debugging, not a long-term
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Effectors" icon="🎯" href="./effectors.md" />
-  <Card title="Rules, targets and effects" icon="📐" href="./effectors-rules.md" />
-  <Card title="Configuration reference" icon="⚙️" href="./configuration.md" />
+  <Card title="Effectors" icon="🎯" href="./index.md" />
+  <Card title="Rules, targets and effects" icon="📐" href="./rules.md" />
+  <Card title="Configuration reference" icon="⚙️" href="../configuration.md" />
   <Card title="Wire interface at v0.23.0" icon="🔗" href="https://github.com/compliance-framework/api/blob/v0.23.0/docs/effectors/wire-interface.md" />
 </CardGroup>

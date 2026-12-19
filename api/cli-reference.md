@@ -139,7 +139,7 @@ Imports OSCAL documents from files or directories: catalogs, profiles, system se
 |---|---|---|---|
 | `-f`, `--file` | A file or directory to import. Repeat the flag for more than one. | `list` | required |
 
-Import is an upsert by document UUID: re-importing an updated file updates the stored document in place, adding new controls, requirements and statements. The update is additive — values removed from the file aren't deleted from the database. With [effectors](./effectors.md) on, importing an SSP also records that its components changed, so rules over evidence re-evaluate. Each file is reported as `Created` or `Updated`; a file that fails is reported and the rest still import, and the command exits non-zero if any file failed.
+Import is an upsert by document UUID: re-importing an updated file updates the stored document in place, adding new controls, requirements and statements. The update is additive — values removed from the file aren't deleted from the database. With [effectors](./effectors/index.md) on, importing an SSP also records that its components changed, so rules over evidence re-evaluate. Each file is reported as `Created` or `Updated`; a file that fails is reported and the rest still import, and the command exits non-zero if any file failed.
 
 ### `api oscal export`
 
