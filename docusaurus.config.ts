@@ -46,10 +46,10 @@ function isCatalogInstance(inst: Instance): boolean {
   return inst.kind === 'plugin' || inst.kind === 'effector';
 }
 
-function catalogSidebarItems(inst: Instance): DocsOptions['sidebarItemsGenerator'] {
+function catalogSidebarItems(inst?: Instance): DocsOptions['sidebarItemsGenerator'] {
   return async ({defaultSidebarItemsGenerator, ...args}) => {
     const own = await defaultSidebarItemsGenerator({...args});
-    return [
+    const groups = [
       {kind: 'plugin', label: 'Plugins'},
       {kind: 'effector', label: 'Effectors'},
     ].flatMap(({kind, label}) => {
@@ -61,7 +61,7 @@ function catalogSidebarItems(inst: Instance): DocsOptions['sidebarItemsGenerator
         link: null,
         collapsed: false,
         items: entries.map((entry) =>
-          entry.id === inst.id
+          entry.id === inst?.id
             ? own.length === 1 && own[0].type === 'doc'
               ? {...own[0], label: entry.label}
               : {type: 'category' as const, label: entry.label, collapsed: false, items: own}
@@ -69,6 +69,10 @@ function catalogSidebarItems(inst: Instance): DocsOptions['sidebarItemsGenerator
         ),
       }];
     });
+    return [
+      ...(inst ? [{type: 'link' as const, label: 'Catalog', href: '/catalog'}] : own),
+      ...groups,
+    ];
   };
 }
 
@@ -181,6 +185,9 @@ const config: Config = {
           beforeDefaultRemarkPlugins: [collectCardLinks],
           remarkPlugins: [restoreCardLinks, pluginComponents],
           sidebarPath: require.resolve('./sidebars.js'),
+          sidebarItemsGenerator: (args) => args.item.dirName === 'catalog'
+            ? catalogSidebarItems()(args)
+            : args.defaultSidebarItemsGenerator(args),
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
